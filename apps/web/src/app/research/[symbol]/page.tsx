@@ -5,6 +5,8 @@ import { getResearch } from "@/lib/research";
 import { loadArena } from "@/lib/arena";
 import { DecisionChip } from "@/components/DecisionChip";
 import { Ticket } from "@/components/Ticket";
+import { hyperliquid } from "@/lib/venues";
+import { HL_MAP } from "@tokay/venues";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +17,12 @@ export default async function ResearchPage({ params }: { params: Promise<{ symbo
   const { symbol } = await params;
   const m = MARKETS.find((x) => x.symbol.toLowerCase() === symbol.toLowerCase());
   if (!m) notFound();
-  const [r, view] = await Promise.all([getResearch(m.symbol).catch(() => null), loadArena().catch(() => null)]);
+  const [r, view, hlIns, hlBook] = await Promise.all([
+    getResearch(m.symbol).catch(() => null),
+    loadArena().catch(() => null),
+    HL_MAP[m.symbol] ? hyperliquid().instruments().then((l) => l.find((i) => i.symbol === m.symbol) ?? null).catch(() => null) : Promise.resolve(null),
+    HL_MAP[m.symbol] ? hyperliquid().book(m.symbol).catch(() => null) : Promise.resolve(null),
+  ]);
   if (!r) return <p>Research for {m.symbol} is unavailable right now: CoinGecko did not answer. Try again shortly.</p>;
   const s = r.setup;
   const a = r.analysis;
@@ -62,6 +69,30 @@ export default async function ResearchPage({ params }: { params: Promise<{ symbo
             Stock perps (live, CoinGecko derivatives): {a.perps.map((p) => `${p.venue} $${fmt(p.usd)} (${p.basisPct > 0 ? "+" : ""}${p.basisPct}% vs token${p.fundingRate !== null ? `, funding ${p.fundingRate}` : ""})`).join(" · ")}
           </div>
         )}
+      </section>
+
+      <section className="rounded-2xl border-[1.5px] border-[var(--ink)] bg-[#fffdf8] p-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div className="text-xs uppercase tracking-wider text-[var(--muted)]">Where to trade it</div>
+          <span className="text-xs text-[var(--muted)]">Read-only venue data · <Link className="underline" href="/connections">check your positions</Link></span>
+        </div>
+        <div className="mt-3 grid gap-3 font-mono text-sm tabular-nums sm:grid-cols-2">
+          <div className="rounded-xl border border-[var(--line)] p-3">
+            <div className="font-sans text-xs uppercase tracking-wider text-[var(--muted)]">Spot token on Solana</div>
+            {m.symbol} ${fmt(r.reference_price)} (CoinGecko)
+          </div>
+          {hlIns ? (
+            <div className="rounded-xl border border-[var(--line)] p-3">
+              <div className="font-sans text-xs uppercase tracking-wider text-[var(--muted)]">Hyperliquid perp {hlIns.coin}</div>
+              mark ${fmt(hlIns.markPx)} ({((hlIns.markPx / r.reference_price - 1) * 100).toFixed(2)}% vs token) · funding {hlIns.fundingAprPct}%/yr
+              <br />24h volume ${hlIns.dayVolumeUsd.toLocaleString("en-US")} · max {hlIns.maxLeverage}x{hlBook ? ` · spread ${hlBook.spreadBps} bps` : ""}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-[var(--line)] p-3 font-sans text-[var(--muted)]">
+              No Hyperliquid perp tracks {m.symbol} directly{m.symbol === "GLDx" ? " (xyz:GOLD is a gold perp, not the GLD ETF)" : ""}.
+            </div>
+          )}
+        </div>
       </section>
 
       {/* 2 + 3. Is there a trade, and where */}

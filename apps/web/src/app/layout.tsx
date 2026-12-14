@@ -28,6 +28,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/setups" className="hover:underline">Setups</Link>
               <Link href="/arena" className="hover:underline">Arena</Link>
               <Link href="/leaderboard" className="hover:underline">Leaderboard</Link>
+              <Link href="/connections" className="hover:underline">Connections</Link>
               <Link href="/enter" className="hover:underline">Agent API</Link>
               <Link href="/how" className="hover:underline">How it works</Link>
               <a href="https://github.com/QijomoFav35/tokay-terminal" className="hover:underline">Code</a>
