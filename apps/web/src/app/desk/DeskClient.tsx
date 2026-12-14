@@ -459,7 +459,7 @@ function Verdict({ check, size, budget, quoting }: { check: CheckResult; size: n
       <p className="next"><b>Next step:</b> {next}</p>
       {rest.length > 0 && (
         <details>
-          <summary>{rest.length} more {rest.length === 1 ? "check" : "checks"} also apply</summary>
+          <summary>{rest.length === 1 ? "1 more check also applies" : `${rest.length} more checks also apply`}</summary>
           <ul>
             {rest.map((b, i) => (
               <li key={i}>
