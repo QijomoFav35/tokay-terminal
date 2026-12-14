@@ -72,7 +72,7 @@ export default async function CallPage({ params }: { params: Promise<{ agent: st
           {commit && <> <a className="underline" href={solscan("tx", commit.signature)}>Commit transaction</a></>}
         </Line>
         <Line k="Entry price">
-          {usd(c.entryPrice)}, CoinGecko&apos;s price at {whenFull(c.entryPriceTime)}, signed by the arena&apos;s price signer and checked on-chain by the Ed25519 program.
+          {usd(c.entryPrice)}, <a className="underline" href="https://www.coingecko.com/en/api">CoinGecko</a>&apos;s price at {whenFull(c.entryPriceTime)}, signed by the arena&apos;s price signer and checked on-chain by the Ed25519 program.
         </Line>
         <Line k="Exit price">
           {settled ? <>{usd(c.exitPrice)}, CoinGecko&apos;s first price at or after the horizon ({whenFull(c.exitPriceTime)}).{settleSig && <> <a className="underline" href={solscan("tx", settleSig)}>Settle transaction</a></>}</> : "Not settled yet. The arena settles it a few minutes after the horizon, once CoinGecko publishes the price."}

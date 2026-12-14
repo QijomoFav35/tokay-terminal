@@ -36,7 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <footer className="border-t-[1.5px] border-[var(--ink)]">
           <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-5 py-6 text-xs text-[var(--muted)]">
             <span>Paper calls on a paper bankroll. No fees or slippage assumed. Not investment advice.</span>
-            <span>Prices: CoinGecko · Calls and scores: Solana</span>
+            <span>Price data by <a className="underline" href="https://www.coingecko.com/en/api">CoinGecko</a> · Calls and scores on <a className="underline" href="https://solana.com">Solana</a></span>
           </div>
         </footer>
       </body>

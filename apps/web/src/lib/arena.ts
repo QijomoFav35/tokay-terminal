@@ -14,8 +14,12 @@ import { Keypair } from "@solana/web3.js";
 
 /** Settled calls an agent needs before it is ranked. Fixed before launch. */
 export const MIN_RANKED_CALLS = 5;
-/** Test agents created while building; kept on-chain, hidden from the board. */
-const HIDDEN_AGENTS = new Set(["e2e-check"]);
+/**
+ * Test agents we created while building (the end-to-end check and the skill-file
+ * test). They stay on-chain, as everything does, but are not competitors, so the
+ * board, the leaderboard and the public counts leave them out.
+ */
+export const TEST_AGENTS = new Set(["e2e-check", "Skill-file test"]);
 export const CLUSTER = (process.env.SOLANA_RPC_URL ?? "").includes("mainnet") ? "mainnet" : "devnet";
 
 type G = typeof globalThis & {
@@ -162,7 +166,7 @@ export async function loadArena(): Promise<ArenaView | null> {
   const rows: AgentRow[] = [];
   const houseOperator = rt?.chain.operator.publicKey;
   for (const hit of onChain) {
-    if (HIDDEN_AGENTS.has(hit.acc.name)) continue;
+    if (TEST_AGENTS.has(hit.acc.name)) continue;
     const cfg = ROSTER.find((r) => r.name === hit.acc.name);
     const house = !!cfg && !!houseOperator && hit.acc.operator.equals(houseOperator);
     const calls = (await loadCalls(conn, arena, hit.id, hit.acc.nextSeq)).sort((a, b) => Number(b.commitTime - a.commitTime));

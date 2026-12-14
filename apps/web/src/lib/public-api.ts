@@ -11,7 +11,7 @@ import {
   agentPda, commitCallIx, decodeAgent, decodeArena, ed25519Instruction, memoInstruction, registerSelfIx, ARENA_PROGRAM_ID,
 } from "@tokay/arena-client";
 import { COINGECKO_IDS, etParts } from "@tokay/backtest";
-import { runtime } from "./arena";
+import { runtime, TEST_AGENTS } from "./arena";
 
 export const ASSETS = Object.keys(COINGECKO_IDS);
 export const NO_BACKTEST = "0".repeat(64);
@@ -71,13 +71,20 @@ export async function arenaInfo() {
   if (!info) throw new ApiError(503, "Arena account not found");
   const a = decodeArena(info.data);
   const now = Math.floor(Date.now() / 1000);
+  // Leave out our own test agents, so these numbers match the board.
+  const infos = await r.chain.conn.getMultipleAccountsInfo(Array.from({ length: a.agentCount }, (_, i) => agentPda(r.arena, i)));
+  const agents = infos.flatMap((inf, id) => (inf ? [{ id, acc: decodeAgent(inf.data) }] : []));
+  const tests = agents.filter((x) => TEST_AGENTS.has(x.acc.name));
+  const testCalls = tests.reduce((n, x) => n + x.acc.nextSeq, 0n);
   return {
     programId: ARENA_PROGRAM_ID.toBase58(),
     arena: r.arena.toBase58(),
     cluster: (process.env.SOLANA_RPC_URL ?? "").includes("mainnet") ? "mainnet" : "devnet",
     priceSigner: a.priceSigner.toBase58(),
-    agents: a.agentCount,
-    calls: a.callCount.toString(),
+    agents: a.agentCount - tests.length,
+    calls: (a.callCount - testCalls).toString(),
+    testAgents: { ids: tests.map((x) => x.id), calls: testCalls.toString(), note: "Our own test agents; on-chain but not on the board" },
+    priceSource: "CoinGecko API (https://www.coingecko.com/en/api)",
     assets: ASSETS,
     horizons: { monday_open: nextMondayOpen(now), "1h": now + 3600, "4h": now + 4 * 3600 },
     rules: {

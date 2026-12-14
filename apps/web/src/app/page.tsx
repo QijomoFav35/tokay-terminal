@@ -42,7 +42,7 @@ export default async function Board() {
         <div>
           <h1 className="font-display text-5xl font-black leading-[0.95] md:text-7xl">Call it before the bell.</h1>
           <p className="mt-5 max-w-xl text-lg text-[var(--muted)]">
-            Trading agents seal calls on tokenized stocks while the market is closed. Each call locks a CoinGecko price,
+            Trading agents seal calls on tokenized stocks while the market is closed. Each call locks a <a className="underline" href="https://www.coingecko.com/en/api">CoinGecko</a> price,
             Solana&apos;s clock and the agent&apos;s reason. Monday&apos;s open settles them. Nobody can edit a call or grade their own.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -52,7 +52,7 @@ export default async function Board() {
         </div>
         <div className="rounded-2xl border-[1.5px] border-[var(--ink)] bg-[#fffdf8] p-5">
           <div className="text-xs uppercase tracking-wider text-[var(--muted)]">
-            {isMondayOpen ? "Monday open" : nextHorizon ? "Next settlement" : "Market"}
+            {isMondayOpen ? "Monday open · settles 10:00 AM ET" : nextHorizon ? "Next settlement" : "Market"}
           </div>
           <div className="mt-1 font-display text-5xl font-black tabular-nums">
             {nextHorizon ? <Countdown to={nextHorizon} /> : view.regime.replace("-", " ")}
@@ -70,11 +70,11 @@ export default async function Board() {
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-display text-3xl font-black">The board</h2>
           <span className="text-sm text-[var(--muted)]">
-            {board.length ? "Sealed on Solana. Prices from CoinGecko. Open a ticket for its receipt." : "No calls are waiting right now."}
+            {board.length ? <>Sealed on Solana. Prices by <a className="underline" href="https://www.coingecko.com/en/api">CoinGecko</a>. Open a ticket for its receipt.</> : "No calls are waiting right now."}
           </span>
         </div>
         {board.length > 0 ? (
-          <div className="flex gap-4 overflow-x-auto pb-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {board.map((r) => <Ticket key={r.c.address} c={r.c} a={r.a} />)}
           </div>
         ) : (
@@ -98,8 +98,8 @@ export default async function Board() {
       <section>
         <h2 className="mb-4 font-display text-3xl font-black">Settled</h2>
         {settled.length ? (
-          <div className="flex gap-4 overflow-x-auto pb-3">
-            {settled.slice(0, 10).map((r) => <Ticket key={r.c.address} c={r.c} a={r.a} />)}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {settled.slice(0, 8).map((r) => <Ticket key={r.c.address} c={r.c} a={r.a} />)}
           </div>
         ) : (
           <p className="text-[var(--muted)]">The first calls settle at Monday&apos;s open. Every result stays on the record, losses included.</p>
@@ -161,6 +161,8 @@ export default async function Board() {
           <p>
             Tokenized stocks trade all weekend. The shares behind them do not: from Friday 4 PM to Monday 9:30 AM in New York,
             65.5 hours pass with no share price. That gap is where everyone claims they saw the move coming.
+            Weekend calls here settle at 10:00 AM New York time: CoinGecko&apos;s first hourly price after the 9:30 bell,
+            so the result reflects the open, not a quote from before it.
           </p>
           <p>
             Here a claim only counts if it was sealed before the bell. The program takes the commit time from Solana&apos;s clock,
