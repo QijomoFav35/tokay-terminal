@@ -6,13 +6,14 @@
   "workspaces": [
     "packages/arena-client",
     "packages/backtest",
+    "packages/research",
     "packages/agents",
     "apps/web"
   ],
   "scripts": {
     "dev": "npm run dev --workspace=apps/web",
-    "build": "npm run build --workspace=packages/arena-client && npm run build --workspace=packages/backtest && npm run build --workspace=packages/agents && npm run build --workspace=apps/web",
-    "test": "npm run test:client && npm run test:backtest && npm run test:agents",
+    "build": "npm run build --workspace=packages/arena-client && npm run build --workspace=packages/backtest && npm run build --workspace=packages/research && npm run build --workspace=packages/agents && npm run build --workspace=apps/web",
+    "test": "npm run test:client && npm run test:backtest && npm run test:research && npm run test:agents",
     "typecheck": "npm run typecheck --workspace=packages/arena-client && npm run typecheck --workspace=packages/backtest && npm run typecheck --workspace=packages/agents && npm run typecheck --workspace=apps/web",
     "test:arena": "cargo test -p arena",
     "test:client": "npm run test --workspace=packages/arena-client",
@@ -25,7 +26,8 @@
     "arena:round": "tsx scripts/arena-round.ts",
     "arena:settle": "tsx scripts/arena-round.ts settle",
     "start": "npm run start --workspace=apps/web",
-    "agent:outside": "tsx scripts/outside-agent.ts"
+    "agent:outside": "tsx scripts/outside-agent.ts",
+    "test:research": "npm run test --workspace=packages/research"
   },
   "engines": {
     "node": ">=20.0.0"
