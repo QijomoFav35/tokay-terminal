@@ -29,10 +29,21 @@ export interface RuntimeEnv {
   LLM_DAILY_TOKEN_CAP?: string;
 }
 
-const keypair = (json: string | undefined, name: string) => {
-  if (!json) throw new Error(`${name} is not set`);
-  return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(json)));
-};
+/**
+ * Reads a 64-byte secret key written as a JSON array of numbers. Tolerates
+ * surrounding whitespace or quotes from dashboard imports; anything else is a
+ * clear error naming the variable (the value itself is never printed).
+ */
+export function secretBytes(value: string | undefined, name: string): Uint8Array {
+  if (!value) throw new Error(`${name} is not set`);
+  const m = value.match(/\[[\d\s,]+\]/);
+  if (!m) throw new Error(`${name} is not a JSON array of numbers`);
+  const bytes = Uint8Array.from(JSON.parse(m[0]) as number[]);
+  if (bytes.length !== 64) throw new Error(`${name} has ${bytes.length} bytes; expected 64`);
+  return bytes;
+}
+
+const keypair = (value: string | undefined, name: string) => Keypair.fromSecretKey(secretBytes(value, name));
 
 export class ArenaRuntime {
   readonly roster: AgentConfig[] = ROSTER.map((a) => ({ ...a }));
@@ -51,7 +62,7 @@ export class ArenaRuntime {
     const conn = new Connection(env.SOLANA_RPC_URL ?? "https://api.devnet.solana.com", "confirmed");
     const arena = arenaPda(this.wallet.publicKey);
     this.chain = new ArenaChain(conn, this.wallet, arena);
-    const signerSecret = Uint8Array.from(JSON.parse(env.PRICE_SIGNER_SECRET ?? "[]"));
+    const signerSecret = secretBytes(env.PRICE_SIGNER_SECRET, "PRICE_SIGNER_SECRET");
     this.signer = new PriceSigner(signerSecret, new CoinGeckoPriceSource({ apiKey: env.COINGECKO_PRO_API_KEY ?? "" }), arena);
     this.market = new CoinGeckoMarket(env.COINGECKO_PRO_API_KEY ?? "");
     const dir = env.DATA_DIR ?? "./data";

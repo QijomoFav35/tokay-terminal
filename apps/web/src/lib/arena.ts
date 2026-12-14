@@ -4,7 +4,7 @@
  * Every number on the site is rebuilt from the arena program's accounts.
  */
 import { Connection, PublicKey } from "@solana/web3.js";
-import { ArenaRuntime, ROSTER, type RoundLog, type SettleLog, type RuntimeEnv } from "@tokay/agents";
+import { ArenaRuntime, ROSTER, secretBytes, type RoundLog, type SettleLog, type RuntimeEnv } from "@tokay/agents";
 import {
   agentPda, callPda, decodeAgent, decodeCall, arenaPda, STATUS_SETTLED,
   type AgentAccount, type CallAccount,
@@ -43,7 +43,7 @@ export function arenaAddress(): PublicKey | null {
   const rt = runtime();
   if (rt) return rt.arena;
   try {
-    const kp = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(process.env.AGENT_WALLET_SECRET ?? "")));
+    const kp = Keypair.fromSecretKey(secretBytes(process.env.AGENT_WALLET_SECRET, "AGENT_WALLET_SECRET"));
     return arenaPda(kp.publicKey);
   } catch {
     return null;
