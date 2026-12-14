@@ -1,0 +1,22 @@
+{
+  "name": "skim-protocol",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SKIM — 24/7 Profit-to-RWA Settlement & Perp-Protected Execution Rail on Solana (Powered by CoinGecko API)",
+  "workspaces": [
+    "packages/*",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=apps/web",
+    "build": "npm run build --workspace=packages/core && npm run build --workspace=packages/mcp-server && npm run build --workspace=apps/web",
+    "test": "npm run test --workspace=packages/core",
+    "check:routes": "tsx scripts/check-routes.ts",
+    "sim:mainnet": "tsx scripts/simulate-skim.ts",
+    "mcp": "npm run start --workspace=packages/mcp-server",
+    "typecheck": "npm run typecheck --workspace=packages/core && npm run typecheck --workspace=packages/mcp-server && npm run typecheck --workspace=apps/web"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

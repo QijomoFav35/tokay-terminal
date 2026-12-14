@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "SKIM — Solana Seeker",
+    "slug": "skim-seeker",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "skim",
+    "android": {
+      "package": "com.skimprotocol.seeker",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#07090D"
+      },
+      "permissions": [
+        "POST_NOTIFICATIONS",
+        "VIBRATE"
+      ]
+    },
+    "extra": {
+      "apiBaseUrl": "https://skim-protocol.vercel.app",
+      "solanaCluster": "mainnet-beta"
+    }
+  }
+}

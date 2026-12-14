@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js / Build outputs
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+
+# Environment & Secrets — NEVER COMMIT LIVE API KEYS
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.*.local
+*.key
+*.pem
+keypair.json
+
+# Expo / Android
+.expo/
+android/app/build/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Logs & OS
+npm-debug.log*
+.DS_Store
+Thumbs.db
