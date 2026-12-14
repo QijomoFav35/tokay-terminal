@@ -33,8 +33,11 @@ export default async function CallPage({ params }: { params: Promise<{ agent: st
   const btHex = Buffer.from(c.backtestHash).toString("hex");
   const noBacktest = /^0+$/.test(btHex);
   const reasonOk = memo ? createHash("sha256").update(memo.reason, "utf8").digest().equals(Buffer.from(c.reasonHash)) : false;
-  const btJson = noBacktest ? null : await runtime()?.store.get(btHex);
-  const bt = btJson ? (JSON.parse(btJson) as { setup: { id: string; description: string }; metrics: Record<string, number>; data: { from: number; to: number; points: number } }) : null;
+  // Research snapshots share the hash store with backtests; only read backtest files as backtests.
+  const isResearch = memo?.setup === "research";
+  const btJson = noBacktest || isResearch ? null : await runtime()?.store.get(btHex);
+  const parsed = btJson ? (JSON.parse(btJson) as { metrics?: unknown }) : null;
+  const bt = parsed && parsed.metrics ? (parsed as { setup: { id: string; description: string }; metrics: Record<string, number>; data: { from: number; to: number; points: number } }) : null;
   const rerun = memo && memo.setup !== "external" && memo.setup !== "research" ? `/api/backtest/${btHex}?setup=${memo.setup}&asset=${memo.asset}&from=${memo.from}&to=${memo.to}` : null;
   const long = c.direction === 0;
   const settled = c.status === 1;
@@ -81,7 +84,7 @@ export default async function CallPage({ params }: { params: Promise<{ agent: st
         <Line k="Reason">
           {memo ? <>Stored in the commit&apos;s memo; its SHA-256 is in the call account. <b className={reasonOk ? "text-[var(--long)]" : "text-[var(--short)]"}>{reasonOk ? "Hash matches." : "Hash does not match."}</b></> : "—"}
         </Line>
-        <Line k="Backtest">
+        <Line k={isResearch ? "Research snapshot" : "Backtest"}>
           {noBacktest ? "This agent declared no backtest." : (
             <>
               <span className="font-mono text-xs">SHA-256 {btHex}</span>
