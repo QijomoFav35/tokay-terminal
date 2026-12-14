@@ -127,12 +127,12 @@ body:has(.tk-desk) { background: #f4f6f5; }
   .tk-desk .chart { height: 310px; }
 }
 @media (max-width: 730px) {
-  .tk-desk { width: 94vw; margin-left: calc(50% - 47vw); padding: 0; }
+  .tk-desk { width: 100%; margin: 0; padding: 0; }
   .tk-desk .grid { display: flex; flex-direction: column; }
   .tk-desk .grid > * { width: 100%; }
   .tk-desk .stack { display: contents; }
-  /* phones: pick a market, then size, risk and the verdict, then the chart and evidence */
-  .tk-desk .watch { order: 0; } .tk-desk .ticket { order: 1; } .tk-desk .chartpanel { order: 2; } .tk-desk .evidence { order: 3; }
+  /* phones: pick a market, see its price and chart, then size it and read the verdict, then the evidence */
+  .tk-desk .watch { order: 0; } .tk-desk .chartpanel { order: 1; } .tk-desk .ticket { order: 2; } .tk-desk .evidence { order: 3; }
   .tk-desk .price { font-size: 25px; }
   .tk-desk .chart { height: 275px; }
   .tk-desk .tabs { gap: 14px; }
@@ -173,3 +173,54 @@ body:has(.tk-desk) { background: #f4f6f5; }
 .tk-desk .exec .ok { color: #007e60; font-weight: 600; margin: 0; }
 .tk-desk .exec .bad { color: #c03a45; margin: 0; font-size: 13px; }
 .tk-desk .exec .mono { font-family: ui-monospace, monospace; }
+
+
+/* ---- Phones: one column, 44px targets, nothing clipped ---- */
+@media (max-width: 730px) {
+  .tk-desk .flow { display: none; }
+  .tk-desk .grid { gap: 12px; }
+  .tk-desk .panel { border-radius: 16px; }
+  .tk-desk .watch { background: transparent; border: 0; box-shadow: none; }
+  .tk-desk .list { gap: 8px; padding: 2px 2px 6px; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .tk-desk .list::-webkit-scrollbar { display: none; }
+  .tk-desk .row { scroll-snap-align: start; min-height: 56px; border: 1px solid var(--b) !important; border-radius: 14px; background: #fff; gap: 8px; padding: 8px 12px; }
+  .tk-desk .row.chosen { border-color: var(--g) !important; box-shadow: 0 0 0 1px var(--g) inset; }
+  .tk-desk .asset { padding: 16px 16px 10px; }
+  .tk-desk .asset h2 { font-size: 22px; }
+  .tk-desk .asset .flex > .mut { display: none; }
+  .tk-desk .asset .between { flex-wrap: wrap; gap: 8px; }
+  .tk-desk .price { font-size: 30px; letter-spacing: -0.02em; }
+  .tk-desk .stats { padding: 4px 16px 10px; gap: 4px 0; }
+  .tk-desk .stats dt { font-size: 11.5px; } .tk-desk .stats dd { font-size: 14px; }
+  .tk-desk .toolbar { flex-wrap: nowrap; overflow-x: auto; gap: 10px; padding: 8px 12px; scrollbar-width: none; }
+  .tk-desk .toolbar::-webkit-scrollbar { display: none; }
+  .tk-desk .toolbar .flex { flex: none; }
+  .tk-desk .toolbar button { min-height: 40px; min-width: 44px; font-size: 14px; }
+  .tk-desk .chart { height: 300px; }
+  .tk-desk .quote { font-size: 12px; padding: 10px 16px; gap: 4px; flex-direction: column; }
+  .tk-desk .tabs { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; padding: 0 16px; }
+  .tk-desk .tabs::-webkit-scrollbar { display: none; }
+  .tk-desk .tabs button { font-size: 14px; min-height: 46px; white-space: nowrap; }
+  .tk-desk .pad { padding: 16px; }
+  .tk-desk .field { min-height: 52px; }
+  .tk-desk .field input { font-size: 18px; }
+  .tk-desk .presets button { min-height: 44px; font-size: 14px; }
+  .tk-desk .detail { font-size: 14px; min-height: 28px; align-items: center; }
+  .tk-desk .primary, .tk-desk .secondary, .tk-desk .exec button.primary { min-height: 50px; font-size: 15px; border-radius: 14px; }
+  .tk-desk .note, .tk-desk .whatif { font-size: 13px; line-height: 1.5; }
+  .tk-desk .facts b { font-size: 15px; }
+}
+.tk-desk .levels-legend { position: absolute; left: 12px; top: 54px; display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: #53635f; background: #ffffffd9; padding: 2px 6px; border-radius: 6px; pointer-events: none; }
+.tk-desk .levels-legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+/* Children of the phone column must be allowed to shrink below their content. */
+@media (max-width: 730px) {
+  .tk-desk .grid > *, .tk-desk .chartpanel, .tk-desk .evidence, .tk-desk .ticket, .tk-desk .watch { min-width: 0; max-width: 100%; }
+  .tk-desk .chartpanel > *, .tk-desk .chart { min-width: 0; max-width: 100%; }
+  .tk-desk .chart svg { display: block; width: 100%; height: 100%; }
+  .tk-desk .asset .between > div:last-child { text-align: left !important; }
+}
+@media (max-width: 730px) {
+  .tk-desk .asset.between { flex-direction: column; align-items: stretch; }
+  .tk-desk .asset.between > div:last-child { display: flex; gap: 6px; flex-wrap: wrap; order: -1; }
+  .tk-desk .price span { white-space: nowrap; }
+}

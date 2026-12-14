@@ -72,7 +72,7 @@ export function ExecutePanel({ symbol, size, budget, check, onFilled }: { symbol
       <div className="between"><small className="mut">Wallet {publicKey.toBase58().slice(0, 4)}…{publicKey.toBase58().slice(-4)}</small><button className="linkish" onClick={() => disconnect()}>Disconnect</button></div>
       {!order && !done && (
         <button className="primary" disabled={!clears || busy !== ""} onClick={getOrder} title={clears ? undefined : "The trade check must say it fits your budget first"}>
-          {busy === "order" ? "Building order…" : clears ? `Review buy of ${symbol} for $${size}` : "Buy unlocks when the check fits your budget"}
+          {busy === "order" ? "Building order…" : clears ? `Review buy of ${symbol} for $${size}` : "Buy is available when the check fits your budget"}
         </button>
       )}
       {order && (

@@ -44,6 +44,7 @@ export function PriceChart({ candles, tf, line, setup, direction, reference, stu
     const bb = bollinger(closes, 20, 2);
     return { ma20: cut(sma(closes, 20)), ma50: cut(sma(closes, 50)), bbU: cut(bb.upper), bbL: cut(bb.lower), rsi: cut(rsi(closes, 14)) };
   }, [candles, tf]);
+  const narrow = w < 520;
   const padR = 64, padB = 22, padT = 10;
   const rsiH = studies.rsi ? Math.round(Math.min(110, Math.max(64, (h - padB - padT) * 0.24))) : 0;
   const gap = studies.rsi ? 10 : 0;
@@ -98,7 +99,7 @@ export function PriceChart({ candles, tf, line, setup, direction, reference, stu
       <line x1={0} x2={plotW} y1={y(v)} y2={y(v)} stroke={color} strokeDasharray="5 4" strokeWidth={1.2} />
       <rect x={plotW + 2} y={y(v) - 9} width={padR - 4} height={18} rx={4} fill={color} />
       <text x={plotW + 6} y={y(v) + 4} fontSize={10.5} fill="white" fontWeight={600}>{fmt(v)}</text>
-      <text x={right ? plotW - 6 : 6} y={y(v) - 4} fontSize={10.5} fill={color} fontWeight={650} textAnchor={right ? "end" : "start"}>{text}</text>
+      {!narrow && <text x={right ? plotW - 6 : 6} y={y(v) - 4} fontSize={10.5} fill={color} fontWeight={650} textAnchor={right ? "end" : "start"}>{text}</text>}
     </g>
   );
 
@@ -171,13 +172,21 @@ export function PriceChart({ candles, tf, line, setup, direction, reference, stu
         )}
         {setup && within.includes(setup.stop_loss) && tag(setup.stop_loss, "Stop", "#d34550")}
         {setup && setup.targets.filter((t) => within.includes(t.price)).map((t, i) => tag(t.price, t.label ?? `T${i + 1}`, "#007e60"))}
-        {setup && within.includes(setup.entry_high) && <text x={6} y={y(Math.max(setup.entry_low, setup.entry_high)) + 13} fontSize={10.5} fill={longSide ? "#007e60" : "#d34550"} fontWeight={650}>Entry band</text>}
+        {setup && !narrow && within.includes(setup.entry_high) && <text x={6} y={y(Math.max(setup.entry_low, setup.entry_high)) + 13} fontSize={10.5} fill={longSide ? "#007e60" : "#d34550"} fontWeight={650}>Entry band</text>}
         {reference !== null && tag(reference, "Now", "#2f5b9a", true)}
         {hc && <line x1={x(hover!)} x2={x(hover!)} y1={padT} y2={studies.rsi ? rsiTop + rsiH : padT + plotH} stroke="#9aa7a3" strokeDasharray="3 3" />}
       </svg>
       {hc && (
         <div className="readout">
           {new Date(hc.t * 1000).toLocaleString()} · O {fmt(hc.o)} H {fmt(hc.h)} L {fmt(hc.l)} C {fmt(hc.c)}
+        </div>
+      )}
+      {narrow && (setup || reference !== null) && (
+        <div className="levels-legend" aria-label="Chart lines">
+          {reference !== null && <span><i style={{ background: "#2f5b9a" }} />Now</span>}
+          {setup && <span><i style={{ background: longSide ? "#007e6040" : "#d3455040" }} />Entry band</span>}
+          {setup && <span><i style={{ background: "#d34550" }} />Stop</span>}
+          {setup && <span><i style={{ background: "#007e60" }} />Target</span>}
         </div>
       )}
       {(studies.ma || studies.bb) && (

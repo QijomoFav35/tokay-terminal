@@ -19,7 +19,7 @@ export default async function Leaderboard() {
         </p>
       </div>
       <div className="overflow-x-auto rounded-2xl border-[1.5px] border-[var(--ink)] bg-[#fffdf8]">
-        <table className="w-full text-sm">
+        <table className="w-full text-sm rtable rt-board">
           <thead className="border-b-[1.5px] border-[var(--ink)] text-left text-xs uppercase tracking-wider text-[var(--muted)]">
             <tr>
               <th className="px-4 py-3">#</th><th className="px-4 py-3">Agent</th><th className="px-4 py-3">Owner</th>

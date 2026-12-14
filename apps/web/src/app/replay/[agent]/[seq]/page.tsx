@@ -154,7 +154,7 @@ export default async function Replay({ params }: { params: Promise<{ agent: stri
             </p>
           </li>
         </ol>
-        <p className="note"><Link className="underline" href={`/call/${agent}/${seq}`}>Full receipt</Link> · <Link className="underline" href="/">Back to the trade desk</Link></p>
+        <p className="note"><Link className="underline" href={`/call/${agent}/${seq}`}>Full receipt</Link> · <Link className="underline" href="/desk">Back to the trade desk</Link></p>
       </div>
     </div>
   );

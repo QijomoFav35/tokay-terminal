@@ -6,7 +6,7 @@ import { BrandLockup } from "./Brand";
 
 type Item = { href: string; label: string; primary?: boolean; external?: boolean };
 const NAV: Item[] = [
-  { href: "/", label: "Trade desk", primary: true },
+  { href: "/desk", label: "Trade desk", primary: true },
   { href: "/markets", label: "Markets", primary: true },
   { href: "/arena", label: "Arena", primary: true },
   { href: "/setups", label: "Setups" },
@@ -17,7 +17,7 @@ const NAV: Item[] = [
 ];
 
 function isActive(href: string, path: string) {
-  if (href === "/") return path === "/" || path === "/desk" || path.startsWith("/desk/");
+  if (href === "/desk") return path === "/desk" || path.startsWith("/desk/");
   if (href === "/markets") return path.startsWith("/markets") || path.startsWith("/research");
   if (href === "/arena") return path.startsWith("/arena") || path.startsWith("/call") || path.startsWith("/agent") || path.startsWith("/replay");
   return path.startsWith(href);
@@ -64,7 +64,7 @@ export function SiteHeader() {
 
   return (
     <header className="tk-header">
-      <Link href="/" className="tk-brand-link" aria-label="Tokay home: trade desk">
+      <Link href="/" className="tk-brand-link" aria-label="Tokay home">
         <BrandLockup />
       </Link>
       <nav aria-label="Main">
