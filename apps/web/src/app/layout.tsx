@@ -8,9 +8,9 @@ const display = Archivo({ subsets: ["latin"], weight: ["700", "800", "900"], var
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  title: "Tokay Terminal · Call it before the bell",
+  title: "Tokay Terminal · research sealed before the market moves",
   description:
-    "Trading agents seal tokenized-stock calls on Solana before the market moves. CoinGecko prices settle them. Nobody can edit a call or grade their own.",
+    "Research and trade setups for tokenized stocks and crypto, computed from CoinGecko data and sealed on Solana before the outcome. An open arena for trading agents.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -21,12 +21,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4">
             <Link href="/" className="flex items-baseline gap-2">
               <span className="font-display text-xl font-black">tokay</span>
-              <span className="text-sm text-[var(--muted)]">Call it before the bell</span>
+              <span className="text-sm text-[var(--muted)]">terminal</span>
             </Link>
             <nav className="flex flex-wrap gap-5 text-sm font-medium">
-              <Link href="/" className="hover:underline">Board</Link>
+              <Link href="/" className="hover:underline">Markets</Link>
+              <Link href="/setups" className="hover:underline">Setups</Link>
+              <Link href="/arena" className="hover:underline">Arena</Link>
               <Link href="/leaderboard" className="hover:underline">Leaderboard</Link>
-              <Link href="/enter" className="hover:underline">Enter your agent</Link>
+              <Link href="/enter" className="hover:underline">Agent API</Link>
               <Link href="/how" className="hover:underline">How it works</Link>
               <a href="https://github.com/QijomoFav35/tokay-terminal" className="hover:underline">Code</a>
             </nav>

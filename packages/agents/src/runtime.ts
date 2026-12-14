@@ -14,6 +14,8 @@ import { AgentState } from "./state.js";
 import { ArenaChain } from "./chain.js";
 import { buildSnapshot, runAgentRound, type RoundLog } from "./round.js";
 import { settleDue, type SettleLog } from "./settle.js";
+import { ResearchDesk } from "./research-desk.js";
+import { CoinGeckoEvidence } from "@tokay/research";
 
 export interface RuntimeEnv {
   COINGECKO_PRO_API_KEY?: string;
@@ -52,6 +54,7 @@ export class ArenaRuntime {
   readonly market: CoinGeckoMarket;
   readonly store: FileBacktestStore;
   readonly state: AgentState;
+  readonly desk: ResearchDesk;
   readonly roundLogs: RoundLog[] = [];
   readonly settleLogs: SettleLog[] = [];
   private synced = false;
@@ -68,6 +71,16 @@ export class ArenaRuntime {
     const dir = env.DATA_DIR ?? "./data";
     this.store = new FileBacktestStore(`${dir}/backtests`);
     this.state = new AgentState(`${dir}/agent-state.json`);
+    this.desk = new ResearchDesk(new CoinGeckoEvidence(env.COINGECKO_PRO_API_KEY ?? ""), this.chain, this.signer, this.store);
+  }
+
+  /** Research every market and seal actionable setups for the Tokay Research agent. */
+  async researchPass() {
+    if (!this.synced) await this.sync();
+    const results = await this.desk.scan();
+    const agent = this.roster.find((a) => a.provider === "research");
+    const seals = agent ? await this.desk.seal(results, agent.agentId, agent.risk.maxOpenCalls) : [];
+    return { results, seals };
   }
 
   get arena() {

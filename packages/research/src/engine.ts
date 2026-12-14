@@ -144,7 +144,7 @@ export function analyze(ev: Evidence, opts: EngineOptions = {}): Research {
   const supports = lv.filter((l) => l.kind === "support").sort((a, b) => b.price - a.price);
   const resistances = lv.filter((l) => l.kind === "resistance").sort((a, b) => a.price - b.price);
   const session = m.kind === "crypto" ? "24/7 market" : sessionText(regime(now));
-  const perps = (ev.perps?.data ?? []).map((p) => ({ venue: p.venue, usd: p.usd, basisPct: round((p.usd / price - 1) * 100, 3), fundingRate: p.fundingRate }));
+  const perps = (ev.perps?.data ?? []).map((p) => ({ venue: p.venue, usd: p.usd, basisPct: round((p.usd / price - 1) * 100, 3), fundingRate: p.fundingRate === null ? null : round(p.fundingRate, 6) }));
 
   const analysis: Research["analysis"] = {
     summary: "",
@@ -198,6 +198,7 @@ export function analyze(ev: Evidence, opts: EngineOptions = {}): Research {
   }
 
   let setup: Research["setup"] = null;
+  let fallbackOnly = false;
   if (side) {
     const dir = side === "long" ? 1 : -1;
     let lo: number, hi: number;
@@ -246,13 +247,16 @@ export function analyze(ev: Evidence, opts: EngineOptions = {}): Research {
       const t = mid + dir * r * Math.abs(mid - stop);
       if (inReach(t) && !targets.some((x) => Math.abs(x.price - t) < 0.25 * dAtr)) targets.push({ price: px(t), basis: `${r}R measured move (no tested level there)`, netRR: netRR(t) });
     }
+    let onlyFallback = false;
     if (!targets.length) {
-      // Nothing reachable: still report the nearest measured move so the auditor can explain the rejection.
+      // Nothing reachable: report the edge of the reach only to explain the rejection; it can never qualify a setup.
       const t = mid + dir * reach;
-      targets.push({ price: px(t), basis: `edge of the ${horizonDays}-day reach (${round(reach / dAtr, 1)} ATR)`, netRR: netRR(t) });
+      targets.push({ price: px(t), basis: `edge of the ${horizonDays}-day reach (${round(reach / dAtr, 1)} ATR), not a target`, netRR: netRR(t) });
+      onlyFallback = true;
     }
     targets.sort((a, b) => dir * (a.price - b.price));
 
+    fallbackOnly = onlyFallback;
     const expires = now + horizonDays * 86_400;
     setup = {
       entry_low: px(Math.min(lo, hi)), entry_high: px(Math.max(lo, hi)),
@@ -270,8 +274,13 @@ export function analyze(ev: Evidence, opts: EngineOptions = {}): Research {
     const ok = dir * (setup.entry_low - setup.stop_loss) > 0 && dir * (setup.targets[0].price - setup.entry_high) > 0 && setup.entry_low <= setup.entry_high;
     findings.push({ check: "Level order", status: ok ? "pass" : "fail", detail: ok ? `stop, entry and targets are ordered for a ${side}` : "stop, entry and targets are not in the right order" });
     const best = Math.max(...setup.targets.map((t) => t.netRR));
-    const rrOk = best >= minRR;
-    findings.push({ check: "Net reward/risk", status: rrOk ? "pass" : "fail", detail: `best target ${best}R net of ${base.assumptions.roundTripCostPct}% costs (minimum ${minRR}R)` });
+    const rrOk = !fallbackOnly && best >= minRR;
+    findings.push({
+      check: "Net reward/risk", status: rrOk ? "pass" : "fail",
+      detail: fallbackOnly
+        ? `no level or measured move within the ${horizonDays}-day reach pays at least ${minRR}R`
+        : `best target ${best}R net of ${base.assumptions.roundTripCostPct}% costs (minimum ${minRR}R)`,
+    });
     const contradiction = (side === "long" && hT.trend === "down") || (side === "short" && hT.trend === "up");
     findings.push({ check: "Timeframe agreement", status: contradiction ? "warn" : "pass", detail: contradiction ? "hourly structure opposes the daily trend: confirmation is required" : `daily ${dT.trend}, hourly ${hT.trend}` });
     const vol = analysis.volume24hUsd;
@@ -283,7 +292,7 @@ export function analyze(ev: Evidence, opts: EngineOptions = {}): Research {
     if (wideBasis) findings.push({ check: "Perp basis", status: "warn", detail: `${wideBasis.venue} perp is ${wideBasis.basisPct}% from the token price` });
 
     if (!ok || !rrOk || findings.some((f) => f.check === "Liquidity" && f.status === "fail")) {
-      reasons.push(!rrOk ? `Rejected: within the ${horizonDays}-day horizon the best reachable target pays ${best}R net, below the ${minRR}R minimum.` : !ok ? "Rejected: the computed levels are inconsistent." : "Rejected: too little liquidity.");
+      reasons.push(!rrOk ? (fallbackOnly ? `Rejected: no tested level or measured move is reachable within ${horizonDays} days at ${minRR}R or better.` : `Rejected: within the ${horizonDays}-day horizon the best reachable target pays ${best}R net, below the ${minRR}R minimum.`) : !ok ? "Rejected: the computed levels are inconsistent." : "Rejected: too little liquidity.");
       decision = "no_trade";
     }
   }

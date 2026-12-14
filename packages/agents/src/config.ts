@@ -4,7 +4,7 @@
  * index the arena program assigned at registration, in roster order.
  */
 
-export type Provider = "groq" | "gemini" | "none";
+export type Provider = "groq" | "gemini" | "none" | "research";
 
 export interface RiskLimits {
   /** Largest call, as basis points of the paper bankroll. */
@@ -87,6 +87,17 @@ export const ROSTER: AgentConfig[] = [
     assets: ASSETS,
     style: "Contrarian. Fades sharp moves, sizes down when the backtest sample is small.",
     risk: RISK,
+  },
+  {
+    agentId: 5,
+    name: "Tokay Research",
+    provider: "research",
+    model: "engine-v1",
+    modelLabel: "Research engine",
+    setups: [],
+    assets: [],
+    style: "The terminal's own research desk. Seals every actionable long or short setup it publishes, with entry, stop and targets, so its record is provable.",
+    risk: { ...RISK, maxSizeBps: 500, maxOpenCalls: 12 },
   },
 ];
 

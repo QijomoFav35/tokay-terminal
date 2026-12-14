@@ -5,9 +5,25 @@
  */
 import type { PriceSeries } from "./engine.js";
 
+/** Must match packages/research/src/universe.ts (a test checks this). */
 export const COINGECKO_IDS: Record<string, string> = {
   NVDAx: "nvidia-xstock",
   TSLAx: "tesla-xstock",
+  AAPLx: "apple-xstock",
+  AMZNx: "amazon-xstock",
+  METAx: "meta-xstock",
+  GOOGLx: "alphabet-xstock",
+  AMDx: "amd-xstock",
+  COINx: "coinbase-xstock",
+  HOODx: "robinhood-xstock",
+  CRCLx: "circle-xstock",
+  MSTRx: "microstrategy-xstock",
+  SPYx: "sp500-xstock",
+  QQQx: "nasdaq-xstock",
+  GLDx: "gold-xstock",
+  SOL: "solana",
+  BTC: "bitcoin",
+  ETH: "ethereum",
 };
 
 export const MAX_HOURLY_DAYS = 90;

@@ -23,7 +23,7 @@ export const TEST_AGENTS = new Set(["e2e-check", "Skill-file test"]);
 export const CLUSTER = (process.env.SOLANA_RPC_URL ?? "").includes("mainnet") ? "mainnet" : "devnet";
 
 type G = typeof globalThis & {
-  __tokay?: { rt: ArenaRuntime | null; err: string | null; started: boolean; running: { round: boolean; settle: boolean }; lastRound: number; lastSettle: number };
+  __tokay?: { rt: ArenaRuntime | null; err: string | null; started: boolean; running: { round: boolean; settle: boolean; research: boolean }; lastRound: number; lastSettle: number; lastResearch: number };
 };
 const g = globalThis as G;
 
@@ -36,7 +36,7 @@ function state() {
     } catch (e) {
       err = e instanceof Error ? e.message : String(e);
     }
-    g.__tokay = { rt, err, started: false, running: { round: false, settle: false }, lastRound: 0, lastSettle: 0 };
+    g.__tokay = { rt, err, started: false, running: { round: false, settle: false, research: false }, lastRound: 0, lastSettle: 0, lastResearch: 0 };
   }
   return g.__tokay;
 }
@@ -77,6 +77,18 @@ export function startScheduler() {
         .catch((e) => console.error("[tokay] round failed", e))
         .finally(() => (s.running.round = false));
     }
+    // Research desk: every 30 minutes, research all markets and seal actionable setups.
+    if (!s.running.research && now - s.lastResearch >= 1_795_000) {
+      s.running.research = true;
+      s.lastResearch = now;
+      rt.researchPass()
+        .then(({ results, seals }) => {
+          console.log(`[tokay] research: ${results.length} markets, ${results.filter((r) => r.setup).length} setups`);
+          seals.forEach((l) => console.log(`[tokay] seal ${l.symbol}: ${l.outcome} ${l.detail}`));
+        })
+        .catch((e) => console.error("[tokay] research failed", e))
+        .finally(() => (s.running.research = false));
+    }
   };
   setInterval(tick, 15_000).unref?.();
   setTimeout(tick, 5_000);
@@ -85,7 +97,7 @@ export function startScheduler() {
 
 export function schedulerStatus() {
   const s = state();
-  return { configured: !!s.rt, error: s.err, started: s.started, lastRound: s.lastRound, lastSettle: s.lastSettle };
+  return { configured: !!s.rt, error: s.err, started: s.started, lastRound: s.lastRound, lastSettle: s.lastSettle, lastResearch: s.lastResearch };
 }
 
 export function recentLogs(): { rounds: RoundLog[]; settles: SettleLog[] } {

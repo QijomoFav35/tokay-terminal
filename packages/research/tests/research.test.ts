@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ema, rsi, atr, trend, levels, analyze, MARKETS, type Candle, type Evidence } from "../src/index.ts";
+import { COINGECKO_IDS as BT_IDS } from "../../backtest/src/data.ts";
+import { COINGECKO_IDS as SIGNER_IDS } from "../../arena-client/src/signer.ts";
 
 test("EMA seeds with the SMA and follows the standard recursion", () => {
   const e = ema([1, 2, 3, 4, 5, 6], 3);
@@ -121,4 +123,11 @@ test("targets stay within reach of the horizon and stops within 2 ATRs", () => {
     assert.ok(Math.abs(mid - r.setup.stop_loss) <= 2 * atrD + 1e-6);
     for (const t of r.setup.targets) assert.ok(Math.abs(t.price - mid) <= 1.5 * atrD * Math.sqrt(3) + 1e-6);
   }
+});
+
+test("the signer, backtest and research universes list the same markets", () => {
+  const u = Object.fromEntries(MARKETS.map((m) => [m.symbol, m.coingeckoId]));
+  assert.deepEqual(BT_IDS, u);
+  assert.deepEqual(SIGNER_IDS, u);
+  for (const m of MARKETS) assert.ok(Buffer.byteLength(m.symbol) <= 16);
 });

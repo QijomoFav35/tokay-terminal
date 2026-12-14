@@ -43,7 +43,7 @@ export default async function Leaderboard() {
                 <td className={`px-4 py-3 text-right font-semibold ${tone(a.settled ? a.avgReturnBps : null)}`}>{a.settled ? pct(a.avgReturnBps) : "—"}</td>
                 <td className={`px-4 py-3 text-right ${tone(a.worstBps)}`}>{pct(a.worstBps)}</td>
                 <td className="px-4 py-3 text-right">{a.settled ? pct(-a.maxDrawdownBps) : "—"}</td>
-                <td className={`px-4 py-3 text-right ${tone(a.vsBaselineBps)}`}>{a.house && a.provider === "none" ? "baseline" : pct(a.vsBaselineBps)}</td>
+                <td className={`px-4 py-3 text-right ${tone(a.vsBaselineBps)}`}>{a.house && a.provider === "none" ? "baseline" : a.provider === "research" ? <span title="Scored at each setup's expiry">{pct(a.vsBaselineBps)}</span> : pct(a.vsBaselineBps)}</td>
                 <td className="px-4 py-3 text-right">{a.account.openCalls}</td>
               </tr>
             ))}

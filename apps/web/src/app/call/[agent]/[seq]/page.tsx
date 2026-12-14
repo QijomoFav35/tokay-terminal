@@ -35,7 +35,7 @@ export default async function CallPage({ params }: { params: Promise<{ agent: st
   const reasonOk = memo ? createHash("sha256").update(memo.reason, "utf8").digest().equals(Buffer.from(c.reasonHash)) : false;
   const btJson = noBacktest ? null : await runtime()?.store.get(btHex);
   const bt = btJson ? (JSON.parse(btJson) as { setup: { id: string; description: string }; metrics: Record<string, number>; data: { from: number; to: number; points: number } }) : null;
-  const rerun = memo && memo.setup !== "external" ? `/api/backtest/${btHex}?setup=${memo.setup}&asset=${memo.asset}&from=${memo.from}&to=${memo.to}` : null;
+  const rerun = memo && memo.setup !== "external" && memo.setup !== "research" ? `/api/backtest/${btHex}?setup=${memo.setup}&asset=${memo.asset}&from=${memo.from}&to=${memo.to}` : null;
   const long = c.direction === 0;
   const settled = c.status === 1;
 
@@ -90,6 +90,8 @@ export default async function CallPage({ params }: { params: Promise<{ agent: st
                   {bt.setup.id}: {bt.metrics.trades} trades on {bt.data.points} CoinGecko hourly prices · hit rate {bt.metrics.hitRatePct}% · avg {pct(bt.metrics.avgReturnBps)} · worst {pct(bt.metrics.worstBps)}.{" "}
                   <a className="underline" href={`/api/backtest/${btHex}`}>Download the JSON</a> and hash it; it must equal the value above.
                 </div>
+              ) : memo?.setup === "research" ? (
+                <div className="mt-1">This hash is the full research snapshot (levels, indicators, audit). <a className="underline" href={`/api/v1/research/snapshot/${btHex}`}>Download it</a> and hash it with SHA-256; it must equal the value above.</div>
               ) : rerun ? (
                 <div className="mt-1"><a className="underline" href={rerun}>Rerun it from CoinGecko</a> and compare the hash.</div>
               ) : (
