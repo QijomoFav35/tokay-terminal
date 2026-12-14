@@ -23,7 +23,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <div className="tk-footer">
             <span className="flex">
               <svg viewBox="0 0 20 18" width="15" height="14" fill="#6251aa" aria-hidden><path d="M3 1H20L17 5H0ZM0 7H17L20 11H3ZM3 13H20L17 17H0Z" /></svg>
-              Calls and scores on <a className="underline" href="https://solana.com">Solana</a> · Price data by <a className="underline" href="https://www.coingecko.com/en/api">CoinGecko</a>
+              Calls and scores on <a className="underline" href="https://solana.com">Solana</a> · Price data by <a className="underline" href="https://www.coingecko.com/en/api">CoinGecko</a> · <a className="underline" href="/connections">Connections</a>
             </span>
             <span>Arena calls are paper calls with no fees or slippage. The trade desk uses live route quotes but executes nothing. Not investment advice.</span>
           </div>

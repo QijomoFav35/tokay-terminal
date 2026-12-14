@@ -28,7 +28,11 @@ export default async function Desk({ searchParams }: { searchParams: Promise<{ s
       asOf: r?.as_of_unix ?? null,
     };
   });
-  const initial = MARKETS.find((m) => m.symbol.toLowerCase() === (sp.symbol ?? "").toLowerCase())?.symbol ?? "NVDAx";
+  // With no ?symbol=, open on a market the desk can actually quote: a long that is
+  // ready, else a long waiting for its entry band, else the first market.
+  const asked = MARKETS.find((m) => m.symbol.toLowerCase() === (sp.symbol ?? "").toLowerCase())?.symbol;
+  const quotable = rows.find((r) => r.direction === "long" && r.state === "ready") ?? rows.find((r) => r.direction === "long" && r.state === "wait");
+  const initial = asked ?? quotable?.symbol ?? "NVDAx";
   const size = Number(sp.size) > 0 ? Number(sp.size) : 500;
   const budget = Number(sp.budget) > 0 ? Number(sp.budget) : 100;
   return <DeskClient rows={rows} initialSymbol={initial} initialSize={size} initialBudget={budget} />;

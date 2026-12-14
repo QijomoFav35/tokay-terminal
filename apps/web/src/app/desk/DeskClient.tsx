@@ -38,7 +38,7 @@ const et = (unix: number) => new Date(unix * 1000).toLocaleString("en-US", { tim
 
 const compact = (v: number) =>
   v >= 1e9 ? `${(v / 1e9).toFixed(2)}B` : v >= 1e6 ? `${(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(1)}K` : v >= 1 ? v.toFixed(2) : v.toFixed(4);
-const price = (v: number) => v.toLocaleString("en-US", { maximumFractionDigits: v >= 1000 ? 0 : v >= 1 ? 2 : 4 });
+const price = (v: number) => { const d = v >= 1000 ? 0 : v >= 1 ? 2 : 4; return v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); };
 const pct = (v: number | null) => (v == null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
 const pctClass = (v: number | null) => (v == null ? "" : v >= 0 ? "pos" : "neg");
 
@@ -200,9 +200,16 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
                   <strong title={r.symbol === symbol && view?.reference ? "Live CoinGecko price, same as the chart" : "Research reference price"}>
                     {r.symbol === symbol && view?.reference ? px(view.reference.usd) : r.price !== null ? px(r.price) : "—"}
                   </strong>
-                  <small className={`sub ${r.state === "ready" ? "pos" : ""}`}>
-                    {r.direction !== "none" ? `${r.direction} · ` : ""}{SHARED_TEXT[r.state]}
-                  </small>
+                  {(() => {
+                    // The selected row follows the live check the header shows; others show their research snapshot.
+                    const st = r.symbol === symbol && view ? view.shared.state : r.state;
+                    const spot = r.direction === "long";
+                    return (
+                      <small className={`sub ${st === "ready" && spot ? "pos" : ""}`} title={r.direction === "short" ? "Short setups cannot be bought on spot; see the research" : undefined}>
+                        {r.direction === "short" ? "short · perp only" : `${r.direction !== "none" ? `${r.direction} · ` : ""}${SHARED_TEXT[st]}`}
+                      </small>
+                    );
+                  })()}
                 </span>
               </button>
             ))}

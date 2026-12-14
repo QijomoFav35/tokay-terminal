@@ -93,12 +93,12 @@ export function PriceChart({ candles, tf, line, setup, direction, reference, stu
   })();
   const longSide = direction !== "short";
 
-  const tag = (v: number, text: string, color: string) => (
+  const tag = (v: number, text: string, color: string, right = false) => (
     <g key={text + v}>
       <line x1={0} x2={plotW} y1={y(v)} y2={y(v)} stroke={color} strokeDasharray="5 4" strokeWidth={1.2} />
       <rect x={plotW + 2} y={y(v) - 9} width={padR - 4} height={18} rx={4} fill={color} />
       <text x={plotW + 6} y={y(v) + 4} fontSize={10.5} fill="white" fontWeight={600}>{fmt(v)}</text>
-      <text x={6} y={y(v) - 4} fontSize={10.5} fill={color} fontWeight={650}>{text}</text>
+      <text x={right ? plotW - 6 : 6} y={y(v) - 4} fontSize={10.5} fill={color} fontWeight={650} textAnchor={right ? "end" : "start"}>{text}</text>
     </g>
   );
 
@@ -172,7 +172,7 @@ export function PriceChart({ candles, tf, line, setup, direction, reference, stu
         {setup && within.includes(setup.stop_loss) && tag(setup.stop_loss, "Stop", "#d34550")}
         {setup && setup.targets.filter((t) => within.includes(t.price)).map((t, i) => tag(t.price, t.label ?? `T${i + 1}`, "#007e60"))}
         {setup && within.includes(setup.entry_high) && <text x={6} y={y(Math.max(setup.entry_low, setup.entry_high)) + 13} fontSize={10.5} fill={longSide ? "#007e60" : "#d34550"} fontWeight={650}>Entry band</text>}
-        {reference !== null && tag(reference, "Now", "#2f5b9a")}
+        {reference !== null && tag(reference, "Now", "#2f5b9a", true)}
         {hc && <line x1={x(hover!)} x2={x(hover!)} y1={padT} y2={studies.rsi ? rsiTop + rsiH : padT + plotH} stroke="#9aa7a3" strokeDasharray="3 3" />}
       </svg>
       {hc && (

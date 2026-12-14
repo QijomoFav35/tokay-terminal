@@ -98,7 +98,11 @@ export default async function Terminal() {
                     <td className="px-4 py-3"><Link href={`/research/${r.symbol}`}><DecisionChip r={r} /></Link></td>
                     <td className="px-4 py-3 font-mono text-xs">{s ? `${fmt(s.entry_low)}–${fmt(s.entry_high)} · ${fmt(s.stop_loss)} · ${fmt(s.targets[0].price)}` : <span className="text-[var(--muted)]">—</span>}</td>
                     <td className="px-4 py-3 text-right font-mono">{t1 ? `${t1.label ?? "T1"} ${t1.netRR}R` : "—"}</td>
-                    <td className="px-4 py-3"><Link href={`/desk?symbol=${r.symbol}`} className="whitespace-nowrap font-semibold text-[var(--long)] hover:underline">Check my size →</Link></td>
+                    <td className="px-4 py-3">{r.decision.includes("short") ? (
+                      <Link href={`/research/${r.symbol}`} className="whitespace-nowrap font-semibold text-[var(--muted)] hover:underline" title="Short setups cannot be bought on spot">Short · read research →</Link>
+                    ) : (
+                      <Link href={`/desk?symbol=${r.symbol}`} className="whitespace-nowrap font-semibold text-[var(--long)] hover:underline">Check my size →</Link>
+                    )}</td>
                   </tr>
                 );
               })}

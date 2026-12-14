@@ -11,7 +11,6 @@ const NAV: Item[] = [
   { href: "/arena", label: "Arena", primary: true },
   { href: "/setups", label: "Setups" },
   { href: "/leaderboard", label: "Leaderboard" },
-  { href: "/connections", label: "Connections" },
   { href: "/enter", label: "Agent API" },
   { href: "/how", label: "How it works" },
   { href: "https://github.com/QijomoFav35/tokay-terminal", label: "Code", external: true },
