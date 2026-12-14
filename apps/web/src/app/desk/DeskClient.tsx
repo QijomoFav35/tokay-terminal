@@ -287,29 +287,20 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
           <div className="detail"><span>{setup?.targets[0]?.label ?? "Target"} (research)</span><b className="pos">{setup?.targets[0] ? px(setup.targets[0].price) : "—"}</b></div>
           <div className="detail"><span>Buy price, all costs<i>quote</i></span><b>{n ? usd(n.buyPrice, n.buyPrice >= 1 ? 4 : 6) : "—"}</b></div>
           <div className="detail"><span>Quantity<i>quote</i></span><b>{n ? n.quantity.toFixed(6) : "—"}</b></div>
+          <div className="detail">
+            <span>Quote age</span>
+            <b className={quote && now - quote.fetchedAt > 30 ? "neg" : ""}>
+              {quote ? `${Math.max(0, now - quote.fetchedAt)}s · limit 30s` : quoting ? "quoting…" : "no quote"}
+            </b>
+          </div>
           <hr />
           <div className="detail"><span>Loss at stop<i>modeled</i></span><b className="neg">{n ? `−${usd(n.lossAtStop)}` : "—"}</b></div>
           <div className="detail"><span>Gain at {n?.target.label ?? "target"}<i>modeled</i></span><b className={n && n.target.gain < 0 ? "neg" : "pos"}>{n ? `${n.target.gain < 0 ? "−" : "+"}${usd(Math.abs(n.target.gain))}` : "—"}</b></div>
           <div className="detail"><span>Net reward / risk</span><b>{n ? `${n.target.netRR.toFixed(2)}×` : "—"}</b></div>
 
-          {check && (
-            <div className={`check ${check.state}`} role="status" aria-live="polite">
-              <h3>{STATE_TEXT[check.state]}{quoting && check.state !== "fits_budget" ? " · quoting…" : ""}</h3>
-              {check.state === "fits_budget" ? (
-                <p style={{ color: "inherit", fontSize: 12, marginTop: 5 }}>
-                  At {usd(size, 0)}, the modeled loss at the stop is within your {usd(budget)} budget and {n?.target.label} pays at least 1.5R after quoted costs. The shared research is Ready.
-                </p>
-              ) : (
-                <ul>
-                  {check.blockers.map((b, i) => (
-                    <li key={i}>
-                      {b.reason}
-                      {b.fix && <span className="fix">To change it: {b.fix}</span>}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+          {check && <Verdict check={check} size={size} budget={budget} quoting={quoting} />}
+          {check && !n && (
+            <Link className="secondary example-link" href="/desk/example">No live numbers for this market right now. See the sizing math on a fixed educational example →</Link>
           )}
 
           {sealed ? (
@@ -324,6 +315,7 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
             <b>Your what-if, not a sealed record.</b> Size, budget, quotes and the verdict above are computed for you now. The sealed record holds only the research snapshot hash, the direction, the CoinGecko entry price and the horizon.
           </div>
           <p className="note">Quote only: no wallet, nothing is signed or sent.<br />Exits are modeled from a live sell quote. Gaps can skip the stop.</p>
+          <p className="note"><Link className="underline" href="/desk/example">How sizing works, on a fixed educational example →</Link></p>
         </aside>
       </div>
     </div>
@@ -435,6 +427,45 @@ function Evidence({ tab, view, check, quote, now }: { tab: number; view: ViewDat
         <p style={{ marginTop: 8 }}>The research desk has not sealed a setup on {view.market.symbol}. It seals Ready setups only.</p>
       )}
       <p style={{ marginTop: 10, fontSize: 12 }}>A sealed call is scored at its horizon from CoinGecko&apos;s price (a directional expiry score). It does not record whether the stop or target was touched first.</p>
+    </div>
+  );
+}
+
+
+/** Primary state first: one clear reason and one next step. Every other check is one tap away. */
+const RANK: Record<string, number> = { invalid: 4, skip: 3, unavailable: 2, wait: 1 };
+function Verdict({ check, size, budget, quoting }: { check: CheckResult; size: number; budget: number; quoting: boolean }) {
+  const n = check.numbers;
+  if (check.state === "fits_budget")
+    return (
+      <div className="check fits_budget" role="status" aria-live="polite">
+        <h3>Fits budget</h3>
+        <p className="reason">At {usd(size, 0)} the modeled loss at the stop ({n ? usd(n.lossAtStop) : "—"}) is within your {usd(budget)} budget, and {n?.target.label} pays at least 1.5R after quoted costs.</p>
+        <p className="next"><b>Next step:</b> verify the original Solana record below, then decide. Nothing here places an order.</p>
+      </div>
+    );
+  const sorted = [...check.blockers].sort((a, b) => (RANK[b.state] ?? 0) - (RANK[a.state] ?? 0));
+  const primary = sorted[0];
+  const rest = sorted.slice(1);
+  const next = primary?.fix ?? (primary?.state === "wait" ? "Check back when the reason above has changed." : primary?.state === "unavailable" ? "Pick another market, or check back later." : "Pick another market.");
+  return (
+    <div className={`check ${check.state}`} role="status" aria-live="polite">
+      <h3>{STATE_TEXT[check.state]}{quoting ? " · quoting…" : ""}</h3>
+      {primary && <p className="reason">{primary.reason}</p>}
+      <p className="next"><b>Next step:</b> {next}</p>
+      {rest.length > 0 && (
+        <details>
+          <summary>{rest.length} more {rest.length === 1 ? "check" : "checks"} also apply</summary>
+          <ul>
+            {rest.map((b, i) => (
+              <li key={i}>
+                <span className="st">{STATE_TEXT[b.state]}</span> {b.reason}
+                {b.fix && <span className="fix">To change it: {b.fix}</span>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   );
 }

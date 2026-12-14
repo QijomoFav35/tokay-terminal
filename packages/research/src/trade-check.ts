@@ -184,26 +184,19 @@ export function tradeCheck(i: CheckInput): CheckResult {
   }
   // Exit cost from the actual sell quote, floored at zero so rounding never models a gain.
   const exitCost = Math.max(0, 1 - q.sell.usdcOut / (q.sell.tokenInUi * ref));
-  const exitValue = (price: number) => qty * price * (1 - exitCost);
-
   const s = v.setup;
-  const lossAtStop = i.sizeUsd - exitValue(s.stop_loss);
-  const allTargets = s.targets.map((t, k) => {
-    const gain = exitValue(t.price) - i.sizeUsd;
-    return { label: t.label ?? `T${k + 1}`, price: t.price, gain, netRR: lossAtStop > 0 ? trunc2(gain / lossAtStop) : 0 };
-  });
-  const target = allTargets[0]; // the nearest published target; a further one never stands in for it
+  const pm = positionMath({ sizeUsd: i.sizeUsd, budgetUsd: i.budgetUsd, quantity: qty, exitCostFraction: exitCost, stop: s.stop_loss, targets: s.targets, minRR });
+  const { lossAtStop, target, allTargets, maxSizeWithinBudget: maxSize } = pm;
 
   // 6. Personal checks, exact, every independent failure listed.
   if (!(lossAtStop > 0)) blockers.push({ state: "invalid", code: "geometry", reason: "The modeled loss at the stop is not positive; the levels do not fit a long." });
-  const maxSize = lossAtStop > 0 ? Math.floor((i.sizeUsd * i.budgetUsd) / lossAtStop) : null;
-  if (lossAtStop > 0 && !withinBudget(lossAtStop, i.budgetUsd))
+  if (lossAtStop > 0 && !pm.fitsBudget)
     blockers.push({
       state: "skip", code: "budget",
       reason: `Modeled loss at the stop is $${lossAtStop.toFixed(2)}, $${(lossAtStop - i.budgetUsd).toFixed(2)} over your $${i.budgetUsd.toFixed(2)} budget.`,
       fix: maxSize && maxSize > 0 ? `About $${maxSize.toLocaleString("en-US")} or less would fit at today's cost rates. Provisional: requote at that size to confirm.` : "Raise the budget.",
     });
-  if (lossAtStop > 0 && !ratioAtLeast(target.gain, lossAtStop, minRR))
+  if (lossAtStop > 0 && !pm.meetsMinRR)
     blockers.push({
       state: "skip", code: "reward_risk",
       reason: `At $${i.sizeUsd.toLocaleString("en-US")} the nearest target ${target.label} pays ${target.netRR.toFixed(2)}R net after quoted costs, below ${minRR}R.`,
@@ -287,5 +280,40 @@ export function checkPriceBasis(a: { multiplier: number; buyPriceUi: number; sel
     ok: false,
     reason: `Price basis uncertain: the quote mid is ${gapUi.toFixed(3)}% from CoinGecko on UI units and ${gapRaw.toFixed(3)}% on raw units, with a ${spreadPct.toFixed(3)}% spread against a ${dev.toFixed(3)}% multiplier deviation. These quotes cannot tell the units apart, so no numbers are shown.`,
     ...base,
+  };
+}
+
+
+export interface PositionMath {
+  lossAtStop: number;
+  target: { label: string; price: number; gain: number; netRR: number };
+  allTargets: { label: string; price: number; gain: number; netRR: number }[];
+  maxSizeWithinBudget: number | null;
+  fitsBudget: boolean;
+  meetsMinRR: boolean;
+}
+
+/**
+ * The sizing arithmetic shared by the live Trade Check and the educational
+ * example, so the example demonstrates exactly the math the desk uses.
+ * Long spot: you spend sizeUsd for `quantity` tokens; an exit at price P returns
+ * quantity x P x (1 - exitCostFraction). Comparisons are exact (see rr.ts).
+ */
+export function positionMath(a: {
+  sizeUsd: number; budgetUsd: number; quantity: number; exitCostFraction: number;
+  stop: number; targets: { label?: string; price: number }[]; minRR: number;
+}): PositionMath {
+  const exitValue = (price: number) => a.quantity * price * (1 - a.exitCostFraction);
+  const lossAtStop = a.sizeUsd - exitValue(a.stop);
+  const allTargets = a.targets.map((t, k) => {
+    const gain = exitValue(t.price) - a.sizeUsd;
+    return { label: t.label ?? `T${k + 1}`, price: t.price, gain, netRR: lossAtStop > 0 ? trunc2(gain / lossAtStop) : 0 };
+  });
+  const target = allTargets[0]; // the nearest published target; a further one never stands in for it
+  return {
+    lossAtStop, target, allTargets,
+    maxSizeWithinBudget: lossAtStop > 0 ? Math.floor((a.sizeUsd * a.budgetUsd) / lossAtStop) : null,
+    fitsBudget: lossAtStop > 0 && withinBudget(lossAtStop, a.budgetUsd),
+    meetsMinRR: lossAtStop > 0 && ratioAtLeast(target.gain, lossAtStop, a.minRR),
   };
 }

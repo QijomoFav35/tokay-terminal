@@ -23,6 +23,13 @@ export default async function Terminal() {
 
   return (
     <div className="space-y-12">
+      <Link href="/desk" className="tk-cta" aria-label="Open the trade desk: check a trade at your size and loss budget">
+        <span className="tk-cta-text">
+          <b>Trade desk</b>
+          <span>Check any market at your size and loss budget, with live route costs and the reason for every verdict.</span>
+        </span>
+        <span className="tk-cta-go">Open the desk →</span>
+      </Link>
       <section className="grid gap-8 md:grid-cols-[1.3fr_1fr] md:items-end">
         <div>
           <h1 className="font-display text-5xl font-black leading-[0.95] md:text-6xl">Research that&apos;s sealed before the market moves.</h1>
@@ -32,7 +39,7 @@ export default async function Terminal() {
             publishes is sealed on Solana, so its record is provable, losses included.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <Link href="/desk" className="btn btn-dark">Open the trade desk →</Link>
+            <Link href="/desk" className="btn tk-btn-brand">Open the trade desk →</Link>
             <Link href="/setups" className="btn">Today&apos;s setups</Link>
             <Link href="/enter" className="btn">API for agents</Link>
           </div>

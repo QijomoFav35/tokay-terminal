@@ -93,3 +93,20 @@ body {
 .tk-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 16px 0; color: #697573; font-size: 11px; font-family: var(--font-body), Inter, Arial, sans-serif; }
 .tk-footer .flex { display: inline-flex; align-items: center; gap: 6px; }
 .tk-hash { overflow-wrap: anywhere; word-break: break-all; }
+
+/* Trade desk as the first action on home, in the brand green */
+.tk-cta { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #007c5e; color: #fff; border-radius: 14px;
+  padding: 16px 20px; text-decoration: none; font-family: var(--font-body), Inter, Arial, sans-serif; box-shadow: 0 1px 3px #0f2e2420; }
+.tk-cta:hover { background: #00634c; }
+.tk-cta:focus-visible { outline: 3px solid #162421; outline-offset: 2px; }
+.tk-cta-text { display: grid; gap: 3px; min-width: 0; }
+.tk-cta-text b { font-size: 18px; font-weight: 720; letter-spacing: -.4px; }
+.tk-cta-text span { font-size: 13px; opacity: .92; line-height: 1.45; }
+.tk-cta-go { flex-shrink: 0; background: #fff; color: #00634c; font-weight: 700; font-size: 14px; border-radius: 8px; padding: 10px 14px; white-space: nowrap; }
+.tk-btn-brand { background: #007c5e; color: #fff; border-color: #007c5e; }
+.tk-btn-brand:hover { background: #00634c; color: #fff; }
+@media (max-width: 730px) {
+  .tk-cta { flex-direction: column; align-items: stretch; padding: 14px 16px; }
+  .tk-cta-go { text-align: center; }
+  .tk-btn-brand { width: 100%; justify-content: center; }
+}

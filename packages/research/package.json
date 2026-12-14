@@ -15,6 +15,11 @@
       "types": "./dist/trade-check.d.ts",
       "import": "./dist/trade-check.js",
       "default": "./dist/trade-check.js"
+    },
+    "./sizing-example": {
+      "types": "./dist/sizing-example.d.ts",
+      "import": "./dist/sizing-example.js",
+      "default": "./dist/sizing-example.js"
     }
   },
   "scripts": {
