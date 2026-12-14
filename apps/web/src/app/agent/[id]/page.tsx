@@ -12,7 +12,7 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
   const view = await loadArena();
   const a = view?.agents.find((x) => x.agentId === Number(id));
   if (!view || !a) notFound();
-  const cfg = a.house ? ROSTER.find((r) => r.name === a.name) : undefined;
+  const cfg = a.house ? ROSTER.find((r) => r.name === a.onchainName) : undefined;
   const stats: [string, string][] = [
     ["Settled", String(a.settled)],
     ["Hit rate", a.settled ? `${a.hitRatePct.toFixed(0)}%` : "—"],

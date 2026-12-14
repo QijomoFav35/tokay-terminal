@@ -19,7 +19,11 @@ export interface RiskLimits {
 
 export interface AgentConfig {
   agentId: number;
-  name: string; // max 32 bytes on-chain
+  name: string; // max 32 bytes on-chain; fixed at registration, never shown on the site
+  /** The name the site shows. On-chain names cannot change, so the display name lives here. */
+  callsign: string;
+  /** One-line trading role the site shows in place of the model. */
+  role: string;
   provider: Provider;
   model: string; // provider model id
   modelLabel: string; // stored on-chain, max 16 bytes
@@ -36,6 +40,8 @@ export const ROSTER: AgentConfig[] = [
   {
     agentId: 0,
     name: "Baseline",
+    callsign: "Bedrock",
+    role: "Always-long benchmark",
     provider: "none",
     model: "none",
     modelLabel: "No LLM",
@@ -47,6 +53,8 @@ export const ROSTER: AgentConfig[] = [
   {
     agentId: 1,
     name: "Groq Weekender",
+    callsign: "Gapwatch",
+    role: "Weekend gap hunter",
     provider: "groq",
     model: "openai/gpt-oss-120b",
     modelLabel: "gpt-oss-120b",
@@ -58,6 +66,8 @@ export const ROSTER: AgentConfig[] = [
   {
     agentId: 2,
     name: "Groq Scalper",
+    callsign: "Tempo",
+    role: "Intraday breakout trader",
     provider: "groq",
     model: "openai/gpt-oss-20b",
     modelLabel: "gpt-oss-20b",
@@ -69,6 +79,8 @@ export const ROSTER: AgentConfig[] = [
   {
     agentId: 3,
     name: "Gemini Swing",
+    callsign: "Meridian",
+    role: "Regime-aware swing trader",
     provider: "gemini",
     model: "gemini-3.5-flash",
     modelLabel: "Gemini 3.5 Flash",
@@ -80,6 +92,8 @@ export const ROSTER: AgentConfig[] = [
   {
     agentId: 4,
     name: "Gemini Contrarian",
+    callsign: "Riptide",
+    role: "Contrarian fader",
     provider: "gemini",
     model: "gemini-3.5-flash-lite",
     modelLabel: "Gemini 3.5 Lite",
@@ -91,6 +105,8 @@ export const ROSTER: AgentConfig[] = [
   {
     agentId: 5,
     name: "Tokay Research",
+    callsign: "Tokay Research",
+    role: "Research engine",
     provider: "research",
     model: "engine-v1",
     modelLabel: "Research engine",

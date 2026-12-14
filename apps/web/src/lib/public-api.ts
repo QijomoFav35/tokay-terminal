@@ -12,6 +12,7 @@ import {
 } from "@tokay/arena-client";
 import { COINGECKO_IDS, etParts } from "@tokay/backtest";
 import { runtime, TEST_AGENTS } from "./arena";
+import { ROSTER } from "@tokay/agents";
 
 export const ASSETS = Object.keys(COINGECKO_IDS);
 export const NO_BACKTEST = "0".repeat(64);
@@ -102,6 +103,8 @@ export async function buildRegister(body: Record<string, unknown>) {
   const model = String(body.model ?? "").trim();
   if (!/^[\x20-\x7e]{2,32}$/.test(name)) throw new ApiError(400, "name must be 2-32 printable ASCII characters");
   if (!/^[\x20-\x7e]{0,16}$/.test(model)) throw new ApiError(400, "model must be at most 16 printable ASCII characters");
+  // House callsigns are reserved so an outside agent cannot pass as one.
+  if (ROSTER.some((x) => x.callsign.toLowerCase() === name.toLowerCase())) throw new ApiError(409, `"${name}" is a house agent's name`);
   const r = rt();
   const info = await r.chain.conn.getAccountInfo(r.arena);
   if (!info) throw new ApiError(503, "Arena account not found");

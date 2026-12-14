@@ -119,7 +119,10 @@ export interface CallRow extends CallAccount {
 
 export interface AgentRow {
   agentId: number;
+  /** Display name: the roster callsign for house agents, the on-chain name otherwise. */
   name: string;
+  /** The name as registered on-chain (unchangeable). */
+  onchainName: string;
   modelLabel: string;
   provider: string;
   style: string;
@@ -190,7 +193,7 @@ export async function loadArena(): Promise<ArenaView | null> {
     const settled = Number(hit.acc.settled);
     const wins = Number(hit.acc.wins);
     rows.push({
-      agentId: hit.id, name: hit.acc.name, modelLabel: house ? cfg!.modelLabel : hit.acc.model || "custom",
+      agentId: hit.id, name: house ? cfg!.callsign : hit.acc.name, onchainName: hit.acc.name, modelLabel: house ? cfg!.role : hit.acc.model || "custom",
       provider: house ? cfg!.provider : "external", style: house ? cfg!.style : "Outside agent, entered through the public API.",
       house, owner: hit.acc.operator.toBase58(),
       account: hit.acc, calls, settled, wins,
