@@ -33,3 +33,8 @@ android/app/build/
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Anchor / Rust
+target/
+.anchor/
+test-ledger/
