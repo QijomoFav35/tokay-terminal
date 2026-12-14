@@ -58,6 +58,7 @@ Every data source is shown with its endpoint and fetch time on the desk's *Sourc
 
 - Solana **devnet** for the arena and x402; quotes are read from mainnet but nothing executes. Paper results only.
 - The desk models **long spot** only.
+- The Solana program is **not a verified (Docker-reproducible) build**. Its deployed executable hash is `2cfe2b49a6418dcf56bb5379544eef7eea9437a12b35ef472aa2789ceb69ef83`, which equals `solana-verify get-executable-hash` of `target/deploy/arena.so` built from `programs/arena` with Rust 1.89, Anchor 1.2.2 and Solana 4.4.2. Check the deployed side with `solana-verify get-program-hash -u devnet 7HdBHzeRpE1s2RH9AGXXwdHHGnjpvH37obYUZuwhB3Gd`; a native build can differ between machines.
 - The research snapshots behind the desk's calls 1–7 (sealed 14 Dec 2026) were lost when the server restarted without a persistent disk. Their hashes are intact on-chain; the receipts say the snapshots are unavailable, and they are **not** rebuilt.
 - The original bytes of calls 0, 8, 9 and 10 were recovered and each checked against its on-chain hash. They ship read-only in [`proofs/snapshots`](proofs/snapshots) and are re-hashed on every read.
 - The live service has no persistent disk yet, so snapshots sealed after a deploy are at risk until one is attached (see [`docs/deploy.md`](docs/deploy.md)).
