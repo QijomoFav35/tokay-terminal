@@ -14,6 +14,8 @@ import { Keypair } from "@solana/web3.js";
 
 /** Settled calls an agent needs before it is ranked. Fixed before launch. */
 export const MIN_RANKED_CALLS = 5;
+/** Test agents created while building; kept on-chain, hidden from the board. */
+const HIDDEN_AGENTS = new Set(["e2e-check"]);
 export const CLUSTER = (process.env.SOLANA_RPC_URL ?? "").includes("mainnet") ? "mainnet" : "devnet";
 
 type G = typeof globalThis & {
@@ -104,6 +106,8 @@ export interface AgentRow {
   modelLabel: string;
   provider: string;
   style: string;
+  house: boolean;
+  owner: string;
   account: AgentAccount;
   calls: CallRow[];
   settled: number;
@@ -156,9 +160,11 @@ export async function loadArena(): Promise<ArenaView | null> {
   const onChain = agentInfos.map((info, i) => (info ? { id: i, acc: decodeAgent(info.data) } : null)).filter(Boolean) as { id: number; acc: AgentAccount }[];
 
   const rows: AgentRow[] = [];
-  for (const cfg of ROSTER) {
-    const hit = onChain.find((a) => a.acc.name === cfg.name);
-    if (!hit) continue;
+  const houseOperator = rt?.chain.operator.publicKey;
+  for (const hit of onChain) {
+    if (HIDDEN_AGENTS.has(hit.acc.name)) continue;
+    const cfg = ROSTER.find((r) => r.name === hit.acc.name);
+    const house = !!cfg && !!houseOperator && hit.acc.operator.equals(houseOperator);
     const calls = (await loadCalls(conn, arena, hit.id, hit.acc.nextSeq)).sort((a, b) => Number(b.commitTime - a.commitTime));
     const settledCalls = calls.filter((c) => c.status === STATUS_SETTLED).sort((a, b) => Number(a.exitPriceTime - b.exitPriceTime));
     const rets = settledCalls.map((c) => Number(c.returnBps));
@@ -167,7 +173,9 @@ export async function loadArena(): Promise<ArenaView | null> {
     const settled = Number(hit.acc.settled);
     const wins = Number(hit.acc.wins);
     rows.push({
-      agentId: hit.id, name: cfg.name, modelLabel: cfg.modelLabel, provider: cfg.provider, style: cfg.style,
+      agentId: hit.id, name: hit.acc.name, modelLabel: house ? cfg!.modelLabel : hit.acc.model || "custom",
+      provider: house ? cfg!.provider : "external", style: house ? cfg!.style : "Outside agent, entered through the public API.",
+      house, owner: hit.acc.operator.toBase58(),
       account: hit.acc, calls, settled, wins,
       hitRatePct: settled ? (wins / settled) * 100 : 0,
       avgReturnBps: settled ? Number(hit.acc.sumReturnBps) / settled : 0,
@@ -175,10 +183,10 @@ export async function loadArena(): Promise<ArenaView | null> {
       maxDrawdownBps: mdd,
       ranked: settled >= MIN_RANKED_CALLS,
       vsBaselineBps: null,
-      llmCallsToday: rt ? rt.state.usage(hit.id, now).calls : 0,
+      llmCallsToday: house && rt ? rt.state.usage(hit.id, now).calls : 0,
     });
   }
-  const base = rows.find((r) => r.provider === "none");
+  const base = rows.find((r) => r.house && r.provider === "none");
   const baselineAvgBps = base && base.settled ? base.avgReturnBps : null;
   for (const r of rows) if (baselineAvgBps !== null && r.settled && r.provider !== "none") r.vsBaselineBps = r.avgReturnBps - baselineAvgBps;
   rows.sort((a, b) => Number(b.ranked) - Number(a.ranked) || b.avgReturnBps - a.avgReturnBps || b.settled - a.settled);

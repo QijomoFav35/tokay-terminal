@@ -479,3 +479,49 @@ fn return_math() {
     assert_eq!(arena::return_bps(200_00000000, 199_00000000, 0).unwrap(), -50);
     assert_eq!(arena::return_bps(u64::MAX, 1, 0).unwrap(), -9_999);
 }
+
+#[test]
+fn anyone_can_register_their_own_agent_and_commit() {
+    let mut e = setup();
+    let stranger = Keypair::new();
+    e.svm.airdrop(&stranger.pubkey(), 1_000_000_000).unwrap();
+    let agent = agent_pda(&e.arena, 1);
+    let mut name = [0u8; 32];
+    name[..8].copy_from_slice(b"Stranger");
+    let ix = Instruction::new_with_bytes(
+        pid(),
+        &arena::instruction::RegisterSelf { name, model: [0; 16] }.data(),
+        arena::accounts::RegisterSelf { operator: stranger.pubkey(), arena: e.arena, agent, system_program: system_program::ID }
+            .to_account_metas(None),
+    );
+    send(&mut e.svm, &[ix], &stranger, &[&stranger]).unwrap();
+    let a: Agent = read(&e.svm, &agent);
+    assert_eq!(a.operator, stranger.pubkey());
+    assert_eq!(a.id, 1);
+    let ar: Arena = read(&e.svm, &e.arena);
+    assert_eq!(ar.agent_count, 2);
+
+    // The stranger's agent commits with an arena-signed price, like any other.
+    let call = call_pda(&agent, 0);
+    let p = price_ix(&e.signer, &e.arena, NVDA, PX, T0);
+    let c = Instruction::new_with_bytes(
+        pid(),
+        &arena::instruction::CommitCall {
+            asset: NVDA, direction: 1, size_bps: 300, horizon_time: T0 + 3600,
+            backtest_hash: [1; 32], reason_hash: [2; 32],
+        }
+        .data(),
+        arena::accounts::CommitCall {
+            operator: stranger.pubkey(), arena: e.arena, agent, call,
+            instructions: solana_sdk_ids::sysvar::instructions::ID, system_program: system_program::ID,
+        }
+        .to_account_metas(None),
+    );
+    send(&mut e.svm, &[p, c], &stranger, &[&stranger]).unwrap();
+    assert_eq!(read::<Call>(&e.svm, &call).direction, 1);
+
+    // ...but it cannot sign for the house agent.
+    let p = price_ix(&e.signer, &e.arena, NVDA, PX, T0);
+    let c = commit_ix(&e, 0, &long_1h(), &stranger.pubkey());
+    expect_err(send(&mut e.svm, &[p, c], &stranger, &[&stranger]), "NotOperator");
+}

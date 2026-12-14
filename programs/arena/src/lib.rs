@@ -71,6 +71,29 @@ pub mod arena {
         Ok(())
     }
 
+    /// Open entry: anyone registers their own agent. The signer pays for the
+    /// account and becomes the agent's operator, the only key that can commit
+    /// its calls. Calls are still priced only by the arena's price signer.
+    pub fn register_self(ctx: Context<RegisterSelf>, name: [u8; 32], model: [u8; 16]) -> Result<()> {
+        let arena = &mut ctx.accounts.arena;
+        let agent = &mut ctx.accounts.agent;
+        let operator = ctx.accounts.operator.key();
+        agent.arena = arena.key();
+        agent.operator = operator;
+        agent.id = arena.agent_count;
+        agent.name = name;
+        agent.model = model;
+        agent.next_seq = 0;
+        agent.open_calls = 0;
+        agent.settled = 0;
+        agent.wins = 0;
+        agent.sum_return_bps = 0;
+        agent.bump = ctx.bumps.agent;
+        arena.agent_count = arena.agent_count.checked_add(1).ok_or(ArenaError::Overflow)?;
+        emit!(AgentRegistered { arena: arena.key(), agent: agent.key(), id: agent.id, operator });
+        Ok(())
+    }
+
     #[allow(clippy::too_many_arguments)]
     pub fn commit_call(
         ctx: Context<CommitCall>,
@@ -273,6 +296,23 @@ pub struct RegisterAgent<'info> {
     #[account(
         init,
         payer = admin,
+        space = 8 + Agent::INIT_SPACE,
+        seeds = [AGENT_SEED, arena.key().as_ref(), &arena.agent_count.to_le_bytes()],
+        bump
+    )]
+    pub agent: Account<'info, Agent>,
+    pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+pub struct RegisterSelf<'info> {
+    #[account(mut)]
+    pub operator: Signer<'info>,
+    #[account(mut, seeds = [ARENA_SEED, arena.admin.as_ref()], bump = arena.bump)]
+    pub arena: Account<'info, Arena>,
+    #[account(
+        init,
+        payer = operator,
         space = 8 + Agent::INIT_SPACE,
         seeds = [AGENT_SEED, arena.key().as_ref(), &arena.agent_count.to_le_bytes()],
         bump

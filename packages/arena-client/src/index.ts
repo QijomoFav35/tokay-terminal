@@ -33,6 +33,7 @@ export const STATUS_SETTLED = 1;
 const DISC = {
   initArena: [24, 246, 252, 176, 155, 175, 123, 124],
   registerAgent: [135, 157, 66, 195, 2, 113, 175, 30],
+  registerSelf: [97, 248, 96, 3, 135, 250, 172, 46],
   commitCall: [86, 188, 80, 201, 116, 86, 188, 222],
   settleCall: [58, 230, 6, 58, 104, 245, 154, 227],
   Arena: [243, 215, 44, 44, 231, 211, 232, 168],
@@ -195,6 +196,21 @@ export function registerAgentIx(p: {
       fixedAscii(p.name, 32),
       fixedAscii(p.model, 16),
     ]),
+  });
+}
+
+/** Open entry: the operator registers its own agent and pays for the account. */
+export function registerSelfIx(p: { operator: PublicKey; arena: PublicKey; agentId: number; name: string; model: string; programId?: PublicKey }) {
+  const programId = p.programId ?? ARENA_PROGRAM_ID;
+  return new TransactionInstruction({
+    programId,
+    keys: [
+      { pubkey: p.operator, isSigner: true, isWritable: true },
+      { pubkey: p.arena, isSigner: false, isWritable: true },
+      { pubkey: agentPda(p.arena, p.agentId, programId), isSigner: false, isWritable: true },
+      { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+    ],
+    data: Buffer.concat([Buffer.from(DISC.registerSelf), fixedAscii(p.name, 32), fixedAscii(p.model, 16)]),
   });
 }
 

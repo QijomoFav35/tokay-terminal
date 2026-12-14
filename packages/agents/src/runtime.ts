@@ -4,7 +4,7 @@
  * The scheduler in the web service calls these on a timer.
  */
 import { Connection, Keypair } from "@solana/web3.js";
-import { arenaPda } from "@tokay/arena-client";
+import { arenaPda, decodeArena } from "@tokay/arena-client";
 import { CoinGeckoPriceSource, PriceSigner } from "@tokay/arena-client/signer";
 import { FileBacktestStore, regime } from "@tokay/backtest";
 import { ROSTER, capsFromEnv, type AgentConfig } from "./config.js";
@@ -108,7 +108,10 @@ export class ArenaRuntime {
 
   async settle(): Promise<SettleLog[]> {
     if (!this.synced) await this.sync();
-    const logs = await settleDue(this.chain, this.signer, this.roster.map((a) => a.agentId));
+    // Settle every agent in the arena, house agents and outside agents alike.
+    const info = await this.chain.conn.getAccountInfo(this.arena);
+    const count = info ? decodeArena(info.data).agentCount : 0;
+    const logs = await settleDue(this.chain, this.signer, Array.from({ length: count }, (_, i) => i));
     this.push(this.settleLogs, logs);
     return logs;
   }

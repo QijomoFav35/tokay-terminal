@@ -1,18 +1,71 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+  --paper: #f6f3ec;
+  --ink: #15130f;
+  --muted: #6b665c;
+  --line: #ddd7ca;
+  --long: #0f6b3f;
+  --short: #b3261e;
+  --stamp: #e4572e;
 }
 
 html,
 body {
-  background-color: #090a0c;
-  color: #f2f4f7;
-  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
+.font-display {
+  font-family: var(--font-display), var(--font-body), sans-serif;
+  letter-spacing: -0.02em;
+}
+.font-mono {
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Ticket: a card with punched notches on both sides. */
+.ticket {
+  position: relative;
+  background: #fffdf8;
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  -webkit-mask: radial-gradient(circle 9px at 0 58%, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 9px at 100% 58%, transparent 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 9px at 0 58%, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 9px at 100% 58%, transparent 98%, #000) right / 51% 100% no-repeat;
+}
+.ticket-tear {
+  border-top: 1.5px dashed var(--line);
+}
+.stamp {
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  padding: 1px 8px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  transform: rotate(-4deg);
+  display: inline-block;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  padding: 0.7rem 1.1rem;
+  font-weight: 600;
+}
+.btn-dark {
+  background: var(--ink);
+  color: var(--paper);
+}
+.rule {
+  border-color: var(--line);
 }

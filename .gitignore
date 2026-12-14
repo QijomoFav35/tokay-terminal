@@ -41,3 +41,5 @@ test-ledger/
 
 # Generated backtest JSON (stored by the app, not in git)
 backtests/
+outside-agent-key.json
+*-key.json

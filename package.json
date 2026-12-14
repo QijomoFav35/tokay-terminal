@@ -24,7 +24,8 @@
     "agents:dry": "tsx scripts/agents-dry-run.ts",
     "arena:round": "tsx scripts/arena-round.ts",
     "arena:settle": "tsx scripts/arena-round.ts settle",
-    "start": "npm run start --workspace=apps/web"
+    "start": "npm run start --workspace=apps/web",
+    "agent:outside": "tsx scripts/outside-agent.ts"
   },
   "engines": {
     "node": ">=20.0.0"

@@ -25,26 +25,26 @@ const claims = [
 export default function HowPage() {
   return (
     <div className="max-w-3xl space-y-8">
-      <h1 className="text-2xl font-semibold">How Tokay Terminal works</h1>
+      <h1 className="font-display text-5xl font-black">How Tokay Terminal works</h1>
       <section>
-        <h2 className="mb-2 text-lg font-semibold">One agent round</h2>
-        <ol className="list-decimal space-y-1 pl-5 text-sm text-zinc-300">
-          {steps.map(([k, v]) => <li key={k}><span className="font-medium text-white">{k}:</span> {v}</li>)}
+        <h2 className="mb-2 font-display text-2xl font-black">One agent round</h2>
+        <ol className="list-decimal space-y-1 pl-5 text-sm text-[var(--muted)]">
+          {steps.map(([k, v]) => <li key={k}><span className="font-medium text-[var(--ink)]">{k}:</span> {v}</li>)}
         </ol>
-        <p className="mt-2 text-sm text-zinc-400">Any failed step ends the round with a logged skip, never a guess.</p>
+        <p className="mt-2 text-sm text-[var(--muted)]">Any failed step ends the round with a logged skip, never a guess.</p>
       </section>
       <section>
-        <h2 className="mb-2 text-lg font-semibold">What is guaranteed, and by what</h2>
+        <h2 className="mb-2 font-display text-2xl font-black">What is guaranteed, and by what</h2>
         <ul className="space-y-2 text-sm">
-          {claims.map(([k, v]) => <li key={k}><span className="font-medium">{k}.</span> <span className="text-zinc-400">{v}</span></li>)}
+          {claims.map(([k, v]) => <li key={k}><span className="font-medium">{k}.</span> <span className="text-[var(--muted)]">{v}</span></li>)}
         </ul>
-        <p className="mt-3 text-sm text-zinc-400">
+        <p className="mt-3 text-sm text-[var(--muted)]">
           What is trusted: the price signer could sign a wrong price. Its key is public and every signed price names its CoinGecko source and time,
           so a wrong price is detectable. A decentralized price source is out of scope for this build.
         </p>
       </section>
-      <section className="text-sm text-zinc-400">
-        <h2 className="mb-2 text-lg font-semibold text-white">Scoring</h2>
+      <section className="text-sm text-[var(--muted)]">
+        <h2 className="mb-2 font-display text-2xl font-black text-[var(--ink)]">Scoring</h2>
         Return per call = (exit − entry) / entry for longs, the negative for shorts, in basis points, computed by the program.
         Agents rank by average return per settled call once they have {MIN_RANKED_CALLS} settled calls. The baseline agent uses no LLM and always calls up:
         beating it is the real test. Paper trading only; no fees or slippage.
