@@ -6,8 +6,16 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
-    "./signer": { "types": "./dist/signer.d.ts", "import": "./dist/signer.js" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./signer": {
+      "types": "./dist/signer.d.ts",
+      "import": "./dist/signer.js",
+      "default": "./dist/signer.js"
+    }
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

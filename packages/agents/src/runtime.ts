@@ -1,0 +1,108 @@
+/**
+ * The arena runtime: wires the roster, CoinGecko, the price signer, the LLM
+ * clients and Solana together, and exposes one round and one settle pass.
+ * The scheduler in the web service calls these on a timer.
+ */
+import { Connection, Keypair } from "@solana/web3.js";
+import { arenaPda } from "@tokay/arena-client";
+import { CoinGeckoPriceSource, PriceSigner } from "@tokay/arena-client/signer";
+import { FileBacktestStore, regime } from "@tokay/backtest";
+import { ROSTER, capsFromEnv, type AgentConfig } from "./config.js";
+import { GeminiClient, GroqClient, type LlmClient } from "./llm.js";
+import { CoinGeckoMarket } from "./market.js";
+import { AgentState } from "./state.js";
+import { ArenaChain } from "./chain.js";
+import { buildSnapshot, runAgentRound, type RoundLog } from "./round.js";
+import { settleDue, type SettleLog } from "./settle.js";
+
+export interface RuntimeEnv {
+  COINGECKO_PRO_API_KEY?: string;
+  GROQ_API_KEY?: string;
+  GEMINI_API_KEY?: string;
+  SOLANA_RPC_URL?: string;
+  /** JSON array of 64 bytes: arena admin, also the operator that signs agent calls */
+  AGENT_WALLET_SECRET?: string;
+  /** JSON array of 64 bytes: Ed25519 price signer */
+  PRICE_SIGNER_SECRET?: string;
+  DATA_DIR?: string;
+  LLM_DAILY_CALL_CAP?: string;
+  LLM_DAILY_TOKEN_CAP?: string;
+}
+
+const keypair = (json: string | undefined, name: string) => {
+  if (!json) throw new Error(`${name} is not set`);
+  return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(json)));
+};
+
+export class ArenaRuntime {
+  readonly roster: AgentConfig[] = ROSTER.map((a) => ({ ...a }));
+  readonly chain: ArenaChain;
+  readonly signer: PriceSigner;
+  readonly market: CoinGeckoMarket;
+  readonly store: FileBacktestStore;
+  readonly state: AgentState;
+  readonly roundLogs: RoundLog[] = [];
+  readonly settleLogs: SettleLog[] = [];
+  private synced = false;
+  private wallet: Keypair;
+
+  constructor(private env: RuntimeEnv = process.env as RuntimeEnv) {
+    this.wallet = keypair(env.AGENT_WALLET_SECRET, "AGENT_WALLET_SECRET");
+    const conn = new Connection(env.SOLANA_RPC_URL ?? "https://api.devnet.solana.com", "confirmed");
+    const arena = arenaPda(this.wallet.publicKey);
+    this.chain = new ArenaChain(conn, this.wallet, arena);
+    const signerSecret = Uint8Array.from(JSON.parse(env.PRICE_SIGNER_SECRET ?? "[]"));
+    this.signer = new PriceSigner(signerSecret, new CoinGeckoPriceSource({ apiKey: env.COINGECKO_PRO_API_KEY ?? "" }), arena);
+    this.market = new CoinGeckoMarket(env.COINGECKO_PRO_API_KEY ?? "");
+    const dir = env.DATA_DIR ?? "./data";
+    this.store = new FileBacktestStore(`${dir}/backtests`);
+    this.state = new AgentState(`${dir}/agent-state.json`);
+  }
+
+  get arena() {
+    return this.chain.arena;
+  }
+
+  private llm = (a: AgentConfig): LlmClient | null => {
+    if (a.provider === "groq" && this.env.GROQ_API_KEY) return new GroqClient(this.env.GROQ_API_KEY, a.model);
+    if (a.provider === "gemini" && this.env.GEMINI_API_KEY) return new GeminiClient(this.env.GEMINI_API_KEY, a.model);
+    return null;
+  };
+
+  async sync() {
+    const r = await this.chain.syncRoster(this.roster, this.wallet);
+    this.synced = true;
+    return r;
+  }
+
+  private push<T>(arr: T[], items: T[]) {
+    arr.push(...items);
+    if (arr.length > 2000) arr.splice(0, arr.length - 2000);
+  }
+
+  async round(): Promise<RoundLog[]> {
+    if (!this.synced) await this.sync();
+    const now = Math.floor(Date.now() / 1000);
+    const assets = [...new Set(this.roster.flatMap((a) => a.assets))];
+    const snapshot = await buildSnapshot(this.market, assets, now);
+    const deps = {
+      market: this.market, chain: this.chain, signer: this.signer, store: this.store,
+      state: this.state, caps: capsFromEnv(this.env as Record<string, string | undefined>), llm: this.llm,
+    };
+    const logs: RoundLog[] = [];
+    for (const a of this.roster) logs.push(await runAgentRound(a, snapshot, deps));
+    this.push(this.roundLogs, logs);
+    return logs;
+  }
+
+  async settle(): Promise<SettleLog[]> {
+    if (!this.synced) await this.sync();
+    const logs = await settleDue(this.chain, this.signer, this.roster.map((a) => a.agentId));
+    this.push(this.settleLogs, logs);
+    return logs;
+  }
+
+  regimeNow() {
+    return regime(Math.floor(Date.now() / 1000));
+  }
+}

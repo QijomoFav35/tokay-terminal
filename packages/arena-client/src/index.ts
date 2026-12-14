@@ -311,18 +311,29 @@ export const ACCOUNT_DISCRIMINATORS = { Arena: DISC.Arena, Agent: DISC.Agent, Ca
 
 // ---------- send helpers ----------
 
-/** Sends [ed25519 price ix, arena ix] as one transaction. */
+export const MEMO_PROGRAM_ID = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
+
+/** SPL Memo instruction with no signer accounts (the text is recorded in the transaction). */
+export function memoInstruction(text: string): TransactionInstruction {
+  const data = Buffer.from(text, "utf8");
+  if (data.length > 566) throw new Error(`Memo too long (${data.length} bytes)`);
+  return new TransactionInstruction({ programId: MEMO_PROGRAM_ID, keys: [], data });
+}
+
+/**
+ * Sends [compute budget, ed25519 price ix, arena ix, optional memo] as one
+ * transaction. The price instruction must sit directly before the arena one.
+ */
 export async function sendWithPrice(
   conn: Connection,
   payer: Keypair,
   price: SignedPrice,
   ix: TransactionInstruction,
+  memo?: string,
 ): Promise<string> {
-  const tx = new Transaction().add(
-    ComputeBudgetProgram.setComputeUnitLimit({ units: 120_000 }),
-  );
-  // The price instruction must sit directly before the arena instruction.
+  const tx = new Transaction().add(ComputeBudgetProgram.setComputeUnitLimit({ units: 120_000 }));
   tx.add(ed25519Instruction(price), ix);
+  if (memo) tx.add(memoInstruction(memo));
   return sendAndConfirmTransaction(conn, tx, [payer], { commitment: "confirmed" });
 }
 
