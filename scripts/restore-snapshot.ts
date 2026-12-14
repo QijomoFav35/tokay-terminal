@@ -3,6 +3,7 @@
  * the exact bytes that were committed on-chain. It never rebuilds a snapshot.
  *
  *   tsx scripts/restore-snapshot.ts <file> --call <call account> --data-dir <dir> [--dry-run]
+ *   tsx scripts/restore-snapshot.ts <file> --call <call account> --archive proofs/snapshots
  *   tsx scripts/restore-snapshot.ts <file> --agent-pda <pubkey> --seq <n> --data-dir <dir> [--dry-run]
  *
  * Checks, all required:
@@ -27,7 +28,8 @@ async function main() {
   const agentPda = arg("--agent-pda");
   const seq = arg("--seq");
   const dataDir = arg("--data-dir");
-  const dry = process.argv.includes("--dry-run") || !dataDir;
+  const archive = arg("--archive");
+  const dry = process.argv.includes("--dry-run") || (!dataDir && !archive);
   const callArg = arg("--call");
   if (!file || (!callArg && (!agentPda || seq === undefined))) throw new Error("usage: restore-snapshot.ts <file> (--call <pubkey> | --agent-pda <pubkey> --seq <n>) --data-dir <dir> [--dry-run]");
 
@@ -50,7 +52,7 @@ async function main() {
     console.log("dry run: nothing written");
     return;
   }
-  const dir = `${dataDir}/backtests`;
+  const dir = archive ?? `${dataDir}/backtests`;
   await putVerified(new FileBacktestStore(dir), { json: bytes, sha256: h } as never);
   const back = await new FileBacktestStore(dir).get(h);
   if (back !== bytes) throw new Error("read-back failed after restore");

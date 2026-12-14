@@ -111,6 +111,7 @@ export default async function CallPage({ params }: { params: Promise<{ agent: st
                 <div className="mt-1">
                   This hash is the full research snapshot (levels, indicators, audit). <a className="underline" href={`/api/v1/research/snapshot/${btHex}`}>Download it</a> and hash it with SHA-256; it must equal the value above.
                   <VerifyHash url={`/api/v1/research/snapshot/${btHex}`} expected={btHex} />
+                  <div className="mt-2"><Link className="underline" href={`/replay/${agent}/${seq}`}>Step through the historical replay →</Link></div>
                   {regate && regate.rejected.length > 0 && (
                     <div className="mt-2 rounded-lg border-[1.5px] border-[#8a5200] p-2 text-xs text-[#8a5200]">
                       Under today&apos;s exact per-target gate: {regate.rejected.map((t) => `${t.label} ${t.price} (${t.reason})`).join("; ")}.

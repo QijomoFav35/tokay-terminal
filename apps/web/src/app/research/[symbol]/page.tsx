@@ -35,7 +35,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ symbo
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <Link href="/" className="text-sm text-[var(--muted)] hover:underline">← Markets</Link>
+          <Link href="/markets" className="text-sm text-[var(--muted)] hover:underline">← Markets</Link>
           <h1 className="mt-1 font-display text-5xl font-black">{m.symbol} <span className="text-2xl text-[var(--muted)]">{m.name}</span></h1>
           <div className="mt-1 font-mono text-2xl tabular-nums">
             ${fmt(r.reference_price)}{" "}

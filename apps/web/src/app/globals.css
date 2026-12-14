@@ -110,3 +110,19 @@ body {
   .tk-cta-go { text-align: center; }
   .tk-btn-brand { width: 100%; justify-content: center; }
 }
+
+/* Header: "More" menu is phone-only; desktop keeps the full nav */
+.tk-header { position: relative; }
+.tk-more { display: none; background: none; border: 0; font: inherit; font-size: 12px; font-weight: 600; color: #606d69; cursor: pointer; padding: 0 2px; height: 100%; white-space: nowrap; }
+.tk-more:focus-visible { outline: 2px solid #007e60; outline-offset: 2px; border-radius: 4px; }
+.tk-more-menu { display: none; }
+@media (max-width: 730px) {
+  .tk-header nav { overflow: visible; gap: 20px; }
+  .tk-header nav a.tk-secondary { display: none; }
+  .tk-more { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+  .tk-more-menu { display: grid; position: absolute; right: 10px; top: 100%; z-index: 60; min-width: 200px; background: #fff; border: 1px solid #e3e8e6;
+    border-radius: 10px; box-shadow: 0 8px 24px #12211e22; padding: 6px; }
+  .tk-more-menu a { display: block; padding: 11px 12px; border-radius: 7px; color: #33433f; font-size: 14px; font-weight: 550; text-decoration: none; }
+  .tk-more-menu a:hover, .tk-more-menu a:focus-visible { background: #edf9f3; color: #007e60; outline: none; }
+  .tk-more-menu a.active { color: #007e60; font-weight: 680; }
+}

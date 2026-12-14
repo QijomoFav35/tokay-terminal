@@ -131,7 +131,8 @@ body:has(.tk-desk) { background: #f4f6f5; }
   .tk-desk .grid { display: flex; flex-direction: column; }
   .tk-desk .grid > * { width: 100%; }
   .tk-desk .stack { display: contents; }
-  .tk-desk .watch { order: 0; } .tk-desk .chartpanel { order: 1; } .tk-desk .ticket { order: 2; } .tk-desk .evidence { order: 3; }
+  /* phones: pick a market, then size, risk and the verdict, then the chart and evidence */
+  .tk-desk .watch { order: 0; } .tk-desk .ticket { order: 1; } .tk-desk .chartpanel { order: 2; } .tk-desk .evidence { order: 3; }
   .tk-desk .price { font-size: 25px; }
   .tk-desk .chart { height: 275px; }
   .tk-desk .tabs { gap: 14px; }
@@ -149,3 +150,14 @@ body:has(.tk-desk) { background: #f4f6f5; }
 .tk-desk .formula { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; background: #f6f8f7; border-radius: 6px; padding: 8px 10px; margin-top: 6px; line-height: 1.6; overflow-wrap: anywhere; }
 .tk-desk .edu-grid { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 26vw, 380px); gap: 16px; align-items: start; }
 @media (max-width: 940px) { .tk-desk .edu-grid { grid-template-columns: 1fr; } }
+
+/* Historical replay */
+.tk-desk ol.replay { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 12px; }
+.tk-desk ol.replay > li { border: 1px solid var(--b); border-radius: 10px; padding: 14px 16px; background: #fff; min-width: 0; }
+.tk-desk ol.replay h3 { margin-bottom: 8px; }
+.tk-desk ol.replay p { margin-top: 6px; overflow-wrap: anywhere; }
+.tk-desk ol.replay .facts div { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 730px) { .tk-desk ol.replay .facts { grid-template-columns: 1fr; } .tk-desk ol.replay .facts div { border-right: 0; } }
+.tk-desk .replay-head { flex-wrap: wrap; align-items: flex-start; }
+.tk-desk .replay-head .flex { min-width: 0; align-items: flex-start; }
+.tk-desk .replay-head .tag { white-space: normal; }

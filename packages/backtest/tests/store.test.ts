@@ -64,3 +64,40 @@ test("putVerified throws when the store returns different bytes", async () => {
   const wrong: BacktestStore = { put: async () => undefined, get: async () => '{"a":2}' };
   await assert.rejects(putVerified(wrong, snap('{"a":1}')), /did not read back/);
 });
+
+import { LayeredBacktestStore } from "../src/index.js";
+
+test("layered store: archive bytes are served when the primary disk is empty, and never written", async () => {
+  const arch = await tempDir(), prim = await tempDir();
+  const s = snap('{"sealed":"original"}');
+  await new FileBacktestStore(arch).put(s);
+  const before = await readdir(arch);
+  const st = new LayeredBacktestStore(new FileBacktestStore(prim), [new FileBacktestStore(arch)]);
+  assert.equal(await st.get(s.sha256), s.json);
+  await st.put(s); // already archived: no write anywhere
+  assert.deepEqual(await readdir(arch), before);
+  assert.deepEqual(await readdir(prim), []);
+  const n = snap('{"new":1}');
+  await putVerified(st, n);
+  assert.deepEqual(await readdir(prim), [`${n.sha256}.json`]);
+  assert.deepEqual(await readdir(arch), before);
+  await rm(arch, { recursive: true }); await rm(prim, { recursive: true });
+});
+
+test("layered store: a tampered archive file reads as missing, never as the original", async () => {
+  const arch = await tempDir();
+  const s = snap('{"sealed":"original"}');
+  await new FileBacktestStore(arch).put(s);
+  await writeFile(join(arch, `${s.sha256}.json`), '{"sealed":"edited"}', "utf8");
+  const st = new LayeredBacktestStore(new FileBacktestStore(await tempDir()), [new FileBacktestStore(arch)]);
+  assert.equal(await st.get(s.sha256), null);
+});
+
+test("never overwrites conflicting bytes stored under the same name", async () => {
+  const dir = await tempDir();
+  const s = snap('{"sealed":"original"}');
+  await writeFile(join(dir, `${s.sha256}.json`), '{"sealed":"something else"}', "utf8");
+  await assert.rejects(new FileBacktestStore(dir).put(s), /Conflicting bytes/);
+  assert.equal(await readFile(join(dir, `${s.sha256}.json`), "utf8"), '{"sealed":"something else"}');
+  await rm(dir, { recursive: true });
+});

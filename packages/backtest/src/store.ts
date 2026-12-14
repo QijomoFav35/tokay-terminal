@@ -57,6 +57,13 @@ export class FileBacktestStore implements BacktestStore {
   async put(b: HashedBacktest): Promise<void> {
     if (!HEX64.test(b.sha256) || sha256Hex(b.json) !== b.sha256) throw new Error("Snapshot JSON does not match its hash");
     if ((await this.get(b.sha256)) !== null) return; // already stored, and verified identical by its hash
+    // A file under this name whose bytes do not hash to it is a conflict: never overwrite it.
+    try {
+      await readFile(join(this.dir, `${b.sha256}.json`));
+      throw new Error(`Conflicting bytes already stored under ${b.sha256.slice(0, 12)}; refusing to overwrite`);
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+    }
     await atomicWrite(this.dir, `${b.sha256}.json`, b.json);
   }
 
@@ -92,4 +99,28 @@ export async function putVerified(store: BacktestStore, b: HashedBacktest): Prom
   await store.put(b);
   const back = await store.get(b.sha256);
   if (back === null || back !== b.json) throw new Error(`Snapshot ${b.sha256.slice(0, 12)} did not read back intact; not sealing`);
+}
+
+/**
+ * Writes go to the primary store only; reads try the primary, then each
+ * read-only archive. Every layer re-hashes on read, so an archive can never
+ * substitute different bytes, and nothing in an archive is ever written or
+ * overwritten. Used to ship verified original snapshots with the app, so
+ * they survive restarts even on a host without a persistent disk.
+ */
+export class LayeredBacktestStore implements BacktestStore {
+  constructor(readonly primary: BacktestStore, readonly archives: BacktestStore[]) {}
+  async put(b: HashedBacktest): Promise<void> {
+    for (const a of this.archives) if ((await a.get(b.sha256)) !== null) return; // same hash, same bytes: already preserved
+    await this.primary.put(b);
+  }
+  async get(sha256: string): Promise<string | null> {
+    const p = await this.primary.get(sha256);
+    if (p !== null) return p;
+    for (const a of this.archives) {
+      const v = await a.get(sha256);
+      if (v !== null) return v;
+    }
+    return null;
+  }
 }

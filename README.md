@@ -11,9 +11,11 @@ Live app: https://tokay-terminal.onrender.com · Solana program (devnet): `7HdBH
 Tokay answers one question before a trader acts: **does this setup still fit my loss budget at my size, after real costs?**
 
 1. **CoinGecko evidence.** For 17 markets (14 xStocks tokenized stocks, plus SOL, BTC and ETH), a deterministic engine computes trend, RSI, ATR and support and resistance from CoinGecko daily and hourly OHLC. It proposes an entry band, a stop and targets, or says there is no trade.
-2. **Your size and loss budget.** The trade desk (`/desk`) takes an order size and a loss budget. It gets a live Jupiter route quote to buy that size and a quote to sell the same quantity back, then models the loss at the stop and the gain at the nearest target.
+2. **Your size and loss budget.** The trade desk (the home page; also at `/desk`) takes an order size and a loss budget. It gets a live Jupiter route quote to buy that size and a quote to sell the same quantity back, then models the loss at the stop and the gain at the nearest target.
 3. **Verdict and the reason.** One state per market and per trader: **Fits budget**, **Wait**, **Skip** or **Unavailable**. Every independent blocker is listed with what would change it, for example: "Modeled loss at the stop is $396.60, $296.60 over your $100.00 budget. About $2,521 or less would fit at today's cost rates. Provisional: requote at that size to confirm."
-4. **Verify the original Solana record.** Every Ready setup the research desk publishes is committed on Solana: a SHA-256 of the full research snapshot, with a CoinGecko entry price signed by the arena's price signer. The receipt page downloads the stored snapshot and hashes it **in your browser** against the on-chain hash.
+4. **Verify the original Solana record.** Every Ready setup the research desk publishes is committed on Solana: a SHA-256 of the full research snapshot, with a CoinGecko entry price signed by the arena's price signer. The receipt page downloads the stored snapshot and hashes it **in your browser** against the on-chain hash, and `/replay/<agent>/<seq>` steps through the sealed evidence, the commitment and the outcome, marking anything that was never recorded as unavailable.
+
+The research board is at `/markets`. A fixed-input [sizing example](https://tokay-terminal.onrender.com/desk/example), labeled educational, shows the desk's arithmetic when no live market qualifies; it is excluded from every live verdict, proof and ranking.
 
 ![Trade desk](docs/screenshots/trade-desk.png)
 
@@ -56,7 +58,9 @@ Every data source is shown with its endpoint and fetch time on the desk's *Sourc
 
 - Solana **devnet** for the arena and x402; quotes are read from mainnet but nothing executes. Paper results only.
 - The desk models **long spot** only.
-- The research snapshots behind the desk's calls 1–7 (sealed 14 Dec 2026) were lost when the server restarted without a persistent disk. Their hashes are intact on-chain; the receipts say the snapshots are unavailable, and they are **not** rebuilt. A copy of call 0's original bytes survives and matches the on-chain hash; it can only be put back with the verifying restore script.
+- The research snapshots behind the desk's calls 1–7 (sealed 14 Dec 2026) were lost when the server restarted without a persistent disk. Their hashes are intact on-chain; the receipts say the snapshots are unavailable, and they are **not** rebuilt.
+- The original bytes of calls 0, 8, 9 and 10 were recovered and each checked against its on-chain hash. They ship read-only in [`proofs/snapshots`](proofs/snapshots) and are re-hashed on every read.
+- The live service has no persistent disk yet, so snapshots sealed after a deploy are at risk until one is attached (see [`docs/deploy.md`](docs/deploy.md)).
 - Some of those calls were sealed under the earlier rules (a Wait-state session warning; a best-target R that carried a weaker T1). Their receipts say so. They are kept exactly as committed.
 
 ## Run it locally
@@ -72,7 +76,7 @@ npm run test:arena                    # Anchor program tests (LiteSVM)
 DISABLE_SCHEDULER=1 npm start         # serve without background writers
 ```
 
-Open http://localhost:3000/desk. With `DISABLE_SCHEDULER=1` the site reads only: no agent rounds, settlement or sealing.
+Open http://localhost:3000 (the trade desk). With `DISABLE_SCHEDULER=1` the site reads only: no agent rounds, settlement or sealing.
 
 Environment variables are documented in [`.env.example`](.env.example). Production storage (`DATA_DIR=/var/data` on a persistent disk) and snapshot recovery are documented in [`docs/deploy.md`](docs/deploy.md).
 
@@ -85,7 +89,8 @@ packages/backtest     canonical JSON, SHA-256, durable snapshot store, backtests
 packages/research     research engine, exact reward/risk gates, eligibility, trade check
 packages/venues       read-only Hyperliquid adapter
 packages/agents       house agents, research desk (sealing), scheduler runtime
-apps/web              Next.js app: /desk, markets, research, receipts, agent API, x402
+apps/web              Next.js app: trade desk, markets, research, receipts, replay, agent API, x402
+proofs/snapshots      verified original research snapshots (read-only, hash-checked)
 scripts/              end-to-end runs, agent clients, snapshot restore
 ```
 

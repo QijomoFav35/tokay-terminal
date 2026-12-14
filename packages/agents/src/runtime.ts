@@ -6,7 +6,9 @@
 import { Connection, Keypair } from "@solana/web3.js";
 import { arenaPda, decodeArena } from "@tokay/arena-client";
 import { CoinGeckoPriceSource, PriceSigner } from "@tokay/arena-client/signer";
-import { FileBacktestStore, regime } from "@tokay/backtest";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+import { FileBacktestStore, LayeredBacktestStore, regime, type BacktestStore } from "@tokay/backtest";
 import { ROSTER, capsFromEnv, type AgentConfig } from "./config.js";
 import { GeminiClient, GroqClient, type LlmClient } from "./llm.js";
 import { CoinGeckoMarket } from "./market.js";
@@ -27,6 +29,8 @@ export interface RuntimeEnv {
   /** JSON array of 64 bytes: Ed25519 price signer */
   PRICE_SIGNER_SECRET?: string;
   DATA_DIR?: string;
+  /** Read-only folder of verified original snapshots (default: proofs/snapshots in the repo) */
+  PROOF_ARCHIVE_DIR?: string;
   LLM_DAILY_CALL_CAP?: string;
   LLM_DAILY_TOKEN_CAP?: string;
 }
@@ -52,7 +56,7 @@ export class ArenaRuntime {
   readonly chain: ArenaChain;
   readonly signer: PriceSigner;
   readonly market: CoinGeckoMarket;
-  readonly store: FileBacktestStore;
+  readonly store: BacktestStore;
   readonly state: AgentState;
   readonly desk: ResearchDesk;
   readonly roundLogs: RoundLog[] = [];
@@ -69,7 +73,9 @@ export class ArenaRuntime {
     this.signer = new PriceSigner(signerSecret, new CoinGeckoPriceSource({ apiKey: env.COINGECKO_PRO_API_KEY ?? "" }), arena);
     this.market = new CoinGeckoMarket(env.COINGECKO_PRO_API_KEY ?? "");
     const dir = env.DATA_DIR ?? "./data";
-    this.store = new FileBacktestStore(`${dir}/backtests`);
+    // New snapshots go to DATA_DIR. Verified original snapshots shipped with the app
+    // (proofs/snapshots) are read-only and re-hashed on every read.
+    this.store = new LayeredBacktestStore(new FileBacktestStore(`${dir}/backtests`), proofArchives(env.PROOF_ARCHIVE_DIR).map((d) => new FileBacktestStore(d)));
     this.state = new AgentState(`${dir}/agent-state.json`);
     this.desk = new ResearchDesk(new CoinGeckoEvidence(env.COINGECKO_PRO_API_KEY ?? ""), this.chain, this.signer, this.store);
   }
@@ -132,4 +138,11 @@ export class ArenaRuntime {
   regimeNow() {
     return regime(Math.floor(Date.now() / 1000));
   }
+}
+
+
+/** Read-only archive folders of verified original snapshots, wherever the server was started from. */
+export function proofArchives(explicit?: string): string[] {
+  const candidates = explicit ? [explicit] : [resolve(process.cwd(), "proofs/snapshots"), resolve(process.cwd(), "../../proofs/snapshots")];
+  return [...new Set(candidates)].filter((d) => existsSync(d));
 }

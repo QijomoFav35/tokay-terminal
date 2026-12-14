@@ -37,7 +37,7 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
   const [symbol, setSymbol] = useState(initialSymbol);
   const [sizeText, setSizeText] = useState(String(initialSize));
   const [budgetText, setBudgetText] = useState(String(initialBudget));
-  const [view, setView] = useState<ViewData | null>(null);
+  const [viewState, setView] = useState<ViewData | null>(null);
   const [viewErr, setViewErr] = useState<string | null>(null);
   const [quote, setQuote] = useState<RouteQuote | null>(null);
   const [quoteErr, setQuoteErr] = useState<string | null>(null);
@@ -55,6 +55,8 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
   const budget = Number(budgetText);
   const symbolRef = useRef(symbol);
   symbolRef.current = symbol;
+  // Never render another market's data under this symbol, even for one frame after a switch.
+  const view = viewState && viewState.market.symbol === symbol ? viewState : null;
 
   useEffect(() => {
     const t = setInterval(() => setNow(Math.floor(Date.now() / 1000)), 1000);
@@ -184,7 +186,9 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
                   <small className="sub">{r.name}</small>
                 </span>
                 <span className="num">
-                  <strong>{r.price !== null ? px(r.price) : "—"}</strong>
+                  <strong title={r.symbol === symbol && view?.reference ? "Live CoinGecko price, same as the chart" : "Research reference price"}>
+                    {r.symbol === symbol && view?.reference ? px(view.reference.usd) : r.price !== null ? px(r.price) : "—"}
+                  </strong>
                   <small className={`sub ${r.state === "ready" ? "pos" : ""}`}>
                     {r.direction !== "none" ? `${r.direction} · ` : ""}{SHARED_TEXT[r.state]}
                   </small>
@@ -419,7 +423,7 @@ function Evidence({ tab, view, check, quote, now }: { tab: number; view: ViewDat
         <ul className="plain">
           {view.sealed.slice(0, 5).map((c) => (
             <li key={`${c.agentId}-${c.seq}`}>
-              <Link className="underline" href={`/call/${c.agentId}/${c.seq}`}>Call #{c.seq}</Link>: {c.direction.toUpperCase()} at {usd(c.entryPrice)}, sealed {et(c.committedAt)}, {c.status === 0 ? `open until ${et(c.horizonAt)}` : "settled"}. Snapshot <span className="src">{c.snapshotSha256.slice(0, 16)}…</span>
+              <Link className="underline" href={`/call/${c.agentId}/${c.seq}`}>Call #{c.seq}</Link> (<Link className="underline" href={`/replay/${c.agentId}/${c.seq}`}>replay</Link>): {c.direction.toUpperCase()} at {usd(c.entryPrice)}, sealed {et(c.committedAt)}, {c.status === 0 ? `open until ${et(c.horizonAt)}` : "settled"}. Snapshot <span className="src">{c.snapshotSha256.slice(0, 16)}…</span>
             </li>
           ))}
         </ul>
