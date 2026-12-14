@@ -196,6 +196,18 @@ export async function loadArena(): Promise<ArenaView | null> {
   return view;
 }
 
+/**
+ * The Memo program logs its text in Rust debug form: quotes, apostrophes,
+ * backslashes and non-ASCII are escaped. Undo exactly those escapes so the
+ * text hashes to the value stored on-chain.
+ */
+export function unescapeMemo(s: string): string {
+  return s.replace(/\\(u\{([0-9a-fA-F]+)\}|n|t|r|0|\\|'|")/g, (_m, e: string, hex?: string) => {
+    if (hex) return String.fromCodePoint(parseInt(hex, 16));
+    return ({ n: "\n", t: "\t", r: "\r", "0": "\0", "\\": "\\", "'": "'", '"': '"' } as Record<string, string>)[e];
+  });
+}
+
 /** The commit transaction of a call: its signature and the reason memo. */
 export async function commitDetails(callAddress: string): Promise<{ signature: string; memo: string | null } | null> {
   const conn = connection();
@@ -204,7 +216,7 @@ export async function commitDetails(callAddress: string): Promise<{ signature: s
   const first = sigs[sigs.length - 1]; // oldest: the commit
   const tx = await conn.getTransaction(first.signature, { maxSupportedTransactionVersion: 0, commitment: "confirmed" });
   const memoLine = tx?.meta?.logMessages?.find((l) => l.includes("Memo (len"));
-  const memo = memoLine ? memoLine.replace(/^.*Memo \(len \d+\): /, "").replace(/^"|"$/g, "").replace(/\\"/g, '"') : null;
+  const memo = memoLine ? unescapeMemo(memoLine.replace(/^.*Memo \(len \d+\): /, "").replace(/^"|"$/g, "")) : null;
   return { signature: first.signature, memo };
 }
 
