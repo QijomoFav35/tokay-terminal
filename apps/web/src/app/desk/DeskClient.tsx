@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { quoteKey, tradeCheck, type CheckResult, type MintCheck, type RouteQuote } from "@tokay/research/trade-check";
 import type { DeskView } from "@/lib/desk";
-import { PriceChart, type Timeframe } from "./PriceChart";
+import { PriceChart, type Studies, type Timeframe } from "./PriceChart";
 import { TokenIcon } from "@/components/TokenIcon";
 
 export interface WatchRow {
@@ -36,6 +36,12 @@ const px = (v: number) => (v >= 1000 ? v.toLocaleString("en-US", { maximumFracti
 const ago = (secs: number) => (secs < 90 ? `${secs}s ago` : secs < 5400 ? `${Math.round(secs / 60)} min ago` : `${Math.round(secs / 3600)} h ago`);
 const et = (unix: number) => new Date(unix * 1000).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET";
 
+const compact = (v: number) =>
+  v >= 1e9 ? `${(v / 1e9).toFixed(2)}B` : v >= 1e6 ? `${(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(1)}K` : v >= 1 ? v.toFixed(2) : v.toFixed(4);
+const price = (v: number) => v.toLocaleString("en-US", { maximumFractionDigits: v >= 1000 ? 0 : v >= 1 ? 2 : 4 });
+const pct = (v: number | null) => (v == null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
+const pctClass = (v: number | null) => (v == null ? "" : v >= 0 ? "pos" : "neg");
+
 export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: { rows: WatchRow[]; initialSymbol: string; initialSize: number; initialBudget: number }) {
   const [symbol, setSymbol] = useState(initialSymbol);
   const [sizeText, setSizeText] = useState(String(initialSize));
@@ -52,6 +58,8 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
   const [tab, setTab] = useState(0);
   const [tf, setTf] = useState<Timeframe>("h1");
   const [lineMode, setLineMode] = useState(false);
+  const [studies, setStudies] = useState<Studies>({ ma: true, bb: false, rsi: true });
+  const toggleStudy = (k: keyof Studies) => setStudies((x) => ({ ...x, [k]: !x[k] }));
   const [expanded, setExpanded] = useState(false);
 
   const size = Number(sizeText);
@@ -230,11 +238,26 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
                 )}
               </div>
             </div>
+            {view?.stats && (
+              <dl className="stats" aria-label={`CoinGecko market stats for ${symbol}`}>
+                <div><dt>24h range</dt><dd>{view.stats.low24h != null && view.stats.high24h != null ? `${price(view.stats.low24h)} – ${price(view.stats.high24h)}` : "—"}</dd></div>
+                <div><dt>24h volume</dt><dd>{view.stats.volume24h != null ? `$${compact(view.stats.volume24h)}` : "—"}</dd></div>
+                <div><dt>{row?.kind === "stock" ? "Token market cap" : "Market cap"}</dt><dd>{view.stats.marketCap ? `$${compact(view.stats.marketCap)}` : "—"}</dd></div>
+                <div><dt>7d</dt><dd className={pctClass(view.stats.change7dPct)}>{pct(view.stats.change7dPct)}</dd></div>
+                <div><dt>30d</dt><dd className={pctClass(view.stats.change30dPct)}>{pct(view.stats.change30dPct)}</dd></div>
+                <div><dt>From high</dt><dd className={pctClass(view.stats.athChangePct)}>{pct(view.stats.athChangePct)}</dd></div>
+              </dl>
+            )}
             <div className="toolbar">
               <div className="flex" role="group" aria-label="Timeframe">
                 {(["h1", "h4", "d1", "w1"] as const).map((t) => (
                   <button key={t} className={tf === t ? "on" : ""} aria-pressed={tf === t} onClick={() => setTf(t)}>{{ h1: "1H", h4: "4H", d1: "1D", w1: "1W" }[t]}</button>
                 ))}
+              </div>
+              <div className="flex" role="group" aria-label="Indicators">
+                <button className={studies.ma ? "on" : ""} aria-pressed={studies.ma} onClick={() => toggleStudy("ma")} title="Moving averages, 20 and 50 periods">MA</button>
+                <button className={studies.bb ? "on" : ""} aria-pressed={studies.bb} onClick={() => toggleStudy("bb")} title="Bollinger Bands, 20 periods, 2 standard deviations">BB</button>
+                <button className={studies.rsi ? "on" : ""} aria-pressed={studies.rsi} onClick={() => toggleStudy("rsi")} title="Relative Strength Index, 14 periods">RSI</button>
               </div>
               <div className="flex">
                 <button className={lineMode ? "" : "on"} aria-pressed={!lineMode} onClick={() => setLineMode(false)}>Candles</button>
@@ -244,7 +267,7 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
             </div>
             <div className="chart">
               {view ? (
-                <PriceChart candles={view.candles[tf]} tf={tf} line={lineMode} setup={setup} direction={direction} reference={view.reference?.usd ?? null} />
+                <PriceChart candles={view.candles[tf]} tf={tf} line={lineMode} setup={setup} direction={direction} reference={view.reference?.usd ?? null} studies={studies} />
               ) : (
                 <div className="pad mut">{viewErr ? `Could not load ${symbol}: ${viewErr}` : "Loading CoinGecko history…"}</div>
               )}
@@ -415,6 +438,7 @@ function Evidence({ tab, view, check, quote, now }: { tab: number; view: ViewDat
       <h3>Data sources</h3>
       <ul className="plain src">
         {view.candles.sources.map((x) => <li key={x.endpoint}>CoinGecko GET {x.endpoint} · {x.points} points · fetched {ago(Math.max(0, now - x.fetchedAt))}</li>)}
+        {view.stats && <li>CoinGecko GET {view.stats.endpoint} (24h range, volume, market cap, 7d, 30d, from high) · fetched {ago(Math.max(0, now - view.stats.fetchedAt))}</li>}
         {!("error" in view.mint) ? (
           <li>Solana mainnet mint {view.mint.mint} · {view.mint.program} · {view.mint.decimals} decimals · UI multiplier {view.mint.multiplier}{view.mint.ok ? "" : ` · blocked: ${view.mint.reasons.join(" ")}`}</li>
         ) : (

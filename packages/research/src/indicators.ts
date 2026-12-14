@@ -109,3 +109,33 @@ export function trend(closes: number[]): { trend: Trend; ema20: number; ema50: n
 
 export const last = <T,>(a: T[]) => a[a.length - 1];
 export const round = (x: number, d = 4) => Math.round(x * 10 ** d) / 10 ** d;
+
+/** Simple moving average of the last `n` values; NaN until `n` values exist. */
+export function sma(values: number[], n: number): number[] {
+  const out: number[] = new Array(values.length).fill(Number.NaN);
+  let sum = 0;
+  for (let i = 0; i < values.length; i++) {
+    sum += values[i];
+    if (i >= n) sum -= values[i - n];
+    if (i >= n - 1) out[i] = sum / n;
+  }
+  return out;
+}
+
+/**
+ * Bollinger Bands: SMA(n) with bands at `k` population standard deviations of
+ * the same `n` closes (the standard convention, n = 20, k = 2).
+ */
+export function bollinger(closes: number[], n = 20, k = 2): { mid: number[]; upper: number[]; lower: number[] } {
+  const mid = sma(closes, n);
+  const upper: number[] = new Array(closes.length).fill(Number.NaN);
+  const lower: number[] = new Array(closes.length).fill(Number.NaN);
+  for (let i = n - 1; i < closes.length; i++) {
+    let v = 0;
+    for (let j = i - n + 1; j <= i; j++) v += (closes[j] - mid[i]) ** 2;
+    const sd = Math.sqrt(v / n);
+    upper[i] = mid[i] + k * sd;
+    lower[i] = mid[i] - k * sd;
+  }
+  return { mid, upper, lower };
+}

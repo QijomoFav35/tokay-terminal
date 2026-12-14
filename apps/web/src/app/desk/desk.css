@@ -161,3 +161,9 @@ body:has(.tk-desk) { background: #f4f6f5; }
 .tk-desk .replay-head { flex-wrap: wrap; align-items: flex-start; }
 .tk-desk .replay-head .flex { min-width: 0; align-items: flex-start; }
 .tk-desk .replay-head .tag { white-space: normal; }
+.tk-desk .stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0 20px 8px; border-top: 1px solid #eef1ef; }
+.tk-desk .stats > div { padding: 8px 10px 2px 0; min-width: 0; }
+.tk-desk .stats dt { font-size: 11px; color: #8a9692; margin: 0; }
+.tk-desk .stats dd { margin: 2px 0 0; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk-desk .studies-legend { position: absolute; top: 30px; left: 12px; display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; font-weight: 600; background: #ffffffcc; padding: 2px 6px; border-radius: 5px; pointer-events: none; }
+@media (max-width: 720px) { .tk-desk .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tk-desk .stats dd { white-space: normal; overflow: visible; } }

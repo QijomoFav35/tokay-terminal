@@ -20,6 +20,11 @@
       "types": "./dist/sizing-example.d.ts",
       "import": "./dist/sizing-example.js",
       "default": "./dist/sizing-example.js"
+    },
+    "./indicators": {
+      "types": "./dist/indicators.d.ts",
+      "import": "./dist/indicators.js",
+      "default": "./dist/indicators.js"
     }
   },
   "scripts": {

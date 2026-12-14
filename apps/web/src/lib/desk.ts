@@ -6,7 +6,7 @@
  *     carries no transaction. Nothing is ever signed or sent.
  */
 import { fallbackFetch, PUBLIC_MAINNET_RPC, rpcUrls } from "@tokay/arena-client";
-import { CoinGeckoEvidence, eligibilityAt, directionOf, market, quoteKey, verifyMint, type Candle, type MintCheck, type Research, type RouteQuote } from "@tokay/research";
+import { CoinGeckoEvidence, MARKETS, eligibilityAt, directionOf, market, quoteKey, verifyMint, type Candle, type MintCheck, type Research, type RouteQuote } from "@tokay/research";
 import { getResearch } from "./research";
 import { loadArena } from "./arena";
 
@@ -163,13 +163,44 @@ export interface SealedRecord {
   snapshotSha256: string;
 }
 
+export interface MarketStats {
+  marketCap: number | null; volume24h: number | null; high24h: number | null; low24h: number | null;
+  change7dPct: number | null; change30dPct: number | null; ath: number | null; athChangePct: number | null;
+  endpoint: string; fetchedAt: number;
+}
+
+const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+
+/** CoinGecko /coins/markets for every market in one call, cached five minutes. */
+async function allStats(): Promise<Record<string, MarketStats>> {
+  return cached("stats", 300, async () => {
+    const path = `/coins/markets?vs_currency=usd&ids=${MARKETS.map((x) => x.coingeckoId).join(",")}&price_change_percentage=7d,30d&per_page=50`;
+    const r = await fetch(CG + path, { headers: { "x-cg-pro-api-key": process.env.COINGECKO_PRO_API_KEY ?? "" }, cache: "no-store", signal: AbortSignal.timeout(8000) });
+    if (!r.ok) throw new Error(`CoinGecko ${r.status}`);
+    const list = (await r.json()) as Record<string, unknown>[];
+    const fetchedAt = Math.floor(Date.now() / 1000);
+    const out: Record<string, MarketStats> = {};
+    for (const x of MARKETS) {
+      const c = list.find((y) => y.id === x.coingeckoId);
+      if (!c) continue;
+      out[x.symbol] = {
+        marketCap: num(c.market_cap), volume24h: num(c.total_volume), high24h: num(c.high_24h), low24h: num(c.low_24h),
+        change7dPct: num(c.price_change_percentage_7d_in_currency), change30dPct: num(c.price_change_percentage_30d_in_currency),
+        ath: num(c.ath), athChangePct: num(c.ath_change_percentage), endpoint: "/coins/markets", fetchedAt,
+      };
+    }
+    return out;
+  });
+}
+
 export async function deskView(symbol: string) {
   const m = market(symbol);
   if (!m) return null;
-  const [r, e, arena] = await Promise.all([
+  const [r, e, arena, stats] = await Promise.all([
     getResearch(m.symbol).catch(() => null) as Promise<Research | null>,
     ev().evidence(m).catch(() => null),
     loadArena().catch(() => null),
+    allStats().then((x) => x[m.symbol] ?? null).catch(() => null),
   ]);
   const now = Math.floor(Date.now() / 1000);
   const reference = e?.quote?.data ? { usd: e.quote.data.usd, time: e.quote.data.time } : null;
@@ -198,6 +229,7 @@ export async function deskView(symbol: string) {
     now,
     reference,
     change24hPct: e?.quote?.data.change24hPct ?? null,
+    stats,
     research: r ? {
       as_of: r.as_of, as_of_unix: r.as_of_unix, decision: r.decision, direction: directionOf(r), setup: r.setup,
       rejected_targets: r.rejected_targets ?? [], findings: r.auditor.findings, verdict: r.auditor.verdict, reasons: r.reasons,
