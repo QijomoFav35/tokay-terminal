@@ -1,0 +1,901 @@
+{
+  "address": "7HdBHzeRpE1s2RH9AGXXwdHHGnjpvH37obYUZuwhB3Gd",
+  "metadata": {
+    "name": "arena",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Tokay Terminal arena: commit-before-result trading calls, settled on CoinGecko prices"
+  },
+  "instructions": [
+    {
+      "name": "commit_call",
+      "discriminator": [
+        86,
+        188,
+        80,
+        201,
+        116,
+        86,
+        188,
+        222
+      ],
+      "accounts": [
+        {
+          "name": "operator",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "agent"
+          ]
+        },
+        {
+          "name": "arena",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  114,
+                  101,
+                  110,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "arena.admin",
+                "account": "Arena"
+              }
+            ]
+          },
+          "relations": [
+            "agent"
+          ]
+        },
+        {
+          "name": "agent",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  103,
+                  101,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "arena"
+              },
+              {
+                "kind": "account",
+                "path": "agent.id",
+                "account": "Agent"
+              }
+            ]
+          }
+        },
+        {
+          "name": "call",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  108,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "agent"
+              },
+              {
+                "kind": "account",
+                "path": "agent.next_seq",
+                "account": "Agent"
+              }
+            ]
+          }
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "asset",
+          "type": {
+            "array": [
+              "u8",
+              16
+            ]
+          }
+        },
+        {
+          "name": "direction",
+          "type": "u8"
+        },
+        {
+          "name": "size_bps",
+          "type": "u16"
+        },
+        {
+          "name": "horizon_time",
+          "type": "i64"
+        },
+        {
+          "name": "backtest_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "reason_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "init_arena",
+      "discriminator": [
+        24,
+        246,
+        252,
+        176,
+        155,
+        175,
+        123,
+        124
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "arena",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  114,
+                  101,
+                  110,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "admin"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "price_signer",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "register_agent",
+      "discriminator": [
+        135,
+        157,
+        66,
+        195,
+        2,
+        113,
+        175,
+        30
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "arena"
+          ]
+        },
+        {
+          "name": "arena",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  114,
+                  101,
+                  110,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "admin"
+              }
+            ]
+          }
+        },
+        {
+          "name": "agent",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  103,
+                  101,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "arena"
+              },
+              {
+                "kind": "account",
+                "path": "arena.agent_count",
+                "account": "Arena"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "operator",
+          "type": "pubkey"
+        },
+        {
+          "name": "name",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "model",
+          "type": {
+            "array": [
+              "u8",
+              16
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "settle_call",
+      "discriminator": [
+        58,
+        230,
+        6,
+        58,
+        104,
+        245,
+        154,
+        227
+      ],
+      "accounts": [
+        {
+          "name": "settler",
+          "signer": true
+        },
+        {
+          "name": "arena",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  114,
+                  101,
+                  110,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "arena.admin",
+                "account": "Arena"
+              }
+            ]
+          },
+          "relations": [
+            "agent"
+          ]
+        },
+        {
+          "name": "agent",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  103,
+                  101,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "arena"
+              },
+              {
+                "kind": "account",
+                "path": "agent.id",
+                "account": "Agent"
+              }
+            ]
+          },
+          "relations": [
+            "call"
+          ]
+        },
+        {
+          "name": "call",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  108,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "agent"
+              },
+              {
+                "kind": "account",
+                "path": "call.seq",
+                "account": "Call"
+              }
+            ]
+          }
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Agent",
+      "discriminator": [
+        47,
+        166,
+        112,
+        147,
+        155,
+        197,
+        86,
+        7
+      ]
+    },
+    {
+      "name": "Arena",
+      "discriminator": [
+        243,
+        215,
+        44,
+        44,
+        231,
+        211,
+        232,
+        168
+      ]
+    },
+    {
+      "name": "Call",
+      "discriminator": [
+        62,
+        231,
+        169,
+        58,
+        154,
+        150,
+        83,
+        196
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "AgentRegistered",
+      "discriminator": [
+        191,
+        78,
+        217,
+        54,
+        232,
+        100,
+        189,
+        85
+      ]
+    },
+    {
+      "name": "CallCommitted",
+      "discriminator": [
+        13,
+        196,
+        186,
+        20,
+        23,
+        1,
+        100,
+        182
+      ]
+    },
+    {
+      "name": "CallSettled",
+      "discriminator": [
+        240,
+        201,
+        54,
+        197,
+        132,
+        33,
+        150,
+        213
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "NotAdmin",
+      "msg": "Only the arena admin can do this"
+    },
+    {
+      "code": 6001,
+      "name": "NotOperator",
+      "msg": "Only the agent's operator can commit its calls"
+    },
+    {
+      "code": 6002,
+      "name": "WrongArena",
+      "msg": "Agent does not belong to this arena"
+    },
+    {
+      "code": 6003,
+      "name": "WrongAgent",
+      "msg": "Call does not belong to this agent"
+    },
+    {
+      "code": 6004,
+      "name": "BadDirection",
+      "msg": "Direction must be 0 (long) or 1 (short)"
+    },
+    {
+      "code": 6005,
+      "name": "BadSize",
+      "msg": "Size must be 1 to 10000 basis points of the paper bankroll"
+    },
+    {
+      "code": 6006,
+      "name": "HorizonTooSoon",
+      "msg": "Horizon is too soon"
+    },
+    {
+      "code": 6007,
+      "name": "HorizonTooFar",
+      "msg": "Horizon is too far away"
+    },
+    {
+      "code": 6008,
+      "name": "MissingPriceSignature",
+      "msg": "No price signature instruction right before this one"
+    },
+    {
+      "code": 6009,
+      "name": "MalformedPriceSignature",
+      "msg": "Price signature instruction is malformed"
+    },
+    {
+      "code": 6010,
+      "name": "WrongPriceSigner",
+      "msg": "Price was not signed by the arena's price signer"
+    },
+    {
+      "code": 6011,
+      "name": "WrongPriceArena",
+      "msg": "Signed price is for another arena"
+    },
+    {
+      "code": 6012,
+      "name": "AssetMismatch",
+      "msg": "Signed price is for another asset"
+    },
+    {
+      "code": 6013,
+      "name": "BadPrice",
+      "msg": "Price must be above zero"
+    },
+    {
+      "code": 6014,
+      "name": "StaleEntryPrice",
+      "msg": "Entry price is not within 2 minutes of Solana's clock"
+    },
+    {
+      "code": 6015,
+      "name": "AlreadySettled",
+      "msg": "Call is already settled"
+    },
+    {
+      "code": 6016,
+      "name": "HorizonNotReached",
+      "msg": "Call horizon has not been reached"
+    },
+    {
+      "code": 6017,
+      "name": "ExitPriceBeforeHorizon",
+      "msg": "Exit price is timed before the horizon"
+    },
+    {
+      "code": 6018,
+      "name": "ExitPriceOutsideWindow",
+      "msg": "Exit price is timed more than 15 minutes after the horizon"
+    },
+    {
+      "code": 6019,
+      "name": "ExitPriceInFuture",
+      "msg": "Exit price is timed in the future"
+    },
+    {
+      "code": 6020,
+      "name": "Overflow",
+      "msg": "Arithmetic overflow"
+    }
+  ],
+  "types": [
+    {
+      "name": "Agent",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "arena",
+            "type": "pubkey"
+          },
+          {
+            "name": "operator",
+            "type": "pubkey"
+          },
+          {
+            "name": "id",
+            "type": "u32"
+          },
+          {
+            "name": "name",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "model",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          },
+          {
+            "name": "next_seq",
+            "type": "u64"
+          },
+          {
+            "name": "open_calls",
+            "type": "u32"
+          },
+          {
+            "name": "settled",
+            "type": "u64"
+          },
+          {
+            "name": "wins",
+            "type": "u64"
+          },
+          {
+            "name": "sum_return_bps",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "AgentRegistered",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "arena",
+            "type": "pubkey"
+          },
+          {
+            "name": "agent",
+            "type": "pubkey"
+          },
+          {
+            "name": "id",
+            "type": "u32"
+          },
+          {
+            "name": "operator",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Arena",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "price_signer",
+            "type": "pubkey"
+          },
+          {
+            "name": "agent_count",
+            "type": "u32"
+          },
+          {
+            "name": "call_count",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Call",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "agent",
+            "type": "pubkey"
+          },
+          {
+            "name": "seq",
+            "type": "u64"
+          },
+          {
+            "name": "asset",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          },
+          {
+            "name": "direction",
+            "type": "u8"
+          },
+          {
+            "name": "size_bps",
+            "type": "u16"
+          },
+          {
+            "name": "entry_price",
+            "type": "u64"
+          },
+          {
+            "name": "entry_price_time",
+            "type": "i64"
+          },
+          {
+            "name": "backtest_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "reason_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "commit_time",
+            "type": "i64"
+          },
+          {
+            "name": "horizon_time",
+            "type": "i64"
+          },
+          {
+            "name": "status",
+            "type": "u8"
+          },
+          {
+            "name": "exit_price",
+            "type": "u64"
+          },
+          {
+            "name": "exit_price_time",
+            "type": "i64"
+          },
+          {
+            "name": "return_bps",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CallCommitted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "agent",
+            "type": "pubkey"
+          },
+          {
+            "name": "call",
+            "type": "pubkey"
+          },
+          {
+            "name": "seq",
+            "type": "u64"
+          },
+          {
+            "name": "asset",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          },
+          {
+            "name": "direction",
+            "type": "u8"
+          },
+          {
+            "name": "entry_price",
+            "type": "u64"
+          },
+          {
+            "name": "commit_time",
+            "type": "i64"
+          },
+          {
+            "name": "horizon_time",
+            "type": "i64"
+          },
+          {
+            "name": "backtest_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "CallSettled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "agent",
+            "type": "pubkey"
+          },
+          {
+            "name": "call",
+            "type": "pubkey"
+          },
+          {
+            "name": "seq",
+            "type": "u64"
+          },
+          {
+            "name": "exit_price",
+            "type": "u64"
+          },
+          {
+            "name": "exit_price_time",
+            "type": "i64"
+          },
+          {
+            "name": "return_bps",
+            "type": "i64"
+          },
+          {
+            "name": "settled_by",
+            "type": "pubkey"
+          }
+        ]
+      }
+    }
+  ]
+}
