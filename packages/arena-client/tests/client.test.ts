@@ -111,5 +111,5 @@ test("signer logs every signature with its CoinGecko endpoint", async () => {
 
 test("unknown asset is refused", async () => {
   const src = new CoinGeckoPriceSource({ apiKey: "test", fetcher: fakeFetch({}, []) });
-  await assert.rejects(src.latest("AAPLx"), /No CoinGecko id/);
+  await assert.rejects(src.latest("ZZZZx"), /No CoinGecko id/);
 });
