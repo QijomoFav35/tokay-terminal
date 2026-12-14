@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { MARKETS, eligibilityAt } from "@tokay/research";
 import { getAllResearch } from "@/lib/research";
+import { marketLogos } from "@/lib/logos";
 import { DeskClient, type WatchRow } from "./DeskClient";
 import "./desk.css";
 
@@ -14,12 +15,12 @@ export const metadata: Metadata = { title: "Trade desk · Tokay Terminal" };
  */
 export default async function Desk({ searchParams }: { searchParams: Promise<{ symbol?: string; size?: string; budget?: string }> }) {
   const sp = await searchParams;
-  const research = await getAllResearch().catch(() => []);
+  const [research, logos] = await Promise.all([getAllResearch().catch(() => []), marketLogos()]);
   const now = Math.floor(Date.now() / 1000);
   const rows: WatchRow[] = MARKETS.map((m) => {
     const r = research.find((x) => x.symbol === m.symbol);
     return {
-      symbol: m.symbol, name: m.name, kind: m.kind,
+      symbol: m.symbol, name: m.name, kind: m.kind, logo: logos[m.symbol] ?? null,
       price: r?.reference_price ?? null,
       change24hPct: r?.analysis.change24hPct ?? null,
       state: r ? eligibilityAt(r, now).state : "unavailable",

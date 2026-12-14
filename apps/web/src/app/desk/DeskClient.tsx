@@ -4,11 +4,14 @@ import Link from "next/link";
 import { quoteKey, tradeCheck, type CheckResult, type MintCheck, type RouteQuote } from "@tokay/research/trade-check";
 import type { DeskView } from "@/lib/desk";
 import { PriceChart, type Timeframe } from "./PriceChart";
+import { TokenIcon } from "@/components/TokenIcon";
 
 export interface WatchRow {
   symbol: string;
   name: string;
   kind: "stock" | "crypto";
+  /** CoinGecko icon URL, or null for the monogram */
+  logo: string | null;
   price: number | null;
   change24hPct: number | null;
   state: "ready" | "wait" | "skip" | "unavailable";
@@ -180,7 +183,7 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
           <div className="list">
             {shown.map((r) => (
               <button key={r.symbol} className={`row ${r.symbol === symbol ? "chosen" : ""}`} aria-current={r.symbol === symbol} onClick={() => pick(r.symbol)}>
-                <span className="mono" aria-hidden>{r.symbol.replace(/x$/, "").slice(0, 4)}</span>
+                <TokenIcon symbol={r.symbol} src={r.logo} size={30} />
                 <span>
                   <strong>{r.symbol}</strong>
                   <small className="sub">{r.name}</small>
@@ -204,6 +207,7 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
             <div className="asset between">
               <div>
                 <div className="flex">
+                  <TokenIcon symbol={symbol} src={row?.logo} size={28} />
                   <h2>{symbol}</h2>
                   <span className="mut">{row?.name}{row?.kind === "stock" ? " · tokenized stock" : ""}</span>
                 </div>

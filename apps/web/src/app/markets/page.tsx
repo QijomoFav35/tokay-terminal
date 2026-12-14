@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { getAllResearch } from "@/lib/research";
+import { marketLogos } from "@/lib/logos";
+import { TokenIcon } from "@/components/TokenIcon";
 import { loadArena } from "@/lib/arena";
 import { DecisionChip } from "@/components/DecisionChip";
 import { Ticket } from "@/components/Ticket";
@@ -11,7 +13,7 @@ export const dynamic = "force-dynamic";
 const fmt = (v: number) => (v >= 1000 ? v.toLocaleString("en-US", { maximumFractionDigits: 2 }) : v >= 1 ? v.toFixed(2) : v.toFixed(4));
 
 export default async function Terminal() {
-  const [research, view] = await Promise.all([getAllResearch().catch(() => []), loadArena().catch(() => null)]);
+  const [research, view, logos] = await Promise.all([getAllResearch().catch(() => []), loadArena().catch(() => null), marketLogos()]);
   const desk = view?.agents.find((a) => a.provider === "research");
   const sealedOpen = desk?.calls.filter((c) => c.status === 0) ?? [];
   // One shared state for every count: conditional or warned setups are Wait, never "actionable".
@@ -78,8 +80,13 @@ export default async function Terminal() {
                 return (
                   <tr key={r.symbol} className="border-b border-[var(--line)] last:border-0 hover:bg-[var(--paper)]">
                     <td className="px-4 py-3">
-                      <Link href={`/research/${r.symbol}`} className="font-semibold hover:underline">{r.symbol}</Link>
-                      <div className="text-xs text-[var(--muted)]">{r.name}{r.kind === "stock" ? " · tokenized" : ""}</div>
+                      <div className="flex items-center gap-2.5">
+                        <TokenIcon symbol={r.symbol} src={logos[r.symbol]} size={28} />
+                        <div>
+                          <Link href={`/research/${r.symbol}`} className="font-semibold hover:underline">{r.symbol}</Link>
+                          <div className="text-xs text-[var(--muted)]">{r.name}{r.kind === "stock" ? " · tokenized" : ""}</div>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-4 py-3 text-right font-mono">${fmt(r.reference_price)}</td>
                     <td className={`px-4 py-3 text-right font-mono ${r.analysis.change24hPct === null ? "" : r.analysis.change24hPct >= 0 ? "text-[var(--long)]" : "text-[var(--short)]"}`}>

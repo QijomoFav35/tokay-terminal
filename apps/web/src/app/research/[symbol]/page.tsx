@@ -4,6 +4,8 @@ import { MARKETS } from "@tokay/research";
 import { getResearch } from "@/lib/research";
 import { loadArena } from "@/lib/arena";
 import { DecisionChip, STATE_LABEL } from "@/components/DecisionChip";
+import { marketLogos } from "@/lib/logos";
+import { TokenIcon } from "@/components/TokenIcon";
 import { stateNow } from "@/lib/research";
 import { Ticket } from "@/components/Ticket";
 import { hyperliquid } from "@/lib/venues";
@@ -18,6 +20,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ symbo
   const { symbol } = await params;
   const m = MARKETS.find((x) => x.symbol.toLowerCase() === symbol.toLowerCase());
   if (!m) notFound();
+  const logos = await marketLogos();
   const [r, view, hlIns, hlBook] = await Promise.all([
     getResearch(m.symbol).catch(() => null),
     loadArena().catch(() => null),
@@ -36,7 +39,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ symbo
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Link href="/markets" className="text-sm text-[var(--muted)] hover:underline">← Markets</Link>
-          <h1 className="mt-1 font-display text-5xl font-black">{m.symbol} <span className="text-2xl text-[var(--muted)]">{m.name}</span></h1>
+          <h1 className="mt-1 flex flex-wrap items-center gap-3 font-display text-5xl font-black"><TokenIcon symbol={m.symbol} src={logos[m.symbol]} size={44} />{m.symbol} <span className="text-2xl text-[var(--muted)]">{m.name}</span></h1>
           <div className="mt-1 font-mono text-2xl tabular-nums">
             ${fmt(r.reference_price)}{" "}
             {a.change24hPct !== null && <span className={a.change24hPct >= 0 ? "text-[var(--long)]" : "text-[var(--short)]"}>{a.change24hPct > 0 ? "+" : ""}{a.change24hPct.toFixed(2)}% 24h</span>}

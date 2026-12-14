@@ -126,3 +126,7 @@ body {
   .tk-more-menu a:hover, .tk-more-menu a:focus-visible { background: #edf9f3; color: #007e60; outline: none; }
   .tk-more-menu a.active { color: #007e60; font-weight: 680; }
 }
+
+/* Token icons (CoinGecko images, monogram fallback) */
+.tk-icon { display: inline-block; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #fff; vertical-align: middle; }
+.tk-icon-mono { display: inline-flex; align-items: center; justify-content: center; border: 1px solid #e3e8e6; background: #fafbfa; color: #3c4b47; font-weight: 700; font-family: var(--font-body), Inter, Arial, sans-serif; }
