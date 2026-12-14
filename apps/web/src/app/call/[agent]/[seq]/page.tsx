@@ -109,7 +109,7 @@ export default async function CallPage({ params }: { params: Promise<{ agent: st
                 </div>
               ) : memo?.setup === "research" && sealedResearch ? (
                 <div className="mt-1">
-                  This hash is the full research snapshot (levels, indicators, audit). <a className="underline" href={`/api/v1/research/snapshot/${btHex}`}>Download it</a> and hash it with SHA-256; it must equal the value above.
+                  This hash is the full research snapshot (levels, indicators, rules check). <a className="underline" href={`/api/v1/research/snapshot/${btHex}`}>Download it</a> and hash it with SHA-256; it must equal the value above.
                   <VerifyHash url={`/api/v1/research/snapshot/${btHex}`} expected={btHex} />
                   <div className="mt-2"><Link className="underline" href={`/replay/${agent}/${seq}`}>Step through the historical replay →</Link></div>
                   {regate && regate.rejected.length > 0 && (

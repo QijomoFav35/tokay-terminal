@@ -4,7 +4,7 @@
  * The scheduler in the web service calls these on a timer.
  */
 import { Connection, Keypair } from "@solana/web3.js";
-import { arenaPda, decodeArena } from "@tokay/arena-client";
+import { arenaPda, connectionWithFallback, decodeArena, PUBLIC_DEVNET_RPC, rpcUrls } from "@tokay/arena-client";
 import { CoinGeckoPriceSource, PriceSigner } from "@tokay/arena-client/signer";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
@@ -24,6 +24,8 @@ export interface RuntimeEnv {
   GROQ_API_KEY?: string;
   GEMINI_API_KEY?: string;
   SOLANA_RPC_URL?: string;
+  /** Comma-separated devnet RPCs tried in order after SOLANA_RPC_URL fails */
+  SOLANA_RPC_FALLBACK_URLS?: string;
   /** JSON array of 64 bytes: arena admin, also the operator that signs agent calls */
   AGENT_WALLET_SECRET?: string;
   /** JSON array of 64 bytes: Ed25519 price signer */
@@ -66,7 +68,7 @@ export class ArenaRuntime {
 
   constructor(private env: RuntimeEnv = process.env as RuntimeEnv) {
     this.wallet = keypair(env.AGENT_WALLET_SECRET, "AGENT_WALLET_SECRET");
-    const conn = new Connection(env.SOLANA_RPC_URL ?? "https://api.devnet.solana.com", "confirmed");
+    const conn = connectionWithFallback(rpcUrls(env.SOLANA_RPC_URL, env.SOLANA_RPC_FALLBACK_URLS, PUBLIC_DEVNET_RPC));
     const arena = arenaPda(this.wallet.publicKey);
     this.chain = new ArenaChain(conn, this.wallet, arena);
     const signerSecret = secretBytes(env.PRICE_SIGNER_SECRET, "PRICE_SIGNER_SECRET");

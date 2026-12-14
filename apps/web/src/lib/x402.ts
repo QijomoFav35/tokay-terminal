@@ -1,3 +1,4 @@
+import { SOLANA_DEVNET_CAIP2 } from "@tokay/arena-client";
 /**
  * x402 V2 paywall for paid research, using the framework-independent
  * @x402/core resource server and the @x402/svm exact scheme, verified and
@@ -10,7 +11,7 @@ import { HTTPFacilitatorClient, x402HTTPResourceServer, x402ResourceServer, type
 import { ExactSvmScheme } from "@x402/svm/exact/server";
 import { runtime } from "./arena";
 
-export const X402_NETWORK = (process.env.X402_NETWORK ?? "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1") as `${string}:${string}`; // Solana devnet (CAIP-2)
+export const X402_NETWORK = (process.env.X402_NETWORK ?? SOLANA_DEVNET_CAIP2) as `${string}:${string}`; // Solana devnet by default (CAIP-2)
 export const X402_FACILITATOR = process.env.X402_FACILITATOR_URL ?? "https://x402.org/facilitator";
 export const SETUP_PRICE = process.env.X402_SETUP_PRICE ?? "$0.01";
 

@@ -255,7 +255,7 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
           {/* ---------------- evidence ---------------- */}
           <section className="panel evidence" aria-label="Evidence">
             <div className="tabs" role="tablist">
-              {["Setup", "Costs", "Risk audit", "Sources and proof"].map((t, i) => (
+              {["Setup", "Costs", "Checks", "Sources and proof"].map((t, i) => (
                 <button key={t} role="tab" aria-selected={tab === i} className={tab === i ? "active" : ""} onClick={() => setTab(i)}>{t}</button>
               ))}
             </div>
@@ -388,7 +388,7 @@ function Evidence({ tab, view, check, quote, now }: { tab: number; view: ViewDat
   if (tab === 2)
     return (
       <div>
-        <h3>Shared audit (research)</h3>
+        <h3>Shared rules check (research)</h3>
         <ul className="plain">
           {(r?.findings ?? []).map((f, i) => (
             <li key={i}><span className={`tag ${f.status === "pass" ? "green" : f.status === "warn" ? "amber" : "red"}`}>{f.status}</span> <b>{f.check}:</b> {f.detail}</li>

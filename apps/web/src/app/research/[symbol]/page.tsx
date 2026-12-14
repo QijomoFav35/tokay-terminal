@@ -136,7 +136,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ symbo
       <section className="grid gap-6 md:grid-cols-2">
         <div className="rounded-2xl border-[1.5px] border-[var(--ink)] bg-[#fffdf8] p-5">
           <div className="flex items-center justify-between">
-            <div className="font-display text-xl font-black">Independent audit</div>
+            <div className="font-display text-xl font-black">Rules check</div>
             <span className="font-mono text-xs uppercase">{r.auditor.verdict}</span>
           </div>
           <ul className="mt-3 space-y-2 text-sm">

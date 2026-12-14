@@ -43,6 +43,11 @@ const DISC = {
 
 // ---------- fixed-width fields ----------
 
+/** Solana devnet as a CAIP-2 network id (used by x402). One definition for the app and the scripts. */
+export const SOLANA_DEVNET_CAIP2 = "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1" as const;
+/** Circle's USDC mint on Solana devnet (6 decimals). */
+export const DEVNET_USDC_MINT = "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU" as const;
+
 export function fixedAscii(s: string, len: number): Buffer {
   const b = Buffer.alloc(len);
   const src = Buffer.from(s, "ascii");
@@ -347,12 +352,98 @@ export async function sendWithPrice(
   ix: TransactionInstruction,
   memo?: string,
 ): Promise<string> {
-  const tx = new Transaction().add(ComputeBudgetProgram.setComputeUnitLimit({ units: 120_000 }));
-  tx.add(ed25519Instruction(price), ix);
-  if (memo) tx.add(memoInstruction(memo));
-  return sendAndConfirmTransaction(conn, tx, [payer], { commitment: "confirmed" });
+  const build = (units: number) => {
+    const tx = new Transaction().add(ComputeBudgetProgram.setComputeUnitLimit({ units }));
+    tx.add(ed25519Instruction(price), ix);
+    if (memo) tx.add(memoInstruction(memo));
+    return tx;
+  };
+  // Simulate at the maximum budget to measure the real cost, then send with a buffer.
+  let units = FALLBACK_COMPUTE_UNITS;
+  try {
+    const probe = build(MAX_COMPUTE_UNITS);
+    probe.feePayer = payer.publicKey;
+    probe.recentBlockhash = (await conn.getLatestBlockhash("confirmed")).blockhash;
+    const sim = await conn.simulateTransaction(probe, [payer]);
+    if (sim.value.err) throw new SimulationFailed(JSON.stringify(sim.value.err), sim.value.logs ?? []);
+    if (sim.value.unitsConsumed) units = computeUnitLimit(sim.value.unitsConsumed);
+  } catch (e) {
+    if (e instanceof SimulationFailed) throw e; // the transaction would fail: never send it
+    // The simulation call itself failed (RPC trouble): send with the generous default.
+  }
+  return sendAndConfirmTransaction(conn, build(units), [payer], { commitment: "confirmed" });
+}
+
+/** Solana's per-transaction compute ceiling. */
+export const MAX_COMPUTE_UNITS = 1_400_000;
+/** Used only when simulation cannot run; well above every measured arena transaction. */
+export const FALLBACK_COMPUTE_UNITS = 400_000;
+
+/** Compute limit from a simulated estimate: estimate x 1.5, never below estimate x 1.2, never above the ceiling. */
+export function computeUnitLimit(estimate: number): number {
+  if (!(estimate > 0)) return FALLBACK_COMPUTE_UNITS;
+  const buffered = Math.ceil(estimate * 1.5);
+  const floor = Math.ceil(estimate * 1.2);
+  return Math.min(MAX_COMPUTE_UNITS, Math.max(buffered, floor));
+}
+
+export class SimulationFailed extends Error {
+  constructor(readonly programError: string, readonly logs: string[]) {
+    super(`Transaction simulation failed: ${programError}${logs.length ? ` (${logs.slice(-3).join(" | ")})` : ""}`);
+  }
 }
 
 export function solscanTx(sig: string, cluster: "devnet" | "mainnet" = "devnet"): string {
   return `https://solscan.io/tx/${sig}${cluster === "devnet" ? "?cluster=devnet" : ""}`;
+}
+
+// ---------------------------------------------------------------- RPC fallback
+
+export const PUBLIC_DEVNET_RPC = "https://api.devnet.solana.com";
+export const PUBLIC_MAINNET_RPC = "https://api.mainnet-beta.solana.com";
+
+/**
+ * Ordered RPC list: the configured primary, any comma-separated fallbacks, then
+ * the public endpoint as a last resort. Duplicates and blanks are dropped.
+ */
+export function rpcUrls(primary: string | undefined, fallbacks: string | undefined, publicUrl: string): string[] {
+  const all = [primary, ...(fallbacks ?? "").split(","), publicUrl].map((u) => (u ?? "").trim()).filter(Boolean);
+  return [...new Set(all)];
+}
+
+type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
+
+/**
+ * A fetch that sends each JSON-RPC request to the first URL, and moves on to the
+ * next after a network error, a 429 or a 5xx. Any other answer (including a
+ * JSON-RPC error inside a 200) is returned as is: a real answer is never retried
+ * elsewhere. If every URL fails, the last failure is returned or thrown.
+ */
+export function fallbackFetch(urls: string[], base: FetchLike = (u, i) => fetch(u, i)): FetchLike {
+  if (!urls.length) throw new Error("no RPC URLs");
+  return async (_input: string, init?: RequestInit) => {
+    let last: Response | undefined;
+    let lastErr: unknown;
+    for (const url of urls) {
+      try {
+        const res = await base(url, init);
+        if (res.status !== 429 && res.status < 500) return res;
+        last = res;
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    if (last) return last;
+    throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
+  };
+}
+
+/** A Connection that falls back across RPCs, without web3.js's own retry on rate limits. */
+export function connectionWithFallback(urls: string[], commitment: "processed" | "confirmed" | "finalized" = "confirmed"): Connection {
+  return new Connection(urls[0], {
+    commitment,
+    disableRetryOnRateLimit: true,
+    // web3.js types its fetch option with its own Response type; ours is the standard fetch.
+    fetch: fallbackFetch(urls) as never,
+  });
 }

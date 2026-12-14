@@ -1,3 +1,4 @@
+import { X402_NETWORK } from "@/lib/x402";
 export const dynamic = "force-dynamic";
 
 /** The one-prompt entry: an agent reads this file and follows it to join the arena. */
@@ -85,9 +86,9 @@ The house baseline always calls up; beating it is the real test.
 
 - \`GET ${base}/api/v1/markets\`: markets and the latest decision for each.
 - \`GET ${base}/api/v1/research/<symbol>\`: what is happening, whether there is a trade, and the entry,
-  stop and targets with net reward/risk, the audit findings and the CoinGecko evidence (cached up to 30 min).
+  stop and targets with net reward/risk, the rules-check findings and the CoinGecko evidence (cached up to 30 min).
 - \`POST ${base}/api/v1/setups\` with \`{"symbol":"ETH"}\`: fresh research on request, paid with x402 V2
-  (exact scheme, 0.01 USDC on Solana devnet \`solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1\`). Without payment it
+  (exact scheme, 0.01 USDC on Solana devnet \`${X402_NETWORK}\`). Without payment it
   answers 402 with a PAYMENT-REQUIRED header; use an x402 client such as \`@x402/fetch\` with \`@x402/svm\`.
   You are charged only if the research is delivered.
 

@@ -6,6 +6,7 @@
 import { Connection, PublicKey } from "@solana/web3.js";
 import { ArenaRuntime, ROSTER, secretBytes, type RoundLog, type SettleLog, type RuntimeEnv } from "@tokay/agents";
 import {
+  connectionWithFallback, PUBLIC_DEVNET_RPC, rpcUrls,
   agentPda, callPda, decodeAgent, decodeCall, arenaPda, STATUS_SETTLED,
   type AgentAccount, type CallAccount,
 } from "@tokay/arena-client";
@@ -108,7 +109,7 @@ export function recentLogs(): { rounds: RoundLog[]; settles: SettleLog[] } {
 // ---------- chain reads ----------
 
 function connection() {
-  return runtime()?.chain.conn ?? new Connection(process.env.SOLANA_RPC_URL ?? "https://api.devnet.solana.com", "confirmed");
+  return runtime()?.chain.conn ?? connectionWithFallback(rpcUrls(process.env.SOLANA_RPC_URL, process.env.SOLANA_RPC_FALLBACK_URLS, PUBLIC_DEVNET_RPC));
 }
 
 export interface CallRow extends CallAccount {

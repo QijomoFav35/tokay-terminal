@@ -39,7 +39,6 @@ export default async function Terminal() {
             publishes is sealed on Solana, so its record is provable, losses included.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <Link href="/desk" className="btn tk-btn-brand">Open the trade desk →</Link>
             <Link href="/setups" className="btn">Today&apos;s setups</Link>
             <Link href="/enter" className="btn">API for agents</Link>
           </div>
@@ -121,7 +120,7 @@ export default async function Terminal() {
       <section className="grid gap-6 md:grid-cols-3">
         {[
           ["Grounded", "Indicators, levels and reward/risk are computed in code from CoinGecko candles. No model invents a number."],
-          ["Audited", "An independent check rejects stale data, levels in the wrong order, contradictions and setups below 1.5R."],
+          ["Checked", "The engine's rules check rejects stale data, levels in the wrong order, contradictions and setups below 1.5R."],
           ["Sealed", "Each Ready setup is committed on Solana with a hash of the full research, stored and read back first, before the outcome. Nobody can edit it."],
         ].map(([h, b]) => (
           <div key={h} className="rounded-2xl border-[1.5px] border-[var(--ink)] bg-[#fffdf8] p-5">

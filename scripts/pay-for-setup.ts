@@ -9,13 +9,14 @@
  *
  * PAYER_KEY is a JSON array of 64 numbers (solana-keygen format) holding devnet USDC.
  */
+import { DEVNET_USDC_MINT, SOLANA_DEVNET_CAIP2 } from "@tokay/arena-client";
 import { readFileSync } from "node:fs";
 import { createKeyPairSignerFromBytes } from "@solana/kit";
 import { x402Client, wrapFetchWithPayment, decodePaymentResponseHeader } from "@x402/fetch";
 import { registerExactSvmScheme } from "@x402/svm/exact/client";
 
-const DEVNET = "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1";
-const DEVNET_USDC = "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU";
+const DEVNET = SOLANA_DEVNET_CAIP2;
+const DEVNET_USDC = DEVNET_USDC_MINT;
 
 async function main() {
   const base = process.env.BASE ?? "https://tokay-terminal.onrender.com";

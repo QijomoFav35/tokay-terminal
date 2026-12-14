@@ -5,13 +5,15 @@
  *   - Jupiter Swap API v2 /order WITHOUT a taker: a quote only, the response
  *     carries no transaction. Nothing is ever signed or sent.
  */
+import { fallbackFetch, PUBLIC_MAINNET_RPC, rpcUrls } from "@tokay/arena-client";
 import { CoinGeckoEvidence, eligibilityAt, directionOf, market, quoteKey, verifyMint, type Candle, type MintCheck, type Research, type RouteQuote } from "@tokay/research";
 import { getResearch } from "./research";
 import { loadArena } from "./arena";
 
 const USDC = { mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", decimals: 6 };
 const JUP = process.env.JUPITER_BASE_URL ?? "https://api.jup.ag/swap/v2";
-const RPC = process.env.SOLANA_MAINNET_RPC_URL ?? "https://api.mainnet-beta.solana.com";
+const RPCS = rpcUrls(process.env.SOLANA_MAINNET_RPC_URL, process.env.SOLANA_MAINNET_RPC_FALLBACK_URLS, PUBLIC_MAINNET_RPC);
+const rpcFetch = fallbackFetch(RPCS, (u, i) => fetch(u, { ...i, cache: "no-store", signal: AbortSignal.timeout(12_000) }));
 const CG = "https://pro-api.coingecko.com/api/v3";
 
 /** Which CoinGecko-listed Solana token a spot buy of each crypto market uses. Stocks use their own xStock id. */
@@ -71,10 +73,12 @@ interface ParsedMint {
 
 async function onchainMint(mint: string): Promise<ParsedMint> {
   return cached(`mint:${mint}`, 300, async () => {
-    const r = await json<{ result: { value: null | { owner: string; data: { parsed: { info: { decimals: number; extensions?: { extension: string; state: Record<string, unknown> }[] } } } } } }>(RPC, {
+    const resp = await rpcFetch(RPCS[0], {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getAccountInfo", params: [mint, { encoding: "jsonParsed" }] }),
     });
+    if (!resp.ok) throw new Error(`Solana RPC returned ${resp.status}`);
+    const r = (await resp.json()) as { result: { value: null | { owner: string; data: { parsed: { info: { decimals: number; extensions?: { extension: string; state: Record<string, unknown> }[] } } } } } };
     const v = r.result.value;
     if (!v) throw new Error(`mint ${mint} not found on Solana mainnet`);
     const info = v.data.parsed.info;

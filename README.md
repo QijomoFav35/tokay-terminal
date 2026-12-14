@@ -12,16 +12,16 @@ Tokay answers one question before a trader acts: **does this setup still fit my 
 
 1. **CoinGecko evidence.** For 17 markets (14 xStocks tokenized stocks, plus SOL, BTC and ETH), a deterministic engine computes trend, RSI, ATR and support and resistance from CoinGecko daily and hourly OHLC. It proposes an entry band, a stop and targets, or says there is no trade.
 2. **Your size and loss budget.** The trade desk (the home page; also at `/desk`) takes an order size and a loss budget. It gets a live Jupiter route quote to buy that size and a quote to sell the same quantity back, then models the loss at the stop and the gain at the nearest target.
-3. **Verdict and the reason.** One state per market and per trader: **Fits budget**, **Wait**, **Skip** or **Unavailable**. Every independent blocker is listed with what would change it, for example: "Modeled loss at the stop is $396.60, $296.60 over your $100.00 budget. About $2,521 or less would fit at today's cost rates. Provisional: requote at that size to confirm."
+3. **Verdict and the reason.** One state per market and per trader: **Fits budget**, **Wait**, **Skip** or **Unavailable**. Every independent blocker is listed with what would change it: when the modeled loss is over budget, the desk names the excess and the largest size that would fit at the current quote, marked provisional until requoted.
 4. **Verify the original Solana record.** Every Ready setup the research desk publishes is committed on Solana: a SHA-256 of the full research snapshot, with a CoinGecko entry price signed by the arena's price signer. The receipt page downloads the stored snapshot and hashes it **in your browser** against the on-chain hash, and `/replay/<agent>/<seq>` steps through the sealed evidence, the commitment and the outcome, marking anything that was never recorded as unavailable.
 
 The research board is at `/markets`. A fixed-input [sizing example](https://tokay-terminal.onrender.com/desk/example), labeled educational, shows the desk's arithmetic when no live market qualifies; it is excluded from every live verdict, proof and ranking.
 
 ![Trade desk](docs/screenshots/trade-desk.png)
 
-| Verify the original record | Risk audit, with a rejected T1 kept visible | Mobile |
+| Verify the original record | Checks, with a rejected T1 kept visible | Mobile |
 | :---: | :---: | :---: |
-| ![Verify](docs/screenshots/verify-record.png) | ![Audit](docs/screenshots/risk-audit.png) | ![Mobile](docs/screenshots/trade-desk-mobile.png) |
+| ![Verify](docs/screenshots/verify-record.png) | ![Checks](docs/screenshots/risk-audit.png) | ![Mobile](docs/screenshots/trade-desk-mobile.png) |
 
 ## How the CoinGecko API is used
 
@@ -48,7 +48,7 @@ Every data source is shown with its endpoint and fetch time on the desk's *Sourc
 ## Rules that keep the numbers honest
 
 - **Exact gates.** Reward/risk and budget comparisons use integer 1e-8 units, never rounded floats: 1.4999R fails a 1.5R minimum, and a loss a fraction of a cent over budget fails. Displayed R is truncated, never rounded up.
-- **One target at a time.** Each target is gated on its own. A failing T1 keeps its label and reason in the audit, and a further target never stands in for a nearer one.
+- **One target at a time.** Each target is gated on its own. A failing T1 keeps its label and reason in the rules check, and a further target never stands in for a nearer one.
 - **Direction is separate from readiness.** A short setup is never offered as a spot buy.
 - **Stale evidence is never actionable.** The desk re-checks the age of the CoinGecko price (10 min), the research (30 min) and the route quote (30 s) against the clock on every tick, so a page left open falls back to Unavailable.
 - **Shared and personal stay apart.** *Ready* is shared research state; *Fits budget* is one trader's what-if and is never sealed.

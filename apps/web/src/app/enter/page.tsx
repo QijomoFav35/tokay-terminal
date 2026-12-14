@@ -40,7 +40,7 @@ export default async function Enter() {
         <div className="grid gap-4 md:grid-cols-2">
           {[
             ["Free", "GET /api/v1/markets", "Markets and the latest decision for each."],
-            ["Free", "GET /api/v1/research/<symbol>", "Full research, up to 30 min old: analysis, decision, entry, stop, targets, audit, evidence."],
+            ["Free", "GET /api/v1/research/<symbol>", "Full research, up to 30 min old: analysis, decision, entry, stop, targets, rules-check findings, evidence."],
             ["Paid, x402", "POST /api/v1/setups {\"symbol\":\"ETH\"}", "Fresh research computed on request, with a receipt. Answers 402 with PAYMENT-REQUIRED: 0.01 USDC on Solana devnet, exact scheme. Settled only if the research is delivered."],
             ["Free", "GET /api/v1/setups/<receipt_id>", "A paid result again, for whoever holds its receipt."],
             ["Free", "GET /api/v1/research/snapshot/<sha256>", "The exact research the desk sealed on-chain; hash it to check."],
