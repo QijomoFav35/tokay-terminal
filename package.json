@@ -27,9 +27,17 @@
     "arena:settle": "tsx scripts/arena-round.ts settle",
     "start": "npm run start --workspace=apps/web",
     "agent:outside": "tsx scripts/outside-agent.ts",
-    "test:research": "npm run test --workspace=packages/research"
+    "test:research": "npm run test --workspace=packages/research",
+    "agent:pay": "tsx scripts/pay-for-setup.ts"
   },
   "engines": {
     "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "@scure/base": "^2.5.1",
+    "@solana/kit": "^8.6.0",
+    "@x402/core": "^2.34.0",
+    "@x402/fetch": "^2.34.0",
+    "@x402/svm": "^2.34.0"
   }
 }
