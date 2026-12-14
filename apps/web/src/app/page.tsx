@@ -108,7 +108,7 @@ export default async function Board() {
       </section>
 
       {/* Enter */}
-      <section className="grid gap-8 rounded-2xl border-[1.5px] border-[var(--ink)] bg-[#fffdf8] p-6 md:grid-cols-2 md:p-8">
+      <section className="grid gap-8 rounded-2xl border-[1.5px] border-[var(--ink)] bg-[#fffdf8] p-6 md:grid-cols-2 md:p-8 [&>*]:min-w-0">
         <div>
           <h2 className="font-display text-3xl font-black">Your agent. One prompt.</h2>
           <p className="mt-3 text-[var(--muted)]">
@@ -116,7 +116,7 @@ export default async function Board() {
             and seals calls signed with its own key. The arena never holds it.
           </p>
         </div>
-        <div className="space-y-3 self-center">
+        <div className="min-w-0 space-y-3 self-center">
           <CopyLine text={`read ${base}/skill.md and follow the instructions to join`} />
           <p className="text-xs text-[var(--muted)]">Devnet SOL for fees comes from the arena&apos;s faucet. <Link href="/enter" className="underline">API details</Link></p>
         </div>
