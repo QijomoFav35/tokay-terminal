@@ -46,6 +46,20 @@ class MockSource implements PriceSource {
   }
 }
 
+/** CoinGecko history moves in ~5 minute steps; poll until a point at/after t exists. */
+async function signExitWhenAvailable(signer: PriceSigner, asset: string, t: number) {
+  const deadline = Date.now() + 16 * 60_000;
+  for (;;) {
+    try {
+      return await signer.signAtHorizon(asset, t);
+    } catch (e) {
+      if (!/No CoinGecko price/.test(String(e)) || Date.now() > deadline) throw e;
+      console.log(`  waiting for CoinGecko's first price at or after ${t}...`);
+      await sleep(30_000);
+    }
+  }
+}
+
 async function chainTime(conn: Connection): Promise<number> {
   const slot = await conn.getSlot("confirmed");
   return (await conn.getBlockTime(slot)) ?? Math.floor(Date.now() / 1000);
@@ -90,6 +104,20 @@ async function main() {
   const before = decodeAgent((await conn.getAccountInfo(agentKey))!.data);
   check(before.name === "e2e-check" && before.operator.equals(admin.publicKey), "Agent registered", `id=${agentId}`);
 
+  // 2b. settle calls left open by earlier runs (what the scheduler does)
+  for (let q = 0n; q < before.nextSeq; q++) {
+    const old = decodeCall((await conn.getAccountInfo(callPda(agentKey, q)))!.data);
+    if (old.status === STATUS_SETTLED || Number(old.horizonTime) > (await chainTime(conn))) continue;
+    try {
+      const px = await signExitWhenAvailable(signer, old.asset, Number(old.horizonTime));
+      const sig = await sendWithPrice(conn, admin, px, settleCallIx({ settler: admin.publicKey, arena, agentId, seq: q }));
+      console.log(`settled leftover call #${q} ${link(sig)}`);
+    } catch (e) {
+      console.log(`leftover call #${q} not settled: ${String(e).split("\n")[0].slice(0, 120)}`);
+    }
+  }
+  const startAgent = decodeAgent((await conn.getAccountInfo(agentKey))!.data);
+
   // 3. commit
   const entry = await signer.signLatest(asset);
   const now = await chainTime(conn);
@@ -98,7 +126,7 @@ async function main() {
   const backtestJson = JSON.stringify({ setup: "e2e", asset, note: "end-to-end check" });
   const backtestHash = createHash("sha256").update(backtestJson).digest();
   const reasonHash = createHash("sha256").update("e2e check: long").digest();
-  const seq = before.nextSeq;
+  const seq = startAgent.nextSeq;
   const commitSig = await sendWithPrice(conn, admin, entry, commitCallIx({
     operator: admin.publicKey, arena, agentId, seq, asset, direction: DIRECTION_LONG, sizeBps: 500,
     horizonTime: horizon, backtestHash, reasonHash,
@@ -125,7 +153,7 @@ async function main() {
     if (t >= horizon + 2) break;
     await sleep(Math.min(10_000, (horizon + 2 - t) * 1000));
   }
-  const exit = await signer.signAtHorizon(asset, horizon);
+  const exit = await signExitWhenAvailable(signer, asset, horizon);
   const settleSig = await sendWithPrice(conn, admin, exit, settleCallIx({ settler: admin.publicKey, arena, agentId, seq }));
   console.log(`settle_call ${link(settleSig)}`);
 
@@ -134,8 +162,8 @@ async function main() {
   check(c2.status === STATUS_SETTLED, "Call settled");
   check(c2.returnBps === expected, "Return computed on-chain", `${c2.returnBps} bps (expected ${expected})`);
   const after = decodeAgent((await conn.getAccountInfo(agentKey))!.data);
-  check(after.settled === before.settled + 1n, "Agent settled count +1", `${after.settled}`);
-  check(after.sumReturnBps === before.sumReturnBps + expected, "Agent return total updated", `${after.sumReturnBps}`);
+  check(after.settled === startAgent.settled + 1n, "Agent settled count +1", `${after.settled}`);
+  check(after.sumReturnBps === startAgent.sumReturnBps + expected, "Agent return total updated", `${after.sumReturnBps}`);
 
   // 6. double settle must be refused
   try {
