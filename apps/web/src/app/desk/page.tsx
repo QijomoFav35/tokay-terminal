@@ -3,6 +3,7 @@ import { MARKETS, eligibilityAt } from "@tokay/research";
 import { getAllResearch } from "@/lib/research";
 import { marketLogos } from "@/lib/logos";
 import { DeskClient, type WatchRow } from "./DeskClient";
+import { WalletProviders } from "@/components/WalletProviders";
 import "./desk.css";
 
 export const dynamic = "force-dynamic";
@@ -10,8 +11,8 @@ export const metadata: Metadata = { title: "Trade desk · Tokay Terminal" };
 
 /**
  * The trade desk: CoinGecko evidence, your size and loss budget, a verdict with
- * its reasons, and the original Solana record to verify. Quotes only; nothing
- * is signed or sent.
+ * its reasons, and the original Solana record to verify. Any trade is built
+ * and checked here and signed by the user's own wallet.
  */
 export default async function Desk({ searchParams }: { searchParams: Promise<{ symbol?: string; size?: string; budget?: string }> }) {
   const sp = await searchParams;
@@ -35,5 +36,9 @@ export default async function Desk({ searchParams }: { searchParams: Promise<{ s
   const initial = asked ?? quotable?.symbol ?? "NVDAx";
   const size = Number(sp.size) > 0 ? Number(sp.size) : 500;
   const budget = Number(sp.budget) > 0 ? Number(sp.budget) : 100;
-  return <DeskClient rows={rows} initialSymbol={initial} initialSize={size} initialBudget={budget} />;
+  return (
+    <WalletProviders>
+      <DeskClient rows={rows} initialSymbol={initial} initialSize={size} initialBudget={budget} />
+    </WalletProviders>
+  );
 }

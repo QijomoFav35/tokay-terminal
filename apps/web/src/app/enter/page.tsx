@@ -43,6 +43,7 @@ export default async function Enter() {
             ["Free", "GET /api/v1/research/<symbol>", "Full research, up to 30 min old: analysis, decision, entry, stop, targets, rules-check findings, evidence."],
             ["Paid, x402", "POST /api/v1/setups {\"symbol\":\"ETH\"}", "Fresh research computed on request, with a receipt. Answers 402 with PAYMENT-REQUIRED: 0.01 USDC on Solana devnet, exact scheme. Settled only if the research is delivered."],
             ["Free", "GET /api/v1/setups/<receipt_id>", "A paid result again, for whoever holds its receipt."],
+            ["Paid, x402", "POST /api/v1/check {\"symbol\":\"METAx\",\"size_usd\":500,\"loss_budget_usd\":100}", "The desk's full pre-trade check for an outside bot, before it signs: research state, live Jupiter route cost, Token-2022 mint audit, exact reward/risk gate and loss-budget sizing. 0.005 USDC on Solana devnet, exact scheme. Settled only if the check is delivered; the same payment retried never settles twice."],
             ["Free", "GET /api/v1/research/snapshot/<sha256>", "The exact research the desk sealed on-chain; hash it to check."],
             ["Free, read-only", "GET /api/v1/venues/hyperliquid/markets · /api/v1/portfolio/hyperliquid/<address>", "Perp mark, funding and volume; a wallet's positions next to the research. No keys, no trading."],
           ].map(([tag, route, d]) => (

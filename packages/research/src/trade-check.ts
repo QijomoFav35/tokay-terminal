@@ -133,7 +133,7 @@ export function tradeCheck(i: CheckInput): CheckResult {
 
   // 2. Direction. A spot buy never stands in for a short.
   if (v.direction === "short")
-    blockers.push({ state: "unavailable", code: "short_on_spot", reason: `The research leans SHORT on ${v.symbol}. A spot buy cannot express a short, and no short-capable venue is verified here.`, fix: "Nothing on this desk: shorting needs a verified short-capable venue." });
+    blockers.push({ state: "unavailable", code: "short_on_spot", reason: `The research leans SHORT on ${v.symbol}. A spot buy cannot express a short.`, fix: "Where Hyperliquid lists the same asset, short it there below; otherwise there is no short here." });
 
   // 3. Shared research state, plus our own age checks against the caller's clock: a page
   // left open must not keep showing a verdict built on evidence that has since gone stale.

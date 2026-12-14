@@ -34,7 +34,7 @@
     "test:web": "npm run test --workspace=apps/web"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.12.0"
   },
   "devDependencies": {
     "@scure/base": "^2.5.1",

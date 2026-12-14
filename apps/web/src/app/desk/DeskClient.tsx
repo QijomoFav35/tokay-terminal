@@ -5,6 +5,9 @@ import { quoteKey, tradeCheck, type CheckResult, type MintCheck, type RouteQuote
 import type { DeskView } from "@/lib/desk";
 import { PriceChart, type Studies, type Timeframe } from "./PriceChart";
 import { TokenIcon } from "@/components/TokenIcon";
+import { ExecutePanel, type Fill } from "./ExecutePanel";
+import { BracketPanel } from "./BracketPanel";
+import { PerpPanel } from "./PerpPanel";
 
 export interface WatchRow {
   symbol: string;
@@ -58,6 +61,7 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
   const [tab, setTab] = useState(0);
   const [tf, setTf] = useState<Timeframe>("h1");
   const [lineMode, setLineMode] = useState(false);
+  const [fill, setFill] = useState<Fill | null>(null);
   const [studies, setStudies] = useState<Studies>({ ma: true, bb: false, rsi: true });
   const toggleStudy = (k: keyof Studies) => setStudies((x) => ({ ...x, [k]: !x[k] }));
   const [expanded, setExpanded] = useState(false);
@@ -301,7 +305,7 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
         <aside className="panel pad ticket" aria-label="Trade check">
           <div className="between">
             <h2>Trade check</h2>
-            <span className={`tag ${direction === "long" ? "green" : direction === "short" ? "red" : ""}`}>{direction === "long" ? "Long · Spot" : direction === "short" ? "Short: not on spot" : "No setup"}</span>
+            <span className={`tag ${direction === "long" ? "green" : direction === "short" ? "red" : ""}`}>{direction === "long" ? "Long · Spot" : direction === "short" ? "Short · Hyperliquid" : "No setup"}</span>
           </div>
           <label htmlFor="size">Order size</label>
           <div className={`field ${size > 0 ? "" : "bad"}`}>
@@ -337,6 +341,9 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
           <div className="detail"><span>Net reward / risk</span><b>{n ? `${n.target.netRR.toFixed(2)}×` : "—"}</b></div>
 
           {check && <Verdict check={check} size={size} budget={budget} quoting={quoting} />}
+          {direction === "long" && <ExecutePanel symbol={symbol} size={size} budget={budget} check={check} onFilled={setFill} />}
+          {fill && fill.symbol === symbol && <BracketPanel fill={fill} />}
+          {direction === "short" && <PerpPanel key={symbol} symbol={symbol} size={size} budget={budget} />}
           {check && !n && (
             <Link className="secondary example-link" href="/desk/example">No live numbers for this market right now. See the sizing math on a fixed educational example →</Link>
           )}
@@ -352,7 +359,7 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
           <div className="whatif">
             <b>Your what-if, not a sealed record.</b> Size, budget, quotes and the verdict above are computed for you now. The sealed record holds only the research snapshot hash, the direction, the CoinGecko entry price and the horizon.
           </div>
-          <p className="note">Quote only: no wallet, nothing is signed or sent.<br />Exits are modeled from a live sell quote. Gaps can skip the stop.</p>
+          <p className="note">Tokay never holds keys or funds: any trade is built and checked here and signed by your own wallet.<br />Exits are modeled from a live sell quote. Gaps can skip the stop.</p>
           <p className="note"><Link className="underline" href="/desk/example">How sizing works, on a fixed educational example →</Link></p>
         </aside>
       </div>

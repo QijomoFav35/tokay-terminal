@@ -14,6 +14,7 @@ import { runtime } from "./arena";
 export const X402_NETWORK = (process.env.X402_NETWORK ?? SOLANA_DEVNET_CAIP2) as `${string}:${string}`; // Solana devnet by default (CAIP-2)
 export const X402_FACILITATOR = process.env.X402_FACILITATOR_URL ?? "https://x402.org/facilitator";
 export const SETUP_PRICE = process.env.X402_SETUP_PRICE ?? "$0.01";
+export const CHECK_PRICE = process.env.X402_CHECK_PRICE ?? "$0.005";
 
 type G = typeof globalThis & { __tokayX402?: Promise<x402HTTPResourceServer> };
 
@@ -36,6 +37,12 @@ export function paywall(): Promise<x402HTTPResourceServer> {
         "POST /api/v1/setups": {
           accepts: { scheme: "exact", price: SETUP_PRICE, network: X402_NETWORK, payTo: payTo(), maxTimeoutSeconds: 120 },
           description: "Fresh Tokay research and trade setup for one market (long, short, conditional or no-trade, with entry, stop and targets)",
+          mimeType: "application/json",
+          serviceName: "Tokay Terminal",
+        },
+        "POST /api/v1/check": {
+          accepts: { scheme: "exact", price: CHECK_PRICE, network: X402_NETWORK, payTo: payTo(), maxTimeoutSeconds: 120 },
+          description: "Pre-trade check for one order: research state, live Jupiter route cost, Token-2022 mint audit, exact reward/risk gate and loss-budget sizing",
           mimeType: "application/json",
           serviceName: "Tokay Terminal",
         },
