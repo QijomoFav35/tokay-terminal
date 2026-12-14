@@ -18,6 +18,8 @@ export interface ChainPort {
   /** Solana clock (unix seconds), from the latest confirmed block. */
   now(): Promise<number>;
   openCalls(agentId: number): Promise<number>;
+  /** Horizon hours (unix seconds, floored to the hour) of this agent's existing calls on an asset. */
+  callHorizons(agentId: number, asset: string): Promise<number[]>;
   /** Commits a call; returns the transaction signature and the call's sequence number. */
   commit(p: {
     agentId: number;
@@ -120,6 +122,17 @@ export async function runAgentRound(agent: AgentConfig, snapshot: MarketSnapshot
         });
       }
     }
+    // The chain is the record: never commit a second call on the same asset and horizon hour,
+    // even if this server restarted and lost its window state.
+    for (let i = candidates.length - 1; i >= 0; i--) {
+      const c = candidates[i];
+      const hours = await deps.chain.callHorizons(agent.agentId, c.asset);
+      if (hours.includes(c.horizon - (c.horizon % 3600))) {
+        notes.push(`${c.key} already on-chain for this horizon`);
+        deps.state.markWindow(windowKey(agent.agentId, c), now);
+        candidates.splice(i, 1);
+      }
+    }
     if (!candidates.length) {
       return log("skip", "setups", `No setup signal in regime ${snapshot.regime}${notes.length ? ` (${notes.join("; ")})` : ""}`);
     }
@@ -140,7 +153,11 @@ export async function runAgentRound(agent: AgentConfig, snapshot: MarketSnapshot
       deps.state.recordUsage(agent.agentId, now, reply.tokens);
       const d = parseDecision(reply.text, candidates, agent.risk.maxSizeBps);
       if ("error" in d) return log("skip", "llm-output", `Rejected model output: ${d.error}`, { tokens: reply.tokens });
-      if (d.decision === "skip") return log("skip", "llm", d.reason, { tokens: reply.tokens });
+      if (d.decision === "skip") {
+        // One decision per window: a model that skipped is not asked again until a new window opens.
+        for (const c of candidates) deps.state.markWindow(windowKey(agent.agentId, c), now);
+        return log("skip", "llm", d.reason, { tokens: reply.tokens });
+      }
       choice = { candidate: candidates.find((c) => c.key === d.candidate)!, sizeBps: d.sizeBps!, reason: d.reason, tokens: reply.tokens };
     }
     const c = choice.candidate;

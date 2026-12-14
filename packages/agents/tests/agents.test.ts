@@ -43,6 +43,9 @@ class FakeChain implements ChainPort {
   constructor(public open = 0, public chainNow = NOW) {}
   async now() { return this.chainNow; }
   async openCalls() { return this.open; }
+  async callHorizons(_id: number, asset: string) {
+    return this.commits.filter((c) => c.asset === asset).map((c) => c.horizon - (c.horizon % 3600));
+  }
   async commit(p: Parameters<ChainPort["commit"]>[0]) {
     this.commits.push(p);
     return { signature: `sig${this.commits.length}`, seq: BigInt(this.commits.length - 1) };
@@ -143,10 +146,21 @@ test("invalid model output is a logged skip, and usage still counts", async () =
   assert.equal(d.state.usage(scalper.agentId, NOW).calls, 1);
 });
 
+test("a skipped window is not asked again", async () => {
+  const llm = new FakeLlm(() => '{"decision":"skip","reason":"weak"}');
+  const d = deps({}, llm);
+  await runAgentRound(scalper, snapshot(), d);
+  const r = await runAgentRound(scalper, snapshot(), d);
+  assert.equal(r.step, "setups");
+  assert.equal(llm.prompts.length, 1);
+});
+
 test("the daily cap stops the model call", async () => {
   const llm = new FakeLlm(() => '{"decision":"skip","reason":"x"}');
   const d = deps({ caps: { dailyCalls: 1, dailyTokens: 200_000 } }, llm);
   await runAgentRound(scalper, snapshot(), d);
+  d.state = new AgentState(); // fresh windows, same day usage would be lost too; reuse usage below
+  d.state.recordUsage(scalper.agentId, NOW, 10);
   const r = await runAgentRound(scalper, snapshot(), d);
   assert.equal(r.step, "llm-cap");
   assert.equal(llm.prompts.length, 1);
@@ -178,4 +192,17 @@ test("prompt gives the model candidates and backtests, not a free direction", ()
   const p = buildPrompt({ agentName: agent.name, style: agent.style, maxSizeBps: 1000, snapshot: snapshot(), candidates: [] });
   assert.match(p.system, /"decision":"call"\|"skip"/);
   assert.doesNotMatch(p.system, /"direction"/);
+});
+
+test("a restart with empty state does not commit the same call twice", async () => {
+  const llm = new FakeLlm(() => '{"decision":"call","candidate":"first_hour_breakout:NVDAx","size_bps":800,"reason":"x"}');
+  const d = deps({}, llm);
+  await runAgentRound(scalper, snapshot(), d);
+  d.state = new AgentState(); // server restarted, disk wiped
+  const r = await runAgentRound(scalper, snapshot(), d);
+  assert.equal((d.chain as FakeChain).commits.length, 1);
+  // NVDAx is no longer offered to the model, so its pick is rejected; TSLAx is still a candidate.
+  assert.equal(r.step, "llm-output");
+  assert.doesNotMatch(llm.prompts[1], /first_hour_breakout:NVDAx/);
+  assert.match(llm.prompts[1], /first_hour_breakout:TSLAx/);
 });

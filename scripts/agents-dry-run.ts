@@ -23,6 +23,7 @@ async function main() {
   const chain: ChainPort = {
     now: async () => now,
     openCalls: async () => 0,
+    callHorizons: async () => [],
     commit: async (p) => {
       console.log(`  [dry] would commit ${p.asset} dir=${p.direction} size=${p.sizeBps} horizon=${new Date(p.horizon * 1000).toISOString()}`);
       console.log(`  [dry] memo (${Buffer.byteLength(p.memo)} bytes): ${p.memo}`);

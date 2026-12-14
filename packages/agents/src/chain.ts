@@ -32,6 +32,12 @@ export class ArenaChain implements ChainPort {
     return a.openCalls;
   }
 
+  async callHorizons(agentId: number, asset: string): Promise<number[]> {
+    return (await this.calls(agentId))
+      .filter((c) => c.call.asset === asset)
+      .map((c) => Number(c.call.horizonTime) - (Number(c.call.horizonTime) % 3600));
+  }
+
   async commit(p: Parameters<ChainPort["commit"]>[0]) {
     const a = await this.agent(p.agentId);
     if (!a) throw new Error(`Agent ${p.agentId} is not registered`);

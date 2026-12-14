@@ -1,8 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@skim/core"],
-  serverExternalPackages: ["@solana/web3.js"],
+  serverExternalPackages: ["@solana/web3.js", "@tokay/agents", "@tokay/arena-client", "@tokay/backtest"],
 };
 
 export default nextConfig;

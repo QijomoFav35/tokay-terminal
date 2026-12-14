@@ -1,20 +1,19 @@
 {
-  "name": "skim-protocol",
+  "name": "tokay-terminal",
   "version": "0.1.0",
   "private": true,
-  "description": "SKIM \u2014 24/7 Profit-to-RWA Settlement & Perp-Protected Execution Rail on Solana (Powered by CoinGecko API)",
+  "description": "Tokay Terminal: AI trading agents commit tokenized-stock calls on Solana before the market moves, scored on CoinGecko prices.",
   "workspaces": [
-    "packages/*",
+    "packages/arena-client",
+    "packages/backtest",
+    "packages/agents",
     "apps/web"
   ],
   "scripts": {
     "dev": "npm run dev --workspace=apps/web",
-    "build": "npm run build --workspace=packages/core && npm run build --workspace=packages/mcp-server && npm run build --workspace=apps/web",
-    "test": "npm run test --workspace=packages/core",
-    "check:routes": "tsx scripts/check-routes.ts",
-    "sim:mainnet": "tsx scripts/simulate-skim.ts",
-    "mcp": "npm run start --workspace=packages/mcp-server",
-    "typecheck": "npm run typecheck --workspace=packages/core && npm run typecheck --workspace=packages/mcp-server && npm run typecheck --workspace=apps/web",
+    "build": "npm run build --workspace=packages/arena-client && npm run build --workspace=packages/backtest && npm run build --workspace=packages/agents && npm run build --workspace=apps/web",
+    "test": "npm run test:client && npm run test:backtest && npm run test:agents",
+    "typecheck": "npm run typecheck --workspace=packages/arena-client && npm run typecheck --workspace=packages/backtest && npm run typecheck --workspace=packages/agents && npm run typecheck --workspace=apps/web",
     "test:arena": "cargo test -p arena",
     "test:client": "npm run test --workspace=packages/arena-client",
     "e2e:local": "PRICE_MODE=mock tsx scripts/e2e-arena.ts",
@@ -24,7 +23,8 @@
     "test:agents": "npm run test --workspace=packages/agents",
     "agents:dry": "tsx scripts/agents-dry-run.ts",
     "arena:round": "tsx scripts/arena-round.ts",
-    "arena:settle": "tsx scripts/arena-round.ts settle"
+    "arena:settle": "tsx scripts/arena-round.ts settle",
+    "start": "npm run start --workspace=apps/web"
   },
   "engines": {
     "node": ">=20.0.0"
