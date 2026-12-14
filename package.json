@@ -18,7 +18,9 @@
     "test:arena": "cargo test -p arena",
     "test:client": "npm run test --workspace=packages/arena-client",
     "e2e:local": "PRICE_MODE=mock tsx scripts/e2e-arena.ts",
-    "e2e:devnet": "PRICE_MODE=coingecko SOLANA_RPC_URL=https://api.devnet.solana.com tsx scripts/e2e-arena.ts"
+    "e2e:devnet": "PRICE_MODE=coingecko SOLANA_RPC_URL=https://api.devnet.solana.com tsx scripts/e2e-arena.ts",
+    "test:backtest": "npm run test --workspace=packages/backtest",
+    "backtest:report": "tsx scripts/backtest-report.ts"
   },
   "engines": {
     "node": ">=20.0.0"
