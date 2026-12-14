@@ -11,12 +11,53 @@ import { createHash } from "node:crypto";
 import { regime } from "@tokay/backtest";
 import { atr, last, levels, rsi, round, trend, type Level, type Trend } from "./indicators.js";
 import type { Evidence } from "./data.js";
+import { gateTargets, levelsOrdered, netRRDisplay } from "./rr.js";
 
-export const SCHEMA_VERSION = "1.0";
+export const SCHEMA_VERSION = "1.1";
 
 export type Decision = "long" | "short" | "conditional_long" | "conditional_short" | "no_trade" | "unavailable";
 
+/**
+ * One shared readiness state, kept separate from direction (decision) and from
+ * any one trader's sizing. Every surface (counts, API, detail, sealing) uses it.
+ *   ready       - long or short, and the auditor approved with no warnings
+ *   wait        - a setup exists but something must change first: a trigger,
+ *                 a confirmation, or a warning such as the US session being shut
+ *   skip        - no setup qualified, or the auditor rejected it
+ *   unavailable - required data was missing
+ */
+export type Eligibility = "ready" | "wait" | "skip" | "unavailable";
+
+/** Direction only: what the research leans toward, independent of readiness. */
+export type Direction = "long" | "short" | "none";
+
+export function directionOf(r: Pick<Research, "decision">): Direction {
+  return r.decision === "long" || r.decision === "conditional_long" ? "long" : r.decision === "short" || r.decision === "conditional_short" ? "short" : "none";
+}
+
+/**
+ * Derives eligibility from the decision and the audit, so it also works for
+ * snapshots sealed before the field existed.
+ */
+export function eligibilityOf(r: Pick<Research, "decision" | "auditor" | "setup">): { state: Eligibility; reasons: string[] } {
+  if (r.decision === "unavailable") {
+    const failed = r.auditor.findings.filter((f) => f.status === "fail").map((f) => `${f.check}: ${f.detail}`);
+    return { state: "unavailable", reasons: failed.length ? failed : ["Required market data was missing."] };
+  }
+  if (r.decision === "no_trade" || !r.setup || r.auditor.verdict === "rejected") {
+    const failed = r.auditor.findings.filter((f) => f.status === "fail").map((f) => `${f.check}: ${f.detail}`);
+    return { state: "skip", reasons: failed.length ? failed : ["No setup met the rules."] };
+  }
+  const reasons: string[] = [];
+  if (r.decision.startsWith("conditional")) reasons.push(`Waiting for ${r.setup.trigger}.`);
+  for (const f of r.auditor.findings) if (f.status === "warn") reasons.push(`${f.check}: ${f.detail}`);
+  if (r.auditor.verdict === "conditional" && !reasons.length) reasons.push("The auditor marked this setup conditional.");
+  return reasons.length ? { state: "wait", reasons } : { state: "ready", reasons: ["Every audit check passed."] };
+}
+
 export interface Target {
+  /** Original label in distance order (T1 nearest). Kept when a nearer target is rejected: never relabelled. */
+  label?: string;
   price: number;
   basis: string; // e.g. "resistance (3 touches)" or "2R measured move"
   netRR: number; // net reward / net risk at the entry midpoint, after assumed costs
@@ -62,11 +103,17 @@ export interface Research {
     perps: { venue: string; usd: number; basisPct: number; fundingRate: number | null }[];
   };
   reasons: string[];
+  /** Targets that failed the exact gate or the level order, with their original labels and why. */
+  rejected_targets?: (Target & { reason: string })[];
   auditor: { verdict: "approved" | "conditional" | "rejected"; findings: Finding[] };
   assumptions: { roundTripCostPct: number; minNetRR: number };
   missing_data: string[];
   evidence: { endpoint: string; fetchedAt: string; points?: number; lastPointAt?: string }[];
   source: "CoinGecko API";
+  /** Shared readiness; see eligibilityOf. Snapshots before schema 1.1 lack it: derive it. */
+  eligibility: Eligibility;
+  eligibility_reasons: string[];
+  /** True whenever eligibility is wait: something must change before acting. */
   confirmation_required: boolean;
   execution_authorized: false;
   disclaimer: string;
@@ -128,7 +175,10 @@ export function analyze(ev: Evidence, opts: EngineOptions = {}): Research {
       ...base, setup_id: idFor(m.symbol, now, "unavailable"), decision: "unavailable", setup: null,
       analysis: emptyAnalysis(price, ev, now),
       reasons: ["Required data is missing or stale, so no setup is produced."],
-      auditor: { verdict: "rejected", findings }, missing_data: missing, confirmation_required: false,
+      auditor: { verdict: "rejected", findings }, missing_data: missing,
+      eligibility: "unavailable",
+      eligibility_reasons: [...missing.map((x) => `Missing: ${x}`), ...findings.filter((f) => f.status === "fail").map((f) => `${f.check}: ${f.detail}`)],
+      confirmation_required: false,
     };
   }
 
@@ -199,6 +249,7 @@ export function analyze(ev: Evidence, opts: EngineOptions = {}): Research {
 
   let setup: Research["setup"] = null;
   let fallbackOnly = false;
+  let rejectedTargets: (Target & { reason: string })[] = [];
   if (side) {
     const dir = side === "long" ? 1 : -1;
     let lo: number, hi: number;
@@ -256,12 +307,27 @@ export function analyze(ev: Evidence, opts: EngineOptions = {}): Research {
     }
     targets.sort((a, b) => dir * (a.price - b.price));
 
-    fallbackOnly = onlyFallback;
+    // Gate each target on its own, exactly, using the published (rounded) levels.
+    // A further target can never qualify a nearer one: targets below the minimum
+    // are dropped and named, never published.
+    const eLo = px(Math.min(lo, hi)), eHi = px(Math.max(lo, hi)), sPub = px(stop);
+    const costBps = cost * 10_000;
+    const rrIn = (t: number) => ({ side: side!, entryLow: eLo, entryHigh: eHi, stop: sPub, target: t, costBps });
+    let passing: Target[] = [];
+    if (!onlyFallback) {
+      const g = gateTargets(side, eLo, eHi, sPub, targets, costBps, minRR);
+      passing = g.passing;
+      rejectedTargets = g.rejected;
+    } else for (const t of targets) t.netRR = netRRDisplay(rrIn(t.price));
+    for (const t of rejectedTargets) reasons.push(`${t.label} ${px(t.price)} (${t.basis}) rejected: ${t.reason}.`);
+    const published = passing.length ? passing : targets; // when nothing passes, keep the candidates only to explain the rejection
+
+    fallbackOnly = onlyFallback || passing.length === 0;
     const expires = now + horizonDays * 86_400;
     setup = {
-      entry_low: px(Math.min(lo, hi)), entry_high: px(Math.max(lo, hi)),
+      entry_low: eLo, entry_high: eHi,
       trigger: conditional ? trigger : "none: the entry zone is at the current price",
-      stop_loss: px(stop), targets,
+      stop_loss: sPub, targets: published,
       invalidation: `${side === "long" ? "a daily close below" : "a daily close above"} ${px(stop)}, or the setup expiring unfilled`,
       expires_at: iso(expires), expires_unix: expires,
     };
@@ -271,15 +337,18 @@ export function analyze(ev: Evidence, opts: EngineOptions = {}): Research {
   // ---- auditor, part 2: the setup itself ----
   if (setup && side) {
     const dir = side === "long" ? 1 : -1;
-    const ok = dir * (setup.entry_low - setup.stop_loss) > 0 && dir * (setup.targets[0].price - setup.entry_high) > 0 && setup.entry_low <= setup.entry_high;
+    void dir;
+    const ok = levelsOrdered(side, setup.entry_low, setup.entry_high, setup.stop_loss, setup.targets.map((t) => t.price));
     findings.push({ check: "Level order", status: ok ? "pass" : "fail", detail: ok ? `stop, entry and targets are ordered for a ${side}` : "stop, entry and targets are not in the right order" });
-    const best = Math.max(...setup.targets.map((t) => t.netRR));
-    const rrOk = !fallbackOnly && best >= minRR;
+    const best = Math.max(...setup.targets.map((t) => t.netRR), ...rejectedTargets.map((t) => t.netRR));
+    const rrOk = !fallbackOnly; // every published target passed the exact per-target gate
     findings.push({
       check: "Net reward/risk", status: rrOk ? "pass" : "fail",
       detail: fallbackOnly
-        ? `no level or measured move within the ${horizonDays}-day reach pays at least ${minRR}R`
-        : `best target ${best}R net of ${base.assumptions.roundTripCostPct}% costs (minimum ${minRR}R)`,
+        ? rejectedTargets.length
+          ? `no target clears ${minRR}R exactly; the best candidate pays ${best}R net of ${base.assumptions.roundTripCostPct}% costs`
+          : `no level or measured move within the ${horizonDays}-day reach pays at least ${minRR}R`
+        : `every published target clears ${minRR}R exactly; best ${best}R net of ${base.assumptions.roundTripCostPct}% costs (shown truncated)`,
     });
     const contradiction = (side === "long" && hT.trend === "down") || (side === "short" && hT.trend === "up");
     findings.push({ check: "Timeframe agreement", status: contradiction ? "warn" : "pass", detail: contradiction ? "hourly structure opposes the daily trend: confirmation is required" : `daily ${dT.trend}, hourly ${hT.trend}` });
@@ -303,15 +372,21 @@ export function analyze(ev: Evidence, opts: EngineOptions = {}): Research {
   const verdict: Research["auditor"]["verdict"] =
     decision === "no_trade" ? (setup ? "rejected" : "approved") : decision.startsWith("conditional") || findings.some((f) => f.status === "warn") ? "conditional" : "approved";
 
+  const finalSetup = decision === "no_trade" ? null : setup;
+  const auditor = { verdict, findings };
+  const elig = eligibilityOf({ decision, auditor, setup: finalSetup });
   return {
     ...base,
     setup_id: idFor(m.symbol, now, decision),
     decision,
-    setup: decision === "no_trade" ? null : setup,
+    setup: finalSetup,
     analysis, reasons,
-    auditor: { verdict, findings },
+    rejected_targets: rejectedTargets,
+    auditor,
     missing_data: missing,
-    confirmation_required: decision.startsWith("conditional"),
+    eligibility: elig.state,
+    eligibility_reasons: elig.reasons,
+    confirmation_required: elig.state === "wait",
   };
 }
 
@@ -336,4 +411,52 @@ function emptyAnalysis(price: number, ev: Evidence, now: number): Research["anal
     change24hPct: ev.quote.data.change24hPct, volume24hUsd: ev.quote.data.volume24hUsd,
     session: ev.market.kind === "crypto" ? "24/7 market" : sessionText(regime(now)), perps: [],
   };
+}
+
+/** Research older than this is not shown as current anywhere. */
+export const RESEARCH_MAX_AGE_SECS = 1800;
+
+export interface Blocker {
+  state: Eligibility;
+  reason: string;
+}
+
+/**
+ * Eligibility at a moment in time, given an optional fresh price. Applied at
+ * seal, in the APIs and on the desk, so a cached result can never look current.
+ * Every independent blocker is returned, not only the first; the state is the
+ * most severe (see below).
+ *   stale or unverifiable research  -> unavailable
+ *   expired thesis / price through stop -> skip
+ *   price outside the entry band     -> wait
+ * Severity: skip > unavailable > wait > ready.
+ */
+const pxText = (v: number) => (v >= 1000 ? v.toFixed(2) : v >= 1 ? v.toFixed(4) : v.toPrecision(4));
+
+export function eligibilityAt(
+  r: Pick<Research, "decision" | "auditor" | "setup" | "as_of_unix">,
+  now: number,
+  price?: { usd: number; time: number } | null,
+  maxPriceAgeSecs = 600,
+): { state: Eligibility; blockers: Blocker[] } {
+  const base = eligibilityOf(r);
+  const blockers: Blocker[] = base.state === "ready" ? [] : base.reasons.map((reason) => ({ state: base.state, reason }));
+  const age = now - r.as_of_unix;
+  if (age > RESEARCH_MAX_AGE_SECS) blockers.push({ state: "unavailable", reason: `Research is ${Math.round(age / 60)} min old (limit ${RESEARCH_MAX_AGE_SECS / 60} min); it must be refreshed before use.` });
+  if (r.setup) {
+    if (now >= r.setup.expires_unix) blockers.push({ state: "skip", reason: `The setup expired at ${r.setup.expires_at}.` });
+    if (price === null || (price && now - price.time > maxPriceAgeSecs)) {
+      blockers.push({ state: "unavailable", reason: price ? `The live price is ${now - price.time}s old (limit ${maxPriceAgeSecs}s).` : "No live price to check the entry band against." });
+    } else if (price) {
+      const dir = directionOf(r);
+      const through = dir === "long" ? price.usd <= r.setup.stop_loss : dir === "short" ? price.usd >= r.setup.stop_loss : false;
+      if (through) blockers.push({ state: "skip", reason: `Price ${pxText(price.usd)} is through the stop ${r.setup.stop_loss}; the thesis is invalidated.` });
+      else if (price.usd < r.setup.entry_low || price.usd > r.setup.entry_high)
+        blockers.push({ state: "wait", reason: `Price ${pxText(price.usd)} is outside the entry band ${r.setup.entry_low}–${r.setup.entry_high}.` });
+    }
+  }
+  // An expired or invalidated thesis is final, so skip outranks a stale or missing input.
+  const rank: Record<Eligibility, number> = { ready: 0, wait: 1, unavailable: 2, skip: 3 };
+  const state = blockers.reduce<Eligibility>((acc, b) => (rank[b.state] > rank[acc] ? b.state : acc), "ready");
+  return { state, blockers };
 }

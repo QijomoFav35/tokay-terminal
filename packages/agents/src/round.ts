@@ -6,7 +6,7 @@
  *  6 risk rules  7 signed entry price  8 commit (+ memo with reason)  9 settle (settle.ts)
  */
 import { createHash } from "node:crypto";
-import { regime, runBacktest, SETUPS, type BacktestStore, type Point } from "@tokay/backtest";
+import { putVerified, regime, runBacktest, SETUPS, type BacktestStore, type Point } from "@tokay/backtest";
 import type { SignedPrice } from "@tokay/arena-client";
 import type { AgentConfig, LlmCaps } from "./config.js";
 import { buildPrompt, parseDecision, type Candidate, type MarketSnapshot } from "./decision.js";
@@ -114,7 +114,12 @@ export async function runAgentRound(agent: AgentConfig, snapshot: MarketSnapshot
           notes.push(`${id}:${asset} backtest has ${bt.result.metrics.trades} trades`);
           continue;
         }
-        await deps.store.put(bt);
+        try {
+          await putVerified(deps.store, bt); // read back before any hash can reach the chain
+        } catch {
+          notes.push(`${id}:${asset} backtest not durably stored; skipped`);
+          continue;
+        }
         candidates.push({
           key: `${id}:${asset}`, setup: id, setupDescription: setup.description, asset,
           direction: sig.direction, horizon: sig.horizon, basis: sig.basis,

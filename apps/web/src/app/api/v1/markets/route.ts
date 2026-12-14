@@ -1,4 +1,5 @@
-import { MARKETS } from "@tokay/research";
+import { directionOf, MARKETS } from "@tokay/research";
+import { stateNow } from "@/lib/research";
 import { runtime } from "@/lib/arena";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +13,7 @@ export function GET() {
       const r = latest?.get(m.symbol);
       return {
         ...m,
-        latest: r ? { decision: r.decision, as_of: r.as_of, price: r.reference_price, change24hPct: r.analysis.change24hPct, dailyTrend: r.analysis.daily.trend } : null,
+        latest: r ? { decision: r.decision, direction: directionOf(r), eligibility: stateNow(r).state, as_of: r.as_of, price: r.reference_price, change24hPct: r.analysis.change24hPct, dailyTrend: r.analysis.daily.trend } : null,
       };
     }),
   });

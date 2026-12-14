@@ -1,0 +1,34 @@
+import type { Metadata } from "next";
+import { MARKETS, eligibilityAt } from "@tokay/research";
+import { getAllResearch } from "@/lib/research";
+import { DeskClient, type WatchRow } from "./DeskClient";
+import "./desk.css";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Trade desk · Tokay Terminal" };
+
+/**
+ * The trade desk: CoinGecko evidence, your size and loss budget, a verdict with
+ * its reasons, and the original Solana record to verify. Quotes only; nothing
+ * is signed or sent.
+ */
+export default async function Desk({ searchParams }: { searchParams: Promise<{ symbol?: string; size?: string; budget?: string }> }) {
+  const sp = await searchParams;
+  const research = await getAllResearch().catch(() => []);
+  const now = Math.floor(Date.now() / 1000);
+  const rows: WatchRow[] = MARKETS.map((m) => {
+    const r = research.find((x) => x.symbol === m.symbol);
+    return {
+      symbol: m.symbol, name: m.name, kind: m.kind,
+      price: r?.reference_price ?? null,
+      change24hPct: r?.analysis.change24hPct ?? null,
+      state: r ? eligibilityAt(r, now).state : "unavailable",
+      direction: r ? (r.decision.includes("long") ? "long" : r.decision.includes("short") ? "short" : "none") : "none",
+      asOf: r?.as_of_unix ?? null,
+    };
+  });
+  const initial = MARKETS.find((m) => m.symbol.toLowerCase() === (sp.symbol ?? "").toLowerCase())?.symbol ?? "NVDAx";
+  const size = Number(sp.size) > 0 ? Number(sp.size) : 500;
+  const budget = Number(sp.budget) > 0 ? Number(sp.budget) : 100;
+  return <DeskClient rows={rows} initialSymbol={initial} initialSize={size} initialBudget={budget} />;
+}

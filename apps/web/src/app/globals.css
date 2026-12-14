@@ -70,3 +70,26 @@ body {
 .rule {
   border-color: var(--line);
 }
+
+/* ---- Brand and header, from the approved design (design/trade-desk @ d3b7d4e) ---- */
+.tk-header { background: #fff; border-bottom: 1px solid #e3e8e6; height: 68px; display: flex; align-items: center;
+  gap: clamp(24px, 4vw, 72px); padding: 0 max(2.3%, (100% - 1610px) / 2); font-family: var(--font-body), Inter, Arial, sans-serif; color: #162421; }
+.tk-brand-link { text-decoration: none; color: inherit; flex-shrink: 0; }
+.tk-brand { display: inline-flex; align-items: center; gap: 7px; font-size: 27px; font-weight: 780; letter-spacing: -1.6px; color: #162421; line-height: 1; }
+.tk-header nav { height: 100%; display: flex; align-items: center; gap: clamp(14px, 2vw, 34px); overflow-x: auto; scrollbar-width: none; }
+.tk-header nav::-webkit-scrollbar { display: none; }
+.tk-header nav a { height: 100%; display: flex; align-items: center; position: relative; white-space: nowrap; font-size: 14px; font-weight: 550; color: #606d69; letter-spacing: -.015em; text-decoration: none; }
+.tk-header nav a:hover { color: #007e60; }
+.tk-header nav a.active { color: #007e60; font-weight: 680; }
+.tk-header nav a.active::after { content: ""; position: absolute; bottom: 0; left: 0; right: 0; border-bottom: 3px solid #007e60; border-radius: 3px; }
+.tk-header nav a:focus-visible, .tk-brand-link:focus-visible { outline: 2px solid #007e60; outline-offset: 2px; }
+@media (max-width: 1130px) { .tk-header nav a { font-size: 13px; } }
+@media (max-width: 730px) {
+  .tk-header { height: auto; flex-wrap: wrap; gap: 0; padding: 10px 14px 0; }
+  .tk-brand { font-size: 23px; }
+  .tk-header nav { order: 3; width: 100%; height: 43px; gap: 18px; }
+  .tk-header nav a { font-size: 12px; }
+}
+.tk-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 16px 0; color: #697573; font-size: 11px; font-family: var(--font-body), Inter, Arial, sans-serif; }
+.tk-footer .flex { display: inline-flex; align-items: center; gap: 6px; }
+.tk-hash { overflow-wrap: anywhere; word-break: break-all; }

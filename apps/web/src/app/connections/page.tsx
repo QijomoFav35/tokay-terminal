@@ -78,7 +78,7 @@ export default async function Connections({ searchParams }: { searchParams: Prom
                   <div className="mt-3 border-t border-dashed border-[var(--line)] pt-3 text-sm">
                     {r ? (
                       <>
-                        <div className="flex items-center gap-2"><DecisionChip d={r.decision} /> <Link className="underline" href={`/research/${r.symbol}`}>{r.symbol} research</Link></div>
+                        <div className="flex items-center gap-2"><DecisionChip r={r} /> <Link className="underline" href={`/research/${r.symbol}`}>{r.symbol} research</Link></div>
                         <div className={`mt-1 ${st.cls}`}>{st.label}</div>
                         {stopGap !== null && r.setup && (
                           <div className="mt-1 text-xs text-[var(--muted)]">

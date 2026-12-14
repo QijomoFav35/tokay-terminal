@@ -1,111 +1,92 @@
-# AgentRail — Defined-Risk Solana Options & Autonomous Agent Execution Rail
+# Tokay Terminal
 
-> **[Data by CoinGecko API](https://www.coingecko.com/en/api)** · Built on **Solana** for **Long Tail: A CoinGecko API Hackathon** (Dec 1–15, 2026) · Target Track: **Trading & Financial Markets**
+**Research on tokenized stocks and major coins, a trade check sized to your own risk, and every published setup sealed on Solana before the outcome.**
 
-Following the **Solana Foundation’s November 2026 majority acquisition of CoinGecko** — aimed at evolving CoinGecko into an integrated Solana trading and DeFi execution layer — **AgentRail** turns live CoinGecko Analyst market intelligence directly into **cryptographically verified Solana options and autonomous mainnet execution** with **Hyperliquid-style Builder Codes**:
+Built for **Long Tail: A CoinGecko API Hackathon** (Superteam Earn, December 2026), track **Trading & Financial Markets with CoinGecko Data**. Price data by [CoinGecko](https://www.coingecko.com/en/api).
 
-1. **Defined-Risk Solana Options (`Options`):** Trade capped-loss Call & Put spreads on **SOL, BTC, ETH, NVDAx, TSLAx, and GLDx** priced live via **Black-Scholes-Merton** from CoinGecko spot & implied volatility, with interactive SVG payoff curves, Greeks (`Δ`, `Θ`, `POP%`), zero liquidations, native Solana **`Ed25519Program`** verification, and **1-click Jupiter v2 Delta-Hedging**.
-2. **Live Autonomous Agent Floor (`Live Floor`):** Continuous server-side deterministic workers (`PARITY-ARB-01`, `LIQ-GUARD-02`, `EXEC-SIM-03`) scanning CoinGecko 24/7 RWA stock-perps & Solana pools, running real Solana mainnet `simulateTransaction` proofs, and enforcing hard risk caps (`maxTradeUsd`, `maxDailyLossUsd` kill switch).
-3. **Open Builder-Code Execution Rail (`Builders` & `MCP & A2A`):** External AI agents auto-discover `/.well-known/agent.json` (A2A Agent Card) and 9 Streamable HTTP MCP tools (`POST /api/mcp`), register a **Builder Code** with a shareable **`/agent/[code]`** profile page, and split real on-chain **Jupiter v2 `platformFeeBps`** fees (+ optional Solana `x402` USDC verification).
+Live app: https://tokay-terminal.onrender.com · Solana program (devnet): `7HdBHzeRpE1s2RH9AGXXwdHHGnjpvH37obYUZuwhB3Gd`
 
----
+## What it does
 
-## Screenshots
+Tokay answers one question before a trader acts: **does this setup still fit my loss budget at my size, after real costs?**
 
-| Defined-Risk Solana Options & Payoff Curve | Live Autonomous Agent Floor |
-| :---: | :---: |
-| ![Defined-Risk Solana Options](docs/screenshots/01-options-composer.png) | ![Live Autonomous Agent Floor](docs/screenshots/02-live-agent-floor.png) |
+1. **CoinGecko evidence.** For 17 markets (14 xStocks tokenized stocks, plus SOL, BTC and ETH), a deterministic engine computes trend, RSI, ATR and support and resistance from CoinGecko daily and hourly OHLC. It proposes an entry band, a stop and targets, or says there is no trade.
+2. **Your size and loss budget.** The trade desk (`/desk`) takes an order size and a loss budget. It gets a live Jupiter route quote to buy that size and a quote to sell the same quantity back, then models the loss at the stop and the gain at the nearest target.
+3. **Verdict and the reason.** One state per market and per trader: **Fits budget**, **Wait**, **Skip** or **Unavailable**. Every independent blocker is listed with what would change it, for example: "Modeled loss at the stop is $396.60, $296.60 over your $100.00 budget. About $2,521 or less would fit at today's cost rates. Provisional: requote at that size to confirm."
+4. **Verify the original Solana record.** Every Ready setup the research desk publishes is committed on Solana: a SHA-256 of the full research snapshot, with a CoinGecko entry price signed by the arena's price signer. The receipt page downloads the stored snapshot and hashes it **in your browser** against the on-chain hash.
 
-| Expandable Solana + CoinGecko Proof Trace & Builder Rail |
-| :---: |
-| ![Builder Proof Trace](docs/screenshots/03-builder-proof-trace.png) |
+![Trade desk](docs/screenshots/trade-desk.png)
 
----
+| Verify the original record | Risk audit, with a rejected T1 kept visible | Mobile |
+| :---: | :---: | :---: |
+| ![Verify](docs/screenshots/verify-record.png) | ![Audit](docs/screenshots/risk-audit.png) | ![Mobile](docs/screenshots/trade-desk-mobile.png) |
 
-## Features & Architecture
+## How the CoinGecko API is used
 
-| Surface / Layer | What It Does | Key Code |
-| :--- | :--- | :--- |
-| **Defined-Risk Solana Options Engine** | Black-Scholes-Merton vertical Call/Put spread pricing from live CoinGecko spot/vol (Greeks, breakeven, POP%, SVG payoff), Ed25519 attestation, Solana v0 spread tx composer, and 1-click Jupiter v2 delta-hedging | `packages/core/src/options.ts`, `apps/web/src/app/api/v1/options/*` |
-| **Autonomous Policy & Opportunity Scanner** | Scans CoinGecko 24/7 RWA stock-perps vs Solana DEXs + liquid Solana pools; enforces hard kill switch, size cap, liquidity floor, and min net edge after fees | `packages/core/src/harvest-agent.ts` |
-| **Solana Builder-Code Fee Engine** | Validates Solana base58 fee wallets, tracks routed volume & protocol/builder fee splits (`15 bps protocol + 0-75 bps builder`) via Jupiter v2 `platformFeeBps` | `packages/core/src/builder-codes.ts`, `apps/web/src/lib/builder-store.ts` |
-| **Token-2022 TLV Binary Decoder** | Decodes raw Solana RPC mint bytes to extract live `ScaledUiAmountConfig` split/dividend multipliers (`NVDAx: 1.0028x`, `AAPLx: 1.0038x`) & `TransferFeeConfig` | `packages/core/src/token2022.ts` |
-| **24/7 Perp Fair-Value Guard** | Detects DST-aware NYSE/NASDAQ regime, compares CoinGecko 24/7 stock-perp fair value against live Jupiter effective execution price, signs Ed25519 attestation | `packages/core/src/fairvalue.ts` |
-| **Atomic v0 `VersionedTransaction` Composer** | Probe-simulates at `1,400,000` CU, rebuilds with `1.35x` buffered Compute Units (floor `1.2x`), embeds native Solana `Ed25519Program` verify + Jupiter v2/v1 composable swap + compact SPL Memo v2 receipt, guarded by `txGuard` allowlist | `packages/core/src/tx-composer.ts`, `tx-guard.ts` |
-| **Live Autonomous Floor & A2A Discovery** | Continuous server-side workers (`PARITY-ARB-01`, `LIQ-GUARD-02`, `EXEC-SIM-03`) streaming live CoinGecko signals & Solana mainnet simulations; machine-discoverable `/.well-known/agent.json` A2A Agent Card, Streamable HTTP MCP (`POST /api/mcp`), `x402` USDC headers, and `/skills/skim.md` | `apps/web/src/components/LiveAgentFloor.tsx`, `apps/web/src/app/api/v1/floor/route.ts`, `apps/web/src/app/.well-known/agent.json/route.ts` |
+All market numbers come from the CoinGecko Pro API (`pro-api.coingecko.com/api/v3`):
 
----
+| Endpoint | Used for |
+|---|---|
+| `/coins/{id}/ohlc/range?interval=daily` (180 days) and `interval=hourly` (31 days) | Research indicators and levels; the desk's 1H, 4H, 1D and 1W candles (4H and 1W are grouped from hourly and daily) |
+| `/simple/price?include_last_updated_at=true&include_24hr_change=true&include_24hr_vol=true` | Live reference price and its age; freshness checks; liquidity check |
+| `/derivatives` | Perp prices for the same underlying, to flag a wide basis |
+| `/coins/{id}/market_chart/range` | Agent backtests, and the signed entry and exit prices used on-chain |
+| `/coins/{id}` (`detail_platforms.solana`) | Each token's Solana mint and decimals, checked against the chain before any quote is converted |
 
-## How Coingecko API is used
-
-All CoinGecko requests execute strictly server-side using `x-cg-pro-api-key` (never exposed to clients or committed to Git) with TTL caching and endpoint provenance citations returned in every response:
-
-| Capability | CoinGecko Analyst API Endpoint |
-| :--- | :--- |
-| 24/7 Stock-Perp Fair Value & OI | `GET /api/v3/derivatives/underlyings/list?underlying_type=rwa`, `GET /api/v3/derivatives/underlyings?rwa_ids=...` |
-| RWA Markets & Historical Charts | `GET /api/v3/rwas/markets`, `GET /api/v3/rwas/{id}/market_chart` |
-| Live Solana Pool Dislocation Scanner | `GET /api/v3/onchain/networks/solana/trending_pools`, `GET /api/v3/onchain/networks/solana/new_pools` |
-| Pool Liquidity & OHLCV (Wick filtering) | `GET /api/v3/onchain/networks/solana/tokens/{address}/pools` & `.../ohlcv/hour` |
-| Solana Wallet Holdings, Trades & PnL | `GET /api/v3/onchain/wallets/{address}/balances?networks=solana`, `.../trades`, `.../pnl?networks=solana` |
-| Tokenized Equity Screener (Dec 11) | `GET /api/v3/coins/megafilter?vs_currency=usd` |
-
----
+Every data source is shown with its endpoint and fetch time on the desk's *Sources and proof* tab. 5-minute and 15-minute candles need CoinGecko's Enterprise plan, so the desk does not show them.
 
 ## How Solana is used
 
-1. **Dedicated Local Non-Custodial Agent Keypair:** Generated locally in the browser (`useAgentKeypair.ts`) — never transmitted to any server. Defaults to **Mainnet Sim Mode (`$0` at risk)** and switches to autonomous mainnet signing only when funded and explicitly enabled.
-2. **Live Token-2022 On-Chain State Decoding:** Reads raw Solana mainnet RPC account bytes (`getAccountInfo`) across an ordered multi-RPC fallback chain (`packages/core/src/rpc.ts`) to decode `ScaledUiAmountConfig` (Type 25) corporate-action multipliers on Backed `xStocks` mints.
-3. **Native `Ed25519Program` Validator Verification:** Embeds `Ed25519Program.createInstructionWithPublicKey` inside every composed `VersionedTransaction` so the Solana runtime cryptographically verifies the signed CoinGecko Fair-Value Attestation (`SKIM_FV1:<sha256>`) atomically with the swap.
-4. **Composable Jupiter v2/v1 + Address Lookup Tables + Buffered CU + Fee Routing:** Probe-simulates at `1,400,000` CU, rebuilds with `1.35x` buffered Compute Units (floor `1.2x`), verifies all program IDs through `txGuard`, fits strictly inside Solana's 1,232-byte packet limit (`maxAccounts=28`), embeds `platformFeeBps`, and appends a compact SPL Memo v2 receipt.
+- **Arena program (Anchor, devnet).** Calls are committed to PDAs with the snapshot hash, direction, horizon and an entry price. The price is a CoinGecko price signed by an Ed25519 key, verified on-chain through the Ed25519 precompile. The program refuses settlement before the horizon. The reason travels in an SPL Memo whose SHA-256 is stored in the call account.
+- **Proof integrity.** Before sealing, the snapshot is written atomically, read back and re-hashed. If it is not durable, nothing is committed. Seal-time checks re-verify research age, expiry, the stop and the entry band against the exact signed price. See [`docs/deploy.md`](docs/deploy.md).
+- **Token-2022 xStocks (mainnet, read-only).** The desk reads each mint account for program, decimals and the **scaled-UI multiplier**, and converts quote amounts with the effective multiplier. It blocks when decimals disagree with CoinGecko (AMDx does today) or when a multiplier change is within 24 h. It confirms the unit basis from a buy and a sell quote on both candidate bases, and blocks whenever the quotes cannot tell the units apart. See [`docs/price-basis.md`](docs/price-basis.md).
+- **Jupiter Swap API v2 `/order`, quote only.** No `taker` is sent, so the response has no transaction (the code rejects one if present). Nothing is signed or sent. Route fees and price impact are inside the quoted price; nothing is added on top.
+- **x402 on Solana devnet.** `POST /api/v1/setups` sells a fresh research setup for $0.01 USDC. A pending receipt is stored before settlement, the receipt id derives from the buyer's payment signature (so a dropped connection is recoverable), and a retry never settles twice.
 
-### Verified Solana Mainnet RWA Mints Used
+## Rules that keep the numbers honest
 
-| Asset | Mint Address | Token Program | Solscan |
-| :--- | :--- | :--- | :--- |
-| **GLDx** (SPDR Gold ETF xStock) | `Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re` | Token-2022 | [View](https://solscan.io/token/Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re) |
-| **NVDAx** (NVIDIA xStock) | `Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh` | Token-2022 | [View](https://solscan.io/token/Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh) |
-| **TSLAx** (Tesla xStock) | `XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB` | Token-2022 | [View](https://solscan.io/token/XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB) |
-| **AAPLx** (Apple xStock) | `XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp` | Token-2022 | [View](https://solscan.io/token/XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp) |
-| **XAUt0** (Tether Gold) | `AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P` | SPL Token | [View](https://solscan.io/token/AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P) |
-| **GOLD** (ORO Physical Gold) | `GoLDppdjB1vDTPSGxyMJFqdnj134yH6Prg9eqsGDiw6A` | SPL Token | [View](https://solscan.io/token/GoLDppdjB1vDTPSGxyMJFqdnj134yH6Prg9eqsGDiw6A) |
+- **Exact gates.** Reward/risk and budget comparisons use integer 1e-8 units, never rounded floats: 1.4999R fails a 1.5R minimum, and a loss a fraction of a cent over budget fails. Displayed R is truncated, never rounded up.
+- **One target at a time.** Each target is gated on its own. A failing T1 keeps its label and reason in the audit, and a further target never stands in for a nearer one.
+- **Direction is separate from readiness.** A short setup is never offered as a spot buy.
+- **Stale evidence is never actionable.** The desk re-checks the age of the CoinGecko price (10 min), the research (30 min) and the route quote (30 s) against the clock on every tick, so a page left open falls back to Unavailable.
+- **Shared and personal stay apart.** *Ready* is shared research state; *Fits budget* is one trader's what-if and is never sealed.
+- **Expiry scores are not stop or target outcomes.** A sealed call is scored at its horizon from CoinGecko's price. It does not claim the stop or target was touched first.
 
----
+## Known limits
 
-## Setup, Verification & Simulation Commands
+- Solana **devnet** for the arena and x402; quotes are read from mainnet but nothing executes. Paper results only.
+- The desk models **long spot** only.
+- The research snapshots behind the desk's calls 1–7 (sealed 14 Dec 2026) were lost when the server restarted without a persistent disk. Their hashes are intact on-chain; the receipts say the snapshots are unavailable, and they are **not** rebuilt. A copy of call 0's original bytes survives and matches the on-chain hash; it can only be put back with the verifying restore script.
+- Some of those calls were sealed under the earlier rules (a Wait-state session warning; a best-target R that carried a weaker T1). Their receipts say so. They are kept exactly as committed.
+
+## Run it locally
+
+Requires Node 20+. For the Solana program, Rust and Anchor 1.2.2.
 
 ```bash
-# 1. Install workspace dependencies
-npm install
-
-# 2. Configure local environment (gitignored - NEVER commit real keys)
-cp .env.example apps/web/.env.local
-# Add COINGECKO_PRO_API_KEY in apps/web/.env.local
-
-# 3. Run unit tests (Token-2022 TLV, Ed25519, FIFO/wick filter, txGuard, buffered CU, safeError, policy gate, builder codes)
-npm test
-
-# 4. Run live Solana mainnet mint & CoinGecko route verification (PASS/FAIL)
-npm run check:routes
-
-# 5. Run live Solana mainnet atomic tx compose & simulateTransaction check (PASS/FAIL)
-npm run sim:mainnet
-
-# 6. Production build across all workspaces
+npm ci
+cp .env.example apps/web/.env.local   # fill in your own values; never commit real keys
 npm run build
-
-# 7. Start local server
-npm run dev
+npm test                              # TypeScript suites
+npm run test:arena                    # Anchor program tests (LiteSVM)
+DISABLE_SCHEDULER=1 npm start         # serve without background writers
 ```
 
----
+Open http://localhost:3000/desk. With `DISABLE_SCHEDULER=1` the site reads only: no agent rounds, settlement or sealing.
 
-## Safety & Known Limits
-- **Security model:** See [docs/security-model.md](docs/security-model.md). Subject to internal reviews, unit tests, and live mainnet simulations (no third-party audit). Strictly non-custodial; zero unlimited approvals; explicit `txGuard` program allowlist; hard daily loss kill switch.
-- **Honest data policy:** Zero fake volume, zero fabricated APYs, zero seeded builder fees. All ledger metrics start at `0` and increment strictly from verified executions/simulations.
-- **Known limits:**
-  - Live autonomous execution requires funding the local Agent Wallet with small USDC + SOL for gas/ATAs.
-  - Persisted cross-deploy Builder Codes and execution logs require `UPSTASH_REDIS_REST_URL` & `UPSTASH_REDIS_REST_TOKEN` (falls back cleanly to in-memory storage locally).
+Environment variables are documented in [`.env.example`](.env.example). Production storage (`DATA_DIR=/var/data` on a persistent disk) and snapshot recovery are documented in [`docs/deploy.md`](docs/deploy.md).
 
----
+## Repository
 
-*Built from scratch starting Dec 10, 2026 for Long Tail: A CoinGecko API Hackathon on Solana. Data by CoinGecko API.*
+```
+programs/arena        Anchor program: arena, agents, commit and settle
+packages/arena-client instruction encoding, decoding, CoinGecko price signer
+packages/backtest     canonical JSON, SHA-256, durable snapshot store, backtests
+packages/research     research engine, exact reward/risk gates, eligibility, trade check
+packages/venues       read-only Hyperliquid adapter
+packages/agents       house agents, research desk (sealing), scheduler runtime
+apps/web              Next.js app: /desk, markets, research, receipts, agent API, x402
+scripts/              end-to-end runs, agent clients, snapshot restore
+```
+
+Research and paper calls, not investment advice.

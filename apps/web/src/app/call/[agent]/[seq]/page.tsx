@@ -1,4 +1,8 @@
 import Link from "next/link";
+import { eligibilityOf, gateTargets, type Research } from "@tokay/research";
+import { VerifyHash } from "@/components/VerifyHash";
+import { BrandMark } from "@/components/Brand";
+import { STATE_LABEL } from "@/components/DecisionChip";
 import { notFound } from "next/navigation";
 import { createHash } from "node:crypto";
 import { loadArena, commitDetails, settleSignature, solscan, runtime } from "@/lib/arena";
@@ -16,7 +20,7 @@ function Line({ k, children }: { k: string; children: React.ReactNode }) {
   return (
     <div className="grid gap-1 border-t border-[var(--line)] px-6 py-3 text-sm sm:grid-cols-[170px_1fr]">
       <div className="text-[var(--muted)]">{k}</div>
-      <div className="break-words">{children}</div>
+      <div className="min-w-0 break-words [overflow-wrap:anywhere]">{children}</div>
     </div>
   );
 }
@@ -36,6 +40,16 @@ export default async function CallPage({ params }: { params: Promise<{ agent: st
   // Research snapshots share the hash store with backtests; only read backtest files as backtests.
   const isResearch = memo?.setup === "research";
   const btJson = noBacktest || isResearch ? null : await runtime()?.store.get(btHex);
+  // The original research snapshot, only if its exact bytes are stored (get() re-hashes them).
+  const snapJson = isResearch ? await runtime()?.store.get(btHex).catch(() => null) : null;
+  const sealedResearch = snapJson ? (JSON.parse(snapJson) as Research) : null;
+  const sealedState = sealedResearch ? eligibilityOf(sealedResearch) : null;
+  // Re-gate the sealed targets with today's exact per-target rule, on the sealed bytes as they are.
+  const sealedSide = sealedResearch?.decision.includes("long") ? "long" : sealedResearch?.decision.includes("short") ? "short" : null;
+  const regate = sealedResearch?.setup && sealedSide
+    ? gateTargets(sealedSide, sealedResearch.setup.entry_low, sealedResearch.setup.entry_high, sealedResearch.setup.stop_loss,
+        sealedResearch.setup.targets.map((t) => ({ ...t, label: undefined })), sealedResearch.assumptions.roundTripCostPct * 100, sealedResearch.assumptions.minNetRR)
+    : null;
   const parsed = btJson ? (JSON.parse(btJson) as { metrics?: unknown }) : null;
   const bt = parsed && parsed.metrics ? (parsed as { setup: { id: string; description: string }; metrics: Record<string, number>; data: { from: number; to: number; points: number } }) : null;
   const rerun = memo && memo.setup !== "external" && memo.setup !== "research" ? `/api/backtest/${btHex}?setup=${memo.setup}&asset=${memo.asset}&from=${memo.from}&to=${memo.to}` : null;
@@ -49,7 +63,7 @@ export default async function CallPage({ params }: { params: Promise<{ agent: st
       <div className="ticket">
         <div className="px-6 pt-5 pb-5">
           <div className="flex justify-between text-xs uppercase tracking-wider text-[var(--muted)]">
-            <span>Tokay Terminal · call #{seq}</span>
+            <span className="flex items-center gap-1.5"><BrandMark width={15} height={15} title="Tokay" /> Tokay Terminal · call #{seq}</span>
             <span>{a.house ? "house agent" : `owner ${short(a.owner)}`}</span>
           </div>
           <div className="mt-2 text-lg font-semibold">{a.name} <span className="font-normal text-[var(--muted)]">· {a.modelLabel}</span></div>
@@ -87,14 +101,33 @@ export default async function CallPage({ params }: { params: Promise<{ agent: st
         <Line k={isResearch ? "Research snapshot" : "Backtest"}>
           {noBacktest ? "This agent declared no backtest." : (
             <>
-              <span className="font-mono text-xs">SHA-256 {btHex}</span>
+              <span className="tk-hash font-mono text-xs">SHA-256 {btHex}</span>
               {bt ? (
                 <div className="mt-1">
                   {bt.setup.id}: {bt.metrics.trades} trades on {bt.data.points} CoinGecko hourly prices · hit rate {bt.metrics.hitRatePct}% · avg {pct(bt.metrics.avgReturnBps)} · worst {pct(bt.metrics.worstBps)}.{" "}
                   <a className="underline" href={`/api/backtest/${btHex}`}>Download the JSON</a> and hash it; it must equal the value above.
                 </div>
+              ) : memo?.setup === "research" && sealedResearch ? (
+                <div className="mt-1">
+                  This hash is the full research snapshot (levels, indicators, audit). <a className="underline" href={`/api/v1/research/snapshot/${btHex}`}>Download it</a> and hash it with SHA-256; it must equal the value above.
+                  <VerifyHash url={`/api/v1/research/snapshot/${btHex}`} expected={btHex} />
+                  {regate && regate.rejected.length > 0 && (
+                    <div className="mt-2 rounded-lg border-[1.5px] border-[#8a5200] p-2 text-xs text-[#8a5200]">
+                      Under today&apos;s exact per-target gate: {regate.rejected.map((t) => `${t.label} ${t.price} (${t.reason})`).join("; ")}.
+                      {regate.passing.length ? ` Only ${regate.passing.map((t) => t.label).join(", ")} would be published.` : " No target would be published."}
+                    </div>
+                  )}
+                  {sealedState && sealedState.state !== "ready" && (
+                    <div className="mt-2 rounded-lg border-[1.5px] border-[#8a5200] p-2 text-xs text-[#8a5200]">
+                      Sealed while <b>{STATE_LABEL[sealedState.state]}</b> under today&apos;s rules: {sealedState.reasons.join(" ")} The desk now seals Ready setups only; this record is kept exactly as committed.
+                    </div>
+                  )}
+                </div>
               ) : memo?.setup === "research" ? (
-                <div className="mt-1">This hash is the full research snapshot (levels, indicators, audit). <a className="underline" href={`/api/v1/research/snapshot/${btHex}`}>Download it</a> and hash it with SHA-256; it must equal the value above.</div>
+                <div className="mt-1 text-[var(--muted)]">
+                  <b className="text-[var(--ink)]">Snapshot unavailable.</b> The original bytes are not stored on this server: they were lost when it restarted without a persistent disk.
+                  The SHA-256 above is unchanged on-chain, and the memo still carries the sealed levels. The snapshot will not be rebuilt from later prices; it can only be restored from an exact copy whose hash matches.
+                </div>
               ) : rerun ? (
                 <div className="mt-1"><a className="underline" href={rerun}>Rerun it from CoinGecko</a> and compare the hash.</div>
               ) : (
@@ -103,7 +136,7 @@ export default async function CallPage({ params }: { params: Promise<{ agent: st
             </>
           )}
         </Line>
-        <Line k="Call account"><a className="underline" href={solscan("account", c.address)}>{c.address}</a></Line>
+        <Line k="Call account"><a className="tk-hash underline" href={solscan("account", c.address)}>{c.address}</a></Line>
       </div>
     </div>
   );

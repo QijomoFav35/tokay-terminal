@@ -1,5 +1,5 @@
 /** Research access for pages and the API: cached per market, refreshed when older than maxAge. */
-import { MARKETS, type Research } from "@tokay/research";
+import { eligibilityAt, MARKETS, type Research } from "@tokay/research";
 import { runtime } from "./arena";
 
 export async function getResearch(symbol: string, maxAgeSecs = 600): Promise<Research> {
@@ -26,3 +26,12 @@ export const DECISION_LABEL: Record<string, string> = {
   long: "Long", short: "Short", conditional_long: "Long, if confirmed", conditional_short: "Short, if confirmed",
   no_trade: "No trade", unavailable: "Unavailable",
 };
+
+/**
+ * The one state every page and API shows for a research result right now:
+ * shared eligibility re-checked for age and expiry (no live price here; the desk
+ * adds the price band check with a fresh quote).
+ */
+export function stateNow(r: Research, now = Math.floor(Date.now() / 1000)) {
+  return eligibilityAt(r, now);
+}

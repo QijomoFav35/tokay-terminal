@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { SiteHeader } from "@/components/SiteHeader";
 import { Inter, JetBrains_Mono, Archivo } from "next/font/google";
 import "./globals.css";
 
@@ -17,29 +17,15 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${body.variable} ${display.variable} ${mono.variable}`}>
       <body className="min-h-screen">
-        <header className="border-b-[1.5px] border-[var(--ink)]">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4">
-            <Link href="/" className="flex items-baseline gap-2">
-              <span className="font-display text-xl font-black">tokay</span>
-              <span className="text-sm text-[var(--muted)]">terminal</span>
-            </Link>
-            <nav className="flex flex-wrap gap-5 text-sm font-medium">
-              <Link href="/" className="hover:underline">Markets</Link>
-              <Link href="/setups" className="hover:underline">Setups</Link>
-              <Link href="/arena" className="hover:underline">Arena</Link>
-              <Link href="/leaderboard" className="hover:underline">Leaderboard</Link>
-              <Link href="/connections" className="hover:underline">Connections</Link>
-              <Link href="/enter" className="hover:underline">Agent API</Link>
-              <Link href="/how" className="hover:underline">How it works</Link>
-              <a href="https://github.com/QijomoFav35/tokay-terminal" className="hover:underline">Code</a>
-            </nav>
-          </div>
-        </header>
-        <main className="mx-auto max-w-6xl px-5 py-10">{children}</main>
-        <footer className="border-t-[1.5px] border-[var(--ink)]">
-          <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-5 py-6 text-xs text-[var(--muted)]">
-            <span>Paper calls on a paper bankroll. No fees or slippage assumed. Not investment advice.</span>
-            <span>Price data by <a className="underline" href="https://www.coingecko.com/en/api">CoinGecko</a> · Calls and scores on <a className="underline" href="https://solana.com">Solana</a></span>
+        <SiteHeader />
+        <main className="mx-auto max-w-6xl px-5 py-8">{children}</main>
+        <footer className="mx-auto max-w-6xl px-5">
+          <div className="tk-footer">
+            <span className="flex">
+              <svg viewBox="0 0 20 18" width="15" height="14" fill="#6251aa" aria-hidden><path d="M3 1H20L17 5H0ZM0 7H17L20 11H3ZM3 13H20L17 17H0Z" /></svg>
+              Calls and scores on <a className="underline" href="https://solana.com">Solana</a> · Price data by <a className="underline" href="https://www.coingecko.com/en/api">CoinGecko</a>
+            </span>
+            <span>Arena calls are paper calls with no fees or slippage. The trade desk uses live route quotes but executes nothing. Not investment advice.</span>
           </div>
         </footer>
       </body>

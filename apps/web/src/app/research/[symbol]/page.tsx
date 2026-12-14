@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { MARKETS } from "@tokay/research";
 import { getResearch } from "@/lib/research";
 import { loadArena } from "@/lib/arena";
-import { DecisionChip } from "@/components/DecisionChip";
+import { DecisionChip, STATE_LABEL } from "@/components/DecisionChip";
+import { stateNow } from "@/lib/research";
 import { Ticket } from "@/components/Ticket";
 import { hyperliquid } from "@/lib/venues";
 import { HL_MAP } from "@tokay/venues";
@@ -25,6 +26,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ symbo
   ]);
   if (!r) return <p>Research for {m.symbol} is unavailable right now: CoinGecko did not answer. Try again shortly.</p>;
   const s = r.setup;
+  const now = stateNow(r);
   const a = r.analysis;
   const sealed = (view?.agents ?? []).flatMap((ag) => ag.calls.filter((c) => c.asset === m.symbol).map((c) => ({ c, ag }))).sort((x, y) => Number(y.c.commitTime - x.c.commitTime));
   const side = r.decision.includes("long") ? "long" : r.decision.includes("short") ? "short" : null;
@@ -99,7 +101,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ symbo
       <section className={`rounded-2xl border-[2px] p-6 ${side === "long" ? "border-[var(--long)]" : side === "short" ? "border-[var(--short)]" : "border-[var(--ink)]"} bg-[#fffdf8]`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="text-xs uppercase tracking-wider text-[var(--muted)]">Is there a trade?</div>
-          <DecisionChip d={r.decision} big />
+          <DecisionChip r={r} big />
         </div>
         {s ? (
           <>
@@ -107,7 +109,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ symbo
               <div><div className="font-sans text-xs text-[var(--muted)]">Entry zone</div><div className="text-xl">{fmt(s.entry_low)}–{fmt(s.entry_high)}</div></div>
               <div><div className="font-sans text-xs text-[var(--muted)]">Stop</div><div className="text-xl text-[var(--short)]">{fmt(s.stop_loss)}</div></div>
               {s.targets.map((t, i) => (
-                <div key={i}><div className="font-sans text-xs text-[var(--muted)]">Target {i + 1} · {t.netRR}R net</div><div className="text-xl text-[var(--long)]">{fmt(t.price)}</div><div className="font-sans text-xs text-[var(--muted)]">{t.basis}</div></div>
+                <div key={i}><div className="font-sans text-xs text-[var(--muted)]">{t.label ?? `T${i + 1}`} · {t.netRR}R net</div><div className="text-xl text-[var(--long)]">{fmt(t.price)}</div><div className="font-sans text-xs text-[var(--muted)]">{t.basis}</div></div>
               ))}
             </div>
             <div className="mt-4 space-y-1 text-sm">
@@ -118,6 +120,12 @@ export default async function ResearchPage({ params }: { params: Promise<{ symbo
           </>
         ) : (
           <p className="mt-3 text-[var(--muted)]">{r.decision === "unavailable" ? "Not enough fresh data to decide." : "No setup qualifies right now. The reasons are below; the verdict changes when they do."}</p>
+        )}
+        {now.state !== "ready" && (
+          <div className="mt-5 rounded-xl border-[1.5px] border-[#8a5200] p-4 text-sm">
+            <div className="font-mono text-xs font-bold uppercase text-[#8a5200]">Why it is {STATE_LABEL[now.state]} now</div>
+            <ul className="mt-2 list-disc space-y-1 pl-5">{now.blockers.map((b, i) => <li key={i}><span className="font-mono text-xs uppercase">{STATE_LABEL[b.state]}</span> {b.reason}</li>)}</ul>
+          </div>
         )}
         <div className="mt-5">
           <div className="text-xs uppercase tracking-wider text-[var(--muted)]">Why</div>
@@ -134,6 +142,9 @@ export default async function ResearchPage({ params }: { params: Promise<{ symbo
           <ul className="mt-3 space-y-2 text-sm">
             {r.auditor.findings.map((f, i) => (
               <li key={i}><span className={`font-mono text-xs uppercase ${STATUS[f.status]}`}>{f.status}</span> <b>{f.check}:</b> {f.detail}</li>
+            ))}
+            {(r.rejected_targets ?? []).map((t) => (
+              <li key={t.label}><span className="font-mono text-xs uppercase text-[var(--short)]">rejected</span> <b>{t.label} {fmt(t.price)}</b> ({t.basis}): {t.reason}</li>
             ))}
           </ul>
         </div>

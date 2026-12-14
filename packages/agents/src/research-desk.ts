@@ -6,8 +6,8 @@
  * findings), so the published setup can never be changed after the fact.
  */
 import { createHash } from "node:crypto";
-import { canonicalJson, type BacktestStore } from "@tokay/backtest";
-import { analyze, MARKETS, CoinGeckoEvidence, type Research } from "@tokay/research";
+import { canonicalJson, putVerified, type BacktestStore } from "@tokay/backtest";
+import { analyze, eligibilityAt, eligibilityOf, MARKETS, CoinGeckoEvidence, type Research } from "@tokay/research";
 import type { SignedPrice } from "@tokay/arena-client";
 import type { ArenaChain } from "./chain.js";
 
@@ -45,10 +45,12 @@ export class ResearchDesk {
   }
 
   /** Stores the canonical snapshot under its SHA-256 and returns the hash. */
-  async saveSnapshot(r: Research): Promise<string> {
+  async saveSnapshot(r: Research, verify = false): Promise<string> {
     const json = canonicalJson(JSON.parse(JSON.stringify(r)));
     const h = sha(json);
-    await this.store.put({ json, sha256: h, result: r } as never);
+    const item = { json, sha256: h, result: r } as never;
+    if (verify) await putVerified(this.store, item);
+    else await this.store.put(item);
     return h;
   }
 
@@ -79,7 +81,9 @@ export class ResearchDesk {
     let open = agent.openCalls;
     const calls = await this.chain.calls(agentId);
     for (const r of results) {
-      if ((r.decision !== "long" && r.decision !== "short") || !r.setup || r.auditor.verdict === "rejected") continue;
+      // Only shared-ready setups are sealed. Wait (conditional or warned), skip and
+      // unavailable are never committed, whatever the direction says.
+      if ((r.decision !== "long" && r.decision !== "short") || !r.setup || eligibilityOf(r).state !== "ready") continue;
       if (calls.some((c) => c.call.status === 0 && c.call.asset === r.symbol)) continue; // already sealed and open
       if (open >= maxOpen) {
         logs.push({ t, symbol: r.symbol, outcome: "skipped", detail: `${open} sealed setups already open` });
@@ -92,7 +96,22 @@ export class ResearchDesk {
           logs.push({ t, symbol: r.symbol, outcome: "skipped", detail: "CoinGecko price too old to seal" });
           continue;
         }
-        const h = await this.saveSnapshot(r);
+        // Re-check at the moment of sealing, against the exact price that goes on-chain:
+        // research age, expiry, stop and entry band. Any blocker means no seal.
+        const usd = Number(price.attestation.price) / 1e8;
+        const atSeal = eligibilityAt(r, now, { usd, time: price.attestation.priceTime });
+        if (atSeal.state !== "ready") {
+          logs.push({ t, symbol: r.symbol, outcome: "skipped", detail: `not ready at seal (${atSeal.state}): ${atSeal.blockers.map((x) => x.reason).join(" ")}`.slice(0, 200) });
+          continue;
+        }
+        // Store and read back before committing: never seal a hash whose bytes are not durably stored.
+        let h: string;
+        try {
+          h = await this.saveSnapshot(r, true);
+        } catch (e) {
+          logs.push({ t, symbol: r.symbol, outcome: "skipped", detail: `snapshot not durably stored, not sealing: ${String(e instanceof Error ? e.message : e).slice(0, 120)}` });
+          continue;
+        }
         const s = r.setup;
         const reason = `${r.decision.toUpperCase()} ${r.symbol} entry ${s.entry_low}-${s.entry_high} stop ${s.stop_loss} targets ${s.targets.map((x) => x.price).join("/")} best ${Math.max(...s.targets.map((x) => x.netRR))}R`.slice(0, 200);
         const memo = `tokay:v1 bt=${h} setup=research asset=${r.symbol} range=${r.as_of_unix}-${s.expires_unix} reason=${reason}`;
