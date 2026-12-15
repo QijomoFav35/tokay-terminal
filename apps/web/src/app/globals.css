@@ -248,4 +248,5 @@ main [class*="border-2"] { border-width: 1px !important; border-color: var(--lin
   .tk-nav { order: 3; flex: 1 0 100%; margin: 0 -6px; }
   .tk-nav a { height: 36px; }
 }
-@media (max-width: 640px) { .tk-nav { gap: 0; } .tk-nav a { padding: 0 7px; font-size: 13.5px; } }
+@media (max-width: 640px) { .tk-nav { gap: 0; justify-content: space-between; } .tk-nav a { padding: 0 6px; font-size: 13px; } }
+@media (max-width: 380px) { .tk-nav a { padding: 0 4px; font-size: 12.5px; } }
