@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { DevnetWallet } from "@/components/DevnetWallet";
 import { Geist, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import "./header.css";
 
 const body = Geist({ subsets: ["latin"], variable: "--font-body" });
 const display = Geist({ subsets: ["latin"], variable: "--font-display" });

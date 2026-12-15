@@ -71,8 +71,8 @@ export function PortfolioClient() {
         <p>Read straight from Solana devnet. Expired contracts settle automatically within about five minutes, on the 30-minute average of the real share price before expiry. Anyone can settle one; if nobody does within a day, the buyer gets the premium back.</p>
       </section>
       <section className="op-card">
-        <h2>Yours</h2>
-        {!connected ? <p className="op-pad"><button className="op-buy" style={{ maxWidth: 280 }} onClick={() => setVisible(true)}>Connect a devnet wallet</button></p> : mine === null ? <div className="op-pad"><LoadingFacts label="Reading your contracts from chain" /></div> : <Table rows={mine} />}
+        <h2>Your positions</h2>
+        {!connected ? <p className="op-pad op-muted"><button className="op-link" onClick={() => setVisible(true)}>Connect your wallet</button> to see your contracts here.</p> : mine === null ? <div className="op-pad"><LoadingFacts label="Reading your contracts from chain" /></div> : <Table rows={mine} />}
       </section>
       <section className="op-card">
         <h2>Everyone&apos;s latest</h2>
