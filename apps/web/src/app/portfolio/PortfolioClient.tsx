@@ -68,7 +68,7 @@ export function PortfolioClient() {
     <div className="op-wrap">
       <section className="op-hero">
         <h1>Positions</h1>
-        <p>Read straight from Solana devnet. Expired contracts settle automatically within about five minutes, on the 30-minute average of the real share price before expiry. Anyone can settle one; if nobody does within a day, the buyer gets the premium back.</p>
+        <p>Read straight from Solana devnet. Expired contracts settle automatically within about five minutes, on the 30-minute average of the stock's Hyperliquid perp before expiry. Anyone can settle one; if nobody does within a day, the buyer gets the premium back.</p>
       </section>
       <section className="op-card">
         <h2>Your positions</h2>
