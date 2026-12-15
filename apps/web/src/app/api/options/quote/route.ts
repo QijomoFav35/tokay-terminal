@@ -1,10 +1,13 @@
 import { signedQuote, UserError } from "@/lib/options-server";
 import { respond } from "../respond";
+import { allow, clientIp } from "@/lib/guard";
+import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
 /** A signed quote for one wallet, valid 30 seconds. POST { symbol, side, strike, expiry, size, buyer } */
 export async function POST(req: Request) {
+  if (!allow(`quote:${clientIp(req)}`, 60, 60)) return NextResponse.json({ error: "Too many requests. Wait a minute." }, { status: 429 });
   return respond(async () => {
     const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
     if (!b) throw new UserError("Send a JSON body.");

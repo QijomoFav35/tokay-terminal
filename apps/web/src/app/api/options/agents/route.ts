@@ -1,6 +1,7 @@
 import { createAgent, leaderboard } from "@/lib/agents-server";
 import { UserError } from "@/lib/options-server";
 import { respond } from "../respond";
+import { clientIp } from "@/lib/guard";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ export async function POST(req: Request) {
   return respond(async () => {
     const b = (await req.json().catch(() => null)) as { name?: string; rules?: Record<string, unknown> } | null;
     if (!b) throw new UserError("Send a JSON body.");
-    const visitor = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+    const visitor = clientIp(req);
     return createAgent(b as never, visitor);
   });
 }

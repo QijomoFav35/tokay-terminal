@@ -157,11 +157,28 @@ function faucetSave(log: Record<string, number>) {
   writeFileSync(join(dataDir(), "faucet.json"), JSON.stringify(log));
 }
 
+/** The signer pays settlement and agent fees; the faucet never gives away SOL below this. */
+const SIGNER_SOL_FLOOR = 2_000_000_000;
+const FAUCET_SOL_DROPS_PER_DAY = 50;
+const FAUCET_CLAIMS_PER_DAY = 1_000;
+const inFlight = new Set<string>();
+const faucetDay = { day: 0, claims: 0, solDrops: 0 };
+
 export async function faucet(wallet: string) {
   const key = faucetKey();
   if (!key) throw new Error("PRICE_SIGNER_SECRET is not set");
   let owner: PublicKey;
   try { owner = new PublicKey(wallet); } catch { throw new UserError("Not a Solana wallet address."); }
+  const id = owner.toBase58();
+  if (inFlight.has(id)) throw new UserError("A drop to this wallet is already on its way.");
+  inFlight.add(id);
+  try { return await faucetOnce(key, owner); } finally { inFlight.delete(id); }
+}
+
+async function faucetOnce(key: Keypair, owner: PublicKey) {
+  const day = Math.floor(Date.now() / 86_400_000);
+  if (faucetDay.day !== day) Object.assign(faucetDay, { day, claims: 0, solDrops: 0 });
+  if (faucetDay.claims >= FAUCET_CLAIMS_PER_DAY) throw new UserError("The faucet has reached today's limit. Try again tomorrow.");
   const log = faucetLog();
   const now = Math.floor(Date.now() / 1000);
   const last = log[owner.toBase58()] ?? 0;
@@ -169,11 +186,14 @@ export async function faucet(wallet: string) {
   const c = connection();
   const mint = new PublicKey(DEVNET.testUsdcMint);
   const tx = new Transaction();
-  if ((await c.getBalance(owner)) < 10_000_000) tx.add(SystemProgram.transfer({ fromPubkey: key.publicKey, toPubkey: owner, lamports: FAUCET_SOL_LAMPORTS }));
+  const giveSol = (await c.getBalance(owner)) < 10_000_000 && faucetDay.solDrops < FAUCET_SOL_DROPS_PER_DAY && (await c.getBalance(key.publicKey)) > SIGNER_SOL_FLOOR;
+  if (giveSol) tx.add(SystemProgram.transfer({ fromPubkey: key.publicKey, toPubkey: owner, lamports: FAUCET_SOL_LAMPORTS }));
   tx.add(createAtaIx(key.publicKey, owner, mint), mintToIx(mint, ata(owner, mint), key.publicKey, toUsdcUnits(FAUCET_USDC)));
   const sig = await sendAndConfirmTransaction(c, tx, [key], { commitment: "confirmed" });
   log[owner.toBase58()] = now;
   faucetSave(log);
+  faucetDay.claims++;
+  if (giveSol) faucetDay.solDrops++;
   return { signature: sig, usdc: FAUCET_USDC };
 }
 
@@ -191,7 +211,12 @@ export async function positions(buyer?: string): Promise<PositionAccount[]> {
  * before expiry, from 1-minute candles. Returns null until those candles exist.
  */
 export async function settlementPrice(symbol: string, expiry: number): Promise<{ usd: number; points: number } | null> {
-  return cached(`settle:${symbol}:${expiry}`, expiry < Date.now() / 1000 - 120 ? 86_400 : 20, async () => {
+  const f = join(dataDir(), "settle-prices.json");
+  const key = `${symbol}:${expiry}`;
+  let book: Record<string, { usd: number; points: number }> = {};
+  try { book = JSON.parse(readFileSync(f, "utf8")); } catch { /* first run */ }
+  if (book[key]) return book[key];
+  const px = await cached(`settle:${key}`, expiry < Date.now() / 1000 - 120 ? 86_400 : 20, async () => {
     const from = expiry - 30 * 60;
     const c = await hl<{ t: number; o: string; c: string }[]>({ type: "candleSnapshot", req: { coin: HL_MAP[symbol].coin, interval: "1m", startTime: from * 1000, endTime: expiry * 1000 } });
     const pts = c.filter((x) => x.t / 1000 >= from && x.t / 1000 < expiry).map((x) => ({ t: Math.floor(x.t / 1000), p: Number(x.o) }));
@@ -200,13 +225,20 @@ export async function settlementPrice(symbol: string, expiry: number): Promise<{
     const usd = twap(pts, from, expiry);
     return usd ? { usd: Math.round(usd * 1e4) / 1e4, points: pts.length - 1 } : null;
   });
+  // Keep the first final price for each expiry, so a restart never signs a different one.
+  if (px && expiry < Date.now() / 1000 - 120) {
+    book[key] = px;
+    try { mkdirSync(dataDir(), { recursive: true }); writeFileSync(f, JSON.stringify(book)); } catch { /* read-only disk: the in-memory cache still holds it */ }
+  }
+  return px;
 }
 
 /** Signed settlement price anyone can attach to a settle transaction. */
 export async function signedSettlement(symbol: string, expiry: number) {
   const key = priceSigner();
   if (!key) throw new Error("PRICE_SIGNER_SECRET is not set");
-  if (expiry > Date.now() / 1000) throw new UserError("Not expired yet.");
+  // Wait two minutes so the last minute candle is final: every caller then gets the same price.
+  if (expiry > Date.now() / 1000 - 120) throw new UserError("Not expired yet, or settlement price not final; try two minutes after expiry.");
   const px = await settlementPrice(symbol, expiry);
   if (!px) throw new UserError("Settlement price is not available yet.");
   const s = sign(encodeSettlePrice(poolPda(), symbol, px.usd, expiry), key.secretKey);
@@ -218,7 +250,7 @@ export async function settleDue(): Promise<{ settled: string[]; waiting: number;
   const key = faucetKey(), signer = priceSigner();
   if (!key || !signer) return { settled: [], waiting: 0, failed: [] };
   const now = Math.floor(Date.now() / 1000);
-  const due = (await positions()).filter((p) => p.status === "open" && p.expiry <= now - 60);
+  const due = (await positions()).filter((p) => p.status === "open" && p.expiry <= now - 120);
   const c = connection();
   const mint = new PublicKey(DEVNET.testUsdcMint);
   const out = { settled: [] as string[], waiting: 0, failed: [] as string[] };
