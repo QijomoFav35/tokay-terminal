@@ -14,8 +14,8 @@
   ],
   "scripts": {
     "dev": "npm run dev --workspace=apps/web",
-    "build": "npm run build --workspace=packages/arena-client && npm run build --workspace=packages/backtest && npm run build --workspace=packages/research && npm run build --workspace=packages/venues && npm run build --workspace=packages/agents && npm run build --workspace=apps/web",
-    "test": "npm run test:client && npm run test:backtest && npm run test:research && npm run test:venues && npm run test:agents && npm run test:web",
+    "build": "npm run build --workspace=packages/arena-client && npm run build --workspace=packages/backtest && npm run build --workspace=packages/research && npm run build --workspace=packages/options && npm run build --workspace=packages/venues && npm run build --workspace=packages/agents && npm run build --workspace=apps/web",
+    "test": "npm run test:client && npm run test:backtest && npm run test:research && npm run test:options && npm run test:venues && npm run test:agents && npm run test:web",
     "typecheck": "npm run typecheck --workspace=packages/arena-client && npm run typecheck --workspace=packages/backtest && npm run typecheck --workspace=packages/agents && npm run typecheck --workspace=apps/web",
     "test:arena": "cargo test -p arena",
     "test:client": "npm run test --workspace=packages/arena-client",
@@ -32,7 +32,8 @@
     "test:research": "npm run test --workspace=packages/research",
     "agent:pay": "tsx scripts/pay-for-setup.ts",
     "test:venues": "npm run test --workspace=packages/venues",
-    "test:web": "npm run test --workspace=apps/web"
+    "test:web": "npm run test --workspace=apps/web",
+    "test:options": "npm run test --workspace=packages/options"
   },
   "engines": {
     "node": ">=22.12.0"

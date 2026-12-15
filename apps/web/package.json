@@ -27,7 +27,8 @@
     "next": "^15.1.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "viem": "^2.58.13"
+    "viem": "^2.58.13",
+    "@tokay/options": "0.1.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.0.0",

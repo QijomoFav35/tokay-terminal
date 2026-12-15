@@ -3,7 +3,7 @@
  * and account decoding. Instructions are built by hand from the program's layout so the
  * web app needs no extra dependencies.
  */
-import { createHash } from "node:crypto";
+import { Buffer } from "buffer";
 import { PublicKey, SystemProgram, SYSVAR_INSTRUCTIONS_PUBKEY, TransactionInstruction } from "@solana/web3.js";
 import nacl from "tweetnacl";
 
@@ -17,7 +17,16 @@ export const PRICE_SCALE = 100_000_000; // USD x 10^8
 export const SIDE = { call: 0, put: 1 } as const;
 export const STATUS = ["open", "settled", "refunded"] as const;
 
-const disc = (kind: "global" | "account", name: string) => createHash("sha256").update(`${kind}:${name}`).digest().subarray(0, 8);
+/** Anchor discriminators: first 8 bytes of sha256("global:<instruction>") / sha256("account:<Account>"). Checked by a test. */
+const DISC: Record<string, number[]> = {
+  "global:init_pool": [116, 233, 199, 204, 115, 159, 171, 36],
+  "global:fund_pool": [36, 57, 233, 176, 181, 20, 87, 159],
+  "global:buy": [102, 6, 61, 18, 1, 218, 235, 234],
+  "global:settle": [175, 42, 185, 87, 144, 131, 102, 212],
+  "global:refund_unsettled": [24, 76, 163, 75, 241, 208, 12, 204],
+  "account:Position": [170, 188, 143, 228, 122, 64, 247, 208],
+};
+export const disc = (kind: "global" | "account", name: string) => Buffer.from(DISC[`${kind}:${name}`]);
 
 export const poolPda = (pid = OPTIONS_PROGRAM_ID) => PublicKey.findProgramAddressSync([Buffer.from("pool")], pid)[0];
 export const vaultPda = (pool: PublicKey, pid = OPTIONS_PROGRAM_ID) => PublicKey.findProgramAddressSync([Buffer.from("vault"), pool.toBuffer()], pid)[0];

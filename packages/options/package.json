@@ -15,6 +15,11 @@
       "types": "./dist/chain.d.ts",
       "import": "./dist/chain.js",
       "default": "./dist/chain.js"
+    },
+    "./devnet": {
+      "types": "./dist/devnet.d.ts",
+      "import": "./dist/devnet.js",
+      "default": "./dist/devnet.js"
     }
   },
   "scripts": {
@@ -29,6 +34,7 @@
   },
   "dependencies": {
     "@solana/web3.js": "^1.98.0",
-    "tweetnacl": "^1.0.3"
+    "tweetnacl": "^1.0.3",
+    "buffer": "^6.0.3"
   }
 }

@@ -96,3 +96,10 @@ test("seasonalVol prices quiet hours as quiet and busy hours as busy", async () 
   assert.ok(Math.abs(busy - Math.sqrt(1e-4 * HOURS_PER_YEAR)) < 1e-9, String(busy));
   assert.equal(seasonalVol(pts.slice(0, 30), now, now + 3600), null);
 });
+
+test("hardcoded Anchor discriminators match sha256", async () => {
+  const { createHash } = await import("node:crypto");
+  const { disc } = await import("../src/chain.js");
+  for (const [k, n] of [["global", "init_pool"], ["global", "fund_pool"], ["global", "buy"], ["global", "settle"], ["global", "refund_unsettled"], ["account", "Position"]] as const)
+    assert.deepEqual([...disc(k, n)], [...createHash("sha256").update(`${k}:${n}`).digest().subarray(0, 8)]);
+});

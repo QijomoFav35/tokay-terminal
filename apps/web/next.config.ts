@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return ["/stocks", "/crypto", "/commodities", "/stablecoins", "/around-the-clock", "/markets"].map((source) => ({ source, destination: "/", permanent: false }));
   },
-  serverExternalPackages: ["@solana/web3.js", "@tokay/agents", "@tokay/arena-client", "@tokay/backtest", "@tokay/research", "@tokay/venues"],
+  serverExternalPackages: ["@solana/web3.js", "@tokay/agents", "@tokay/arena-client", "@tokay/backtest", "@tokay/options", "@tokay/research", "@tokay/venues"],
 };
 
 export default nextConfig;
