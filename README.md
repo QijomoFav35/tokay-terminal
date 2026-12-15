@@ -13,11 +13,23 @@
 
 Tokenized stocks trade around the clock on Solana, and they drift from the share they track. Since May 20, 2026, xStocks bought more than 0.5% above the perp that tracks their share did 0.90% worse than the share over the next day, and the gap shrank 88% of the time ([study](proofs/backtest/fair-value.json)). An option settled on the token would carry that drift into its payout. Tokay settles on the share.
 
+## For judges: where to check each criterion
+
+| Criterion | Where to look |
+|---|---|
+| Useful for traders | [/trade](https://tokay-terminal.onrender.com/trade): capped calls and puts on 11 US stocks at any hour, max loss shown before signing |
+| CoinGecko data at work | [How the CoinGecko API is used](#how-the-coingecko-api-is-used): perp prices in every quote, open interest on the ticket, on-chain flow on [/insights](https://tokay-terminal.onrender.com/insights) |
+| Runs end to end | [Demo cases](#demo-cases-real-runs-on-devnet) on devnet, [Run it locally](#run-it-locally), live health on [/status](https://tokay-terminal.onrender.com/status) |
+| Solana integration | [How Solana is used](#how-solana-is-used): Anchor program with on-chain signature checks, locked payouts and permissionless settlement |
+| Are the numbers right, is the risk handled | [/proof](https://tokay-terminal.onrender.com/proof) (554,540-contract replay), [Threat model](#threat-model), pool panel on /trade |
+| Design and demo | The site itself; [docs](https://tokay-terminal.onrender.com/docs) and [status](https://tokay-terminal.onrender.com/status) pages |
+
 ## Why this needs CoinGecko, Hyperliquid and Solana
 
 | Piece | What Tokay uses it for |
 |---|---|
 | CoinGecko `/derivatives` | A second, independent price for the share; quotes stop when it and Hyperliquid disagree by more than 1% |
+| CoinGecko on-chain API | Each xStock's largest Solana pool and its large trades, for the insight cards |
 | CoinGecko hourly OHLC | Seven months of xStock prices: the study showing tokens drift from the share, the reason contracts settle on the share |
 | Hyperliquid stock perps | The share's price around the clock, including nights and weekends when the exchange is closed, and its minute history for the settlement average |
 | Solana program | Holds the premiums, locks every maximum payout, checks every signed quote and price, and pays out without anyone's permission |
@@ -35,7 +47,7 @@ What building it taught:
  ───────                     ────────────                         ───────────────────────────────
  pick stock, side, strike ─► spot = median(Hyperliquid perp,
  expiry, size                CoinGecko-listed perps)
-                             vol  = hour-of-week, 60 days
+                             vol  = per hour, weekday/weekend, 60 d
                              price capped spread + markup
                              sign quote (buyer, cost, max payout,
  ◄── signed quote ────────── expiry, quote id, valid 30 s)
@@ -62,13 +74,13 @@ What building it taught:
 | Where | What |
 |---|---|
 | Trade desk | Payoff or 48-hour price chart; your open and settled contracts under the desk; delta and hourly time decay on the ticket; quick sizes; a link to any exact contract; a notice when the US market is closed; keyboard shortcuts (C/P, H/D, ←/→, 1–4, Enter, ?); an alert when one of your contracts settles |
-| Header | Wallet button on every page with your test USDC balance |
+| Header | Four main links, a More menu and a wallet button with your test USDC balance on every page |
 | [/insights](https://tokay-terminal.onrender.com/insights) | On-chain flow for each stock (see below) |
 | `/share/<contract>` | A result card for any contract, read from chain, with X and Telegram buttons; links to it preview as the card |
 | [/docs](https://tokay-terminal.onrender.com/docs) | Contract terms, pricing, settlement, risk limits, agents, the HTTP API and every on-chain address |
 | [/status](https://tokay-terminal.onrender.com/status) | Live checks of Solana, the pool vault, the signer's fee balance, the Hyperliquid feed, the CoinGecko API, settlement, agents and insights |
 | Wallets | Test USDC shows as **Tokay Test USDC (tUSDC)** with the Tokay logo (Metaplex token metadata, created by the mint authority at boot) |
-| Phone | Installs as an app from the browser (web app manifest), two-row header on small screens |
+| Phone | One menu button for every page; installs as an app from the browser (web app manifest) |
 
 ## Demo cases (real runs on devnet)
 
@@ -118,7 +130,7 @@ On devnet each agent's wallet is derived on the server from the price signer key
 ## How a price is made
 
 - **Spot** is the real share's price: the median of the Hyperliquid perp mark and any perp CoinGecko `/derivatives` lists for that stock. Quotes stop if the sources disagree by more than 1%.
-- **Volatility** is estimated for each hour of the week (weekday or weekend × hour of day) from 60 days of hourly perp prices, and summed over the hours until expiry. A quiet Sunday night prices as quiet; the US open prices as busy.
+- **Volatility** is estimated for each hour of the day, weekdays and weekends apart, from 60 days of hourly perp prices, and summed over the hours until expiry. A quiet Sunday night prices as quiet; the US open prices as busy.
 - **Price** is Black-Scholes on the capped spread, plus a volatility markup (30 points for 1h, 12.5 for 1d) and a 1% fee. The chance of payout shown to the buyer leaves the markup out, so it is the model's honest odds.
 
 ## Tested before shipping
@@ -133,7 +145,7 @@ On devnet each agent's wallet is derived on the server from the price signer key
 
 What failed and was cut is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#change-log): 1-week contracts (lost money after September) and a single all-hours volatility (odds off by 7 points). Full output: [proofs/options/pricing-replay.json](proofs/options/pricing-replay.json).
 
-Unit tests: `npm test` runs the pricing, the agents' rules and history check, the on-chain client, and the rules that decide which written insight notes are shown and which way a card leans.
+Unit tests: `npm test` runs 195 tests, including the pricing, the agents' rules and history check, the on-chain client, and the rules that decide which written insight notes are shown and which way a card leans.
 
 ## How the CoinGecko API is used
 
@@ -191,7 +203,7 @@ npm run dev                            # http://localhost:3000
 Checks:
 
 ```bash
-npm run test:options                                   # pricing, 12 tests
+npm test                                               # every TypeScript package and the site: 195 tests
 cargo build-sbf --manifest-path programs/options/Cargo.toml && cargo test -p options   # program, 19 tests
 npx tsx scripts/backtest-options.ts                    # the replay (needs COINGECKO_PRO_API_KEY)
 npx tsx scripts/options-e2e.ts                         # buy and settle on devnet (needs the devnet keys)
