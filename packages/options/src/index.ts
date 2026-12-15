@@ -80,7 +80,16 @@ export interface PricingParams {
   minFee: number;
 }
 
-export const DEFAULT_PARAMS: PricingParams = { volFloor: 0.2, volMarkup: 0.05, feeRate: 0.01, minFee: 0.05 };
+export const DEFAULT_PARAMS: PricingParams = { volFloor: 0, volMarkup: 0.05, feeRate: 0.01, minFee: 0.05 };
+
+/** Volatility markup per listed expiry, fitted on May 20 - Sep 30, 2026 only and checked on
+ * Oct 1 - Dec 15 (proofs/options/pricing-replay.json). 1-week contracts were tested and
+ * not listed: the pool lost money on them after September. */
+export const MARKUP_BY_EXPIRY = { "1h": 0.3, "1d": 0.125 } as const;
+export const LISTED_EXPIRIES = ["1h", "1d"] as const;
+
+/** Pricing parameters for a listed expiry. */
+export const paramsFor = (e: keyof typeof MARKUP_BY_EXPIRY): PricingParams => ({ ...DEFAULT_PARAMS, volMarkup: MARKUP_BY_EXPIRY[e] });
 
 export interface QuoteInput {
   side: Side;
@@ -108,6 +117,7 @@ export interface Quote {
   totalCost: number;
   maxPayout: number;
   breakeven: number;
+  /** Model chance of any payout, at the volatility estimate without markup. */
   probItm: number;
 }
 
@@ -116,7 +126,10 @@ const round = (v: number, dp = 6) => Math.round(v * 10 ** dp) / 10 ** dp;
 export function quote(q: QuoteInput, p: PricingParams = DEFAULT_PARAMS): Quote {
   if (!(q.spot > 0 && q.strike > 0 && q.width > 0 && q.hoursToExpiry > 0 && q.vol >= 0)) throw new Error("invalid quote input");
   const size = q.size ?? 1;
-  const vol = Math.max(q.vol, p.volFloor) + p.volMarkup;
+  // The price uses the marked-up volatility (the pool's charge); the odds shown to the
+  // buyer use the estimate without markup, so they are the model's honest odds.
+  const baseVol = Math.max(q.vol, p.volFloor);
+  const vol = baseVol + p.volMarkup;
   const t = q.hoursToExpiry / HOURS_PER_YEAR;
   const per = capped(q.side, q.spot, q.strike, q.width, t, vol);
   const premium = per * size;
@@ -131,7 +144,7 @@ export function quote(q: QuoteInput, p: PricingParams = DEFAULT_PARAMS): Quote {
     totalCost: round(premium + fee),
     maxPayout: round(q.width * size),
     breakeven: round(q.side === "call" ? q.strike + totalPerContract : q.strike - totalPerContract),
-    probItm: round(probItm(q.side, q.spot, q.strike, t, vol), 4),
+    probItm: round(probItm(q.side, q.spot, q.strike, t, baseVol), 4),
   };
 }
 
@@ -170,4 +183,37 @@ export function twap(points: { t: number; p: number }[], from: number, to: numbe
     area += pts[i].p * dt; span += dt;
   }
   return span > 0 ? area / span : pts[0].p;
+}
+
+/**
+ * Hour-of-week volatility. Stocks move far more in some hours (US session, the open)
+ * than others (nights, weekends), even though the perp trades 24/7. The variance of
+ * each hourly return is estimated per bucket: (weekday or weekend) x hour of day, over
+ * `lookbackHours` of (close time, price) points. The forecast variance to expiry is the
+ * sum of the bucket variances for each hour until expiry, so a 1-hour contract over a
+ * quiet Sunday night is priced on a quiet hour. Returns the equivalent annualized vol,
+ * or null when a needed bucket has fewer than `minSamples` returns.
+ */
+export function seasonalVol(points: { t: number; p: number }[], now: number, expiry: number, lookbackHours = 24 * 60, minSamples = 6): number | null {
+  const bucket = (closeT: number) => {
+    const start = closeT - 3600; // the hour the return covers
+    const day = (Math.floor(start / 86_400) + 4) % 7; // 0 = Sunday
+    const weekend = day === 0 || day === 6 ? 1 : 0;
+    return weekend * 24 + Math.floor((start % 86_400) / 3600);
+  };
+  const sum = new Array(48).fill(0), n = new Array(48).fill(0);
+  const pts = points.filter((x) => x.t <= now && x.t > now - lookbackHours * 3600).sort((a, b) => a.t - b.t);
+  for (let i = 1; i < pts.length; i++) {
+    if (pts[i].t - pts[i - 1].t !== 3600 || !(pts[i - 1].p > 0 && pts[i].p > 0)) continue;
+    const r = Math.log(pts[i].p / pts[i - 1].p), b = bucket(pts[i].t);
+    sum[b] += r * r; n[b]++;
+  }
+  let v = 0;
+  for (let close = Math.floor(now / 3600) * 3600 + 3600; close <= expiry; close += 3600) {
+    const b = bucket(close);
+    if (n[b] < minSamples) return null;
+    v += sum[b] / n[b];
+  }
+  const hours = (expiry - now) / 3600;
+  return hours > 0 && v > 0 ? Math.sqrt((v / hours) * HOURS_PER_YEAR) : null;
 }

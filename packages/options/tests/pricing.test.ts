@@ -50,7 +50,7 @@ test("ewmaVol recovers a known volatility on a deterministic path", () => {
 
 test("quote applies floor, markup and fee, and the buyer's loss is the total cost", () => {
   const q = quote({ side: "call", spot: 100, strike: 100, width: 10, hoursToExpiry: 24, vol: 0.1 });
-  assert.equal(q.quotedVol, 0.25); // floor 0.20 + markup 0.05
+  assert.equal(q.quotedVol, 0.15); // estimate 0.10 (no floor) + markup 0.05
   assert.ok(q.premium > 0 && q.premium < q.maxPayout);
   near(q.fee, Math.max(q.premium * 0.01, 0.05), 1e-6);
   near(q.totalCost, q.premium + q.fee, 1e-6);
@@ -77,4 +77,22 @@ test("expiries land on the grid and strictly after now", () => {
 test("twap weights each price by how long it held", () => {
   near(twap([{ t: 0, p: 10 }, { t: 600, p: 20 }, { t: 1800, p: 99 }], 0, 1800)!, (10 * 600 + 20 * 1200) / 1800);
   assert.equal(twap([], 0, 10), null);
+});
+
+test("seasonalVol prices quiet hours as quiet and busy hours as busy", async () => {
+  const { seasonalVol } = await import("../src/index.js");
+  // 60 days of hourly points: ±1% moves from 14:00 to 21:00 UTC on weekdays, ±0.1% otherwise.
+  const start = Date.parse("2026-01-05T00:00:00Z") / 1000; // a Monday
+  const pts = [{ t: start, p: 100 }];
+  for (let i = 1; i <= 24 * 60; i++) {
+    const s = start + (i - 1) * 3600, d = (Math.floor(s / 86_400) + 4) % 7, h = Math.floor((s % 86_400) / 3600);
+    const busy = d >= 1 && d <= 5 && h >= 14 && h < 21;
+    pts.push({ t: start + i * 3600, p: pts[i - 1].p * Math.exp((i % 2 ? 1 : -1) * (busy ? 0.01 : 0.001)) });
+  }
+  const now = start + 24 * 60 * 3600; // Monday 00:00 again
+  const quiet = seasonalVol(pts, now, now + 3600)!;
+  const busy = seasonalVol(pts, now + 15 * 3600 - 3600, now + 15 * 3600)!; // the 14:00 hour
+  assert.ok(Math.abs(quiet - Math.sqrt(1e-6 * HOURS_PER_YEAR)) < 1e-9, String(quiet));
+  assert.ok(Math.abs(busy - Math.sqrt(1e-4 * HOURS_PER_YEAR)) < 1e-9, String(busy));
+  assert.equal(seasonalVol(pts.slice(0, 30), now, now + 3600), null);
 });

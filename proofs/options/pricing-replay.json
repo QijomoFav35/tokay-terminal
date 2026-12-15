@@ -1,0 +1,680 @@
+{
+  "generatedAt": "2026-12-15T04:45:46.141Z",
+  "method": "Hourly replay. Spot and settlement: Hyperliquid perp 1h close. Volatility: hour-of-week variance (weekday/weekend x hour of day) of perp hourly returns over the prior 60 days, data up to the quote hour only. CoinGecko xStock hourly closes are loaded for the EWMA comparison and must exist for an hour to be quoted. Prices from packages/options with the parameters below. Pool result = premium + fee collected - payout. 95% intervals resample whole days.",
+  "params": {
+    "volFloor": 0,
+    "volMarkup": 0.05,
+    "feeRate": 0.01,
+    "minFee": 0.05
+  },
+  "fittedMarkupByExpiry": {
+    "1h": {
+      "markup": 0.3,
+      "trainingMarginPct": 2.103,
+      "trainingCi95": [
+        0.1394,
+        0.1471
+      ]
+    },
+    "1d": {
+      "markup": 0.125,
+      "trainingMarginPct": 3.053,
+      "trainingCi95": [
+        0.1802,
+        0.2493
+      ]
+    }
+  },
+  "firstPassAfterSplit": {
+    "overall": {
+      "contracts": 554540,
+      "poolResultPerContractUsd": 0.0795,
+      "ci95": [
+        0.0499,
+        0.1138
+      ],
+      "poolMarginPctOfPremium": 1.1656,
+      "worstDayUsdPerContract": -0.5811
+    },
+    "note": "flat 5-point markup, before fitting"
+  },
+  "splitAt": "2026-10-01T00:00:00.000Z",
+  "coverage": {
+    "NVDAx": {
+      "contracts": 131656,
+      "hoursSkipped": 560,
+      "firstHour": "2026-05-20T22:00:00.000Z"
+    },
+    "TSLAx": {
+      "contracts": 131670,
+      "hoursSkipped": 559,
+      "firstHour": "2026-05-20T22:00:00.000Z"
+    },
+    "AAPLx": {
+      "contracts": 131670,
+      "hoursSkipped": 559,
+      "firstHour": "2026-05-20T22:00:00.000Z"
+    },
+    "AMZNx": {
+      "contracts": 131670,
+      "hoursSkipped": 559,
+      "firstHour": "2026-05-20T22:00:00.000Z"
+    },
+    "METAx": {
+      "contracts": 131670,
+      "hoursSkipped": 559,
+      "firstHour": "2026-05-20T22:00:00.000Z"
+    },
+    "GOOGLx": {
+      "contracts": 131670,
+      "hoursSkipped": 559,
+      "firstHour": "2026-05-20T22:00:00.000Z"
+    },
+    "AMDx": {
+      "contracts": 131670,
+      "hoursSkipped": 559,
+      "firstHour": "2026-05-20T22:00:00.000Z"
+    },
+    "COINx": {
+      "contracts": 131670,
+      "hoursSkipped": 559,
+      "firstHour": "2026-05-20T22:00:00.000Z"
+    },
+    "HOODx": {
+      "contracts": 131670,
+      "hoursSkipped": 559,
+      "firstHour": "2026-05-20T22:00:00.000Z"
+    },
+    "CRCLx": {
+      "contracts": 131670,
+      "hoursSkipped": 559,
+      "firstHour": "2026-05-20T22:00:00.000Z"
+    },
+    "MSTRx": {
+      "contracts": 131670,
+      "hoursSkipped": 559,
+      "firstHour": "2026-05-20T22:00:00.000Z"
+    }
+  },
+  "overall": {
+    "training": {
+      "contracts": 893816,
+      "poolResultPerContractUsd": 0.1815,
+      "ci95": [
+        0.1604,
+        0.1974
+      ],
+      "poolMarginPctOfPremium": 2.5892,
+      "worstDayUsdPerContract": -0.3728
+    },
+    "after": {
+      "contracts": 554540,
+      "poolResultPerContractUsd": 0.1264,
+      "ci95": [
+        0.0963,
+        0.161
+      ],
+      "poolMarginPctOfPremium": 1.8404,
+      "worstDayUsdPerContract": -0.5307
+    }
+  },
+  "byExpiry": {
+    "1h": {
+      "training": {
+        "contracts": 447524,
+        "poolResultPerContractUsd": 0.1438,
+        "ci95": [
+          0.1394,
+          0.1471
+        ],
+        "poolMarginPctOfPremium": 2.103,
+        "worstDayUsdPerContract": 0.0551
+      },
+      "after": {
+        "contracts": 277970,
+        "poolResultPerContractUsd": 0.1286,
+        "ci95": [
+          0.1221,
+          0.1347
+        ],
+        "poolMarginPctOfPremium": 1.9148,
+        "worstDayUsdPerContract": 0.0131
+      }
+    },
+    "1d": {
+      "training": {
+        "contracts": 446292,
+        "poolResultPerContractUsd": 0.2194,
+        "ci95": [
+          0.1802,
+          0.2493
+        ],
+        "poolMarginPctOfPremium": 3.053,
+        "worstDayUsdPerContract": -0.9166
+      },
+      "after": {
+        "contracts": 276570,
+        "poolResultPerContractUsd": 0.1242,
+        "ci95": [
+          0.0594,
+          0.1833
+        ],
+        "poolMarginPctOfPremium": 1.7688,
+        "worstDayUsdPerContract": -1.0745
+      }
+    }
+  },
+  "bySide": {
+    "call": {
+      "training": {
+        "contracts": 446908,
+        "poolResultPerContractUsd": 0.1737,
+        "ci95": [
+          0.0822,
+          0.2862
+        ],
+        "poolMarginPctOfPremium": 2.5549,
+        "worstDayUsdPerContract": -1.7578
+      },
+      "after": {
+        "contracts": 277270,
+        "poolResultPerContractUsd": 0.2358,
+        "ci95": [
+          0.1048,
+          0.3479
+        ],
+        "poolMarginPctOfPremium": 3.5408,
+        "worstDayUsdPerContract": -1.6495
+      }
+    },
+    "put": {
+      "training": {
+        "contracts": 446908,
+        "poolResultPerContractUsd": 0.1893,
+        "ci95": [
+          0.0654,
+          0.2823
+        ],
+        "poolMarginPctOfPremium": 2.6215,
+        "worstDayUsdPerContract": -2.6251
+      },
+      "after": {
+        "contracts": 277270,
+        "poolResultPerContractUsd": 0.0169,
+        "ci95": [
+          -0.129,
+          0.188
+        ],
+        "poolMarginPctOfPremium": 0.2395,
+        "worstDayUsdPerContract": -2.8374
+      }
+    }
+  },
+  "byMoneyness": {
+    "far OTM": {
+      "training": {
+        "contracts": 255376,
+        "poolResultPerContractUsd": 0.0697,
+        "ci95": [
+          0.0568,
+          0.0809
+        ],
+        "poolMarginPctOfPremium": 61.7763,
+        "worstDayUsdPerContract": -0.2578
+      },
+      "after": {
+        "contracts": 158440,
+        "poolResultPerContractUsd": 0.0373,
+        "ci95": [
+          0.0174,
+          0.0588
+        ],
+        "poolMarginPctOfPremium": 38.0742,
+        "worstDayUsdPerContract": -0.4757
+      }
+    },
+    "OTM": {
+      "training": {
+        "contracts": 127688,
+        "poolResultPerContractUsd": 0.2108,
+        "ci95": [
+          0.158,
+          0.252
+        ],
+        "poolMarginPctOfPremium": 37.7695,
+        "worstDayUsdPerContract": -1.0558
+      },
+      "after": {
+        "contracts": 79259,
+        "poolResultPerContractUsd": 0.0933,
+        "ci95": [
+          0.0166,
+          0.1773
+        ],
+        "poolMarginPctOfPremium": 19.1956,
+        "worstDayUsdPerContract": -1.5006
+      }
+    },
+    "ATM": {
+      "training": {
+        "contracts": 127688,
+        "poolResultPerContractUsd": 0.5815,
+        "ci95": [
+          0.497,
+          0.6434
+        ],
+        "poolMarginPctOfPremium": 31.7179,
+        "worstDayUsdPerContract": -1.1932
+      },
+      "after": {
+        "contracts": 79142,
+        "poolResultPerContractUsd": 0.3668,
+        "ci95": [
+          0.2497,
+          0.4932
+        ],
+        "poolMarginPctOfPremium": 21.7412,
+        "worstDayUsdPerContract": -1.5541
+      }
+    },
+    "ITM": {
+      "training": {
+        "contracts": 383064,
+        "poolResultPerContractUsd": 0.113,
+        "ci95": [
+          0.0966,
+          0.1274
+        ],
+        "poolMarginPctOfPremium": 0.7297,
+        "worstDayUsdPerContract": -0.0666
+      },
+      "after": {
+        "contracts": 237699,
+        "poolResultPerContractUsd": 0.1167,
+        "ci95": [
+          0.0997,
+          0.1374
+        ],
+        "poolMarginPctOfPremium": 0.7663,
+        "worstDayUsdPerContract": -0.0675
+      }
+    }
+  },
+  "bySymbol": {
+    "NVDAx": {
+      "training": {
+        "contracts": 81256,
+        "poolResultPerContractUsd": 0.1444,
+        "ci95": [
+          0.1269,
+          0.1556
+        ],
+        "poolMarginPctOfPremium": 2.7465,
+        "worstDayUsdPerContract": -0.2895
+      },
+      "after": {
+        "contracts": 50400,
+        "poolResultPerContractUsd": 0.0453,
+        "ci95": [
+          0.0043,
+          0.0878
+        ],
+        "poolMarginPctOfPremium": 0.9944,
+        "worstDayUsdPerContract": -1.0511
+      }
+    },
+    "TSLAx": {
+      "training": {
+        "contracts": 81256,
+        "poolResultPerContractUsd": 0.1816,
+        "ci95": [
+          0.1357,
+          0.2295
+        ],
+        "poolMarginPctOfPremium": 1.9909,
+        "worstDayUsdPerContract": -1.4194
+      },
+      "after": {
+        "contracts": 50414,
+        "poolResultPerContractUsd": 0.1746,
+        "ci95": [
+          0.0979,
+          0.246
+        ],
+        "poolMarginPctOfPremium": 1.8581,
+        "worstDayUsdPerContract": -1.5091
+      }
+    },
+    "AAPLx": {
+      "training": {
+        "contracts": 81256,
+        "poolResultPerContractUsd": 0.186,
+        "ci95": [
+          0.1639,
+          0.2013
+        ],
+        "poolMarginPctOfPremium": 2.4144,
+        "worstDayUsdPerContract": -0.4421
+      },
+      "after": {
+        "contracts": 50414,
+        "poolResultPerContractUsd": 0.1854,
+        "ci95": [
+          0.157,
+          0.2061
+        ],
+        "poolMarginPctOfPremium": 2.2003,
+        "worstDayUsdPerContract": -0.4549
+      }
+    },
+    "AMZNx": {
+      "training": {
+        "contracts": 81256,
+        "poolResultPerContractUsd": 0.1514,
+        "ci95": [
+          0.1364,
+          0.1639
+        ],
+        "poolMarginPctOfPremium": 2.4437,
+        "worstDayUsdPerContract": -0.1032
+      },
+      "after": {
+        "contracts": 50414,
+        "poolResultPerContractUsd": 0.1283,
+        "ci95": [
+          0.0931,
+          0.1586
+        ],
+        "poolMarginPctOfPremium": 2.0437,
+        "worstDayUsdPerContract": -0.439
+      }
+    },
+    "METAx": {
+      "training": {
+        "contracts": 81256,
+        "poolResultPerContractUsd": 0.2957,
+        "ci95": [
+          0.2101,
+          0.3565
+        ],
+        "poolMarginPctOfPremium": 1.956,
+        "worstDayUsdPerContract": -1.7555
+      },
+      "after": {
+        "contracts": 50414,
+        "poolResultPerContractUsd": 0.3548,
+        "ci95": [
+          0.2749,
+          0.4273
+        ],
+        "poolMarginPctOfPremium": 2.1875,
+        "worstDayUsdPerContract": -1.6205
+      }
+    },
+    "GOOGLx": {
+      "training": {
+        "contracts": 81256,
+        "poolResultPerContractUsd": 0.1998,
+        "ci95": [
+          0.1718,
+          0.2216
+        ],
+        "poolMarginPctOfPremium": 2.3229,
+        "worstDayUsdPerContract": -0.6447
+      },
+      "after": {
+        "contracts": 50414,
+        "poolResultPerContractUsd": 0.14,
+        "ci95": [
+          0.1144,
+          0.1654
+        ],
+        "poolMarginPctOfPremium": 1.8767,
+        "worstDayUsdPerContract": -0.3557
+      }
+    },
+    "AMDx": {
+      "training": {
+        "contracts": 81256,
+        "poolResultPerContractUsd": 0.4254,
+        "ci95": [
+          0.3358,
+          0.5021
+        ],
+        "poolMarginPctOfPremium": 3.2499,
+        "worstDayUsdPerContract": -1.7068
+      },
+      "after": {
+        "contracts": 50414,
+        "poolResultPerContractUsd": 0.0486,
+        "ci95": [
+          -0.0872,
+          0.2177
+        ],
+        "poolMarginPctOfPremium": 0.38,
+        "worstDayUsdPerContract": -2.8389
+      }
+    },
+    "COINx": {
+      "training": {
+        "contracts": 81256,
+        "poolResultPerContractUsd": 0.1309,
+        "ci95": [
+          0.1023,
+          0.1618
+        ],
+        "poolMarginPctOfPremium": 3.0525,
+        "worstDayUsdPerContract": -0.4573
+      },
+      "after": {
+        "contracts": 50414,
+        "poolResultPerContractUsd": 0.0816,
+        "ci95": [
+          0.0488,
+          0.1093
+        ],
+        "poolMarginPctOfPremium": 2.3116,
+        "worstDayUsdPerContract": -0.3768
+      }
+    },
+    "HOODx": {
+      "training": {
+        "contracts": 81256,
+        "poolResultPerContractUsd": 0.1054,
+        "ci95": [
+          0.0895,
+          0.127
+        ],
+        "poolMarginPctOfPremium": 3.9281,
+        "worstDayUsdPerContract": -0.5035
+      },
+      "after": {
+        "contracts": 50414,
+        "poolResultPerContractUsd": 0.0836,
+        "ci95": [
+          0.0653,
+          0.0999
+        ],
+        "poolMarginPctOfPremium": 3.8446,
+        "worstDayUsdPerContract": -0.268
+      }
+    },
+    "CRCLx": {
+      "training": {
+        "contracts": 81256,
+        "poolResultPerContractUsd": 0.0848,
+        "ci95": [
+          0.063,
+          0.1032
+        ],
+        "poolMarginPctOfPremium": 4.1145,
+        "worstDayUsdPerContract": -0.3834
+      },
+      "after": {
+        "contracts": 50414,
+        "poolResultPerContractUsd": 0.0782,
+        "ci95": [
+          0.0608,
+          0.0919
+        ],
+        "poolMarginPctOfPremium": 4.5193,
+        "worstDayUsdPerContract": -0.3199
+      }
+    },
+    "MSTRx": {
+      "training": {
+        "contracts": 81256,
+        "poolResultPerContractUsd": 0.0916,
+        "ci95": [
+          0.058,
+          0.1194
+        ],
+        "poolMarginPctOfPremium": 3.0441,
+        "worstDayUsdPerContract": -0.6174
+      },
+      "after": {
+        "contracts": 50414,
+        "poolResultPerContractUsd": 0.0699,
+        "ci95": [
+          0.0401,
+          0.0951
+        ],
+        "poolMarginPctOfPremium": 2.3441,
+        "worstDayUsdPerContract": -0.3663
+      }
+    }
+  },
+  "volSource": "perp",
+  "volModel": "seasonal",
+  "calibrationTraining": [
+    {
+      "bucket": "0-10%",
+      "contracts": 330474,
+      "predictedPct": 0.528,
+      "actualPct": 0.6073
+    },
+    {
+      "bucket": "10-20%",
+      "contracts": 34051,
+      "predictedPct": 14.784,
+      "actualPct": 11.5415
+    },
+    {
+      "bucket": "20-30%",
+      "contracts": 15498,
+      "predictedPct": 24.7166,
+      "actualPct": 21.635
+    },
+    {
+      "bucket": "30-40%",
+      "contracts": 23773,
+      "predictedPct": 34.4856,
+      "actualPct": 30.5725
+    },
+    {
+      "bucket": "40-50%",
+      "contracts": 43068,
+      "predictedPct": 46.5995,
+      "actualPct": 44.7246
+    },
+    {
+      "bucket": "50-60%",
+      "contracts": 43139,
+      "predictedPct": 53.391,
+      "actualPct": 54.941
+    },
+    {
+      "bucket": "60-70%",
+      "contracts": 23764,
+      "predictedPct": 65.5056,
+      "actualPct": 69.1929
+    },
+    {
+      "bucket": "70-80%",
+      "contracts": 15498,
+      "predictedPct": 75.2667,
+      "actualPct": 78.1585
+    },
+    {
+      "bucket": "80-90%",
+      "contracts": 34047,
+      "predictedPct": 85.2078,
+      "actualPct": 88.4131
+    },
+    {
+      "bucket": "90-100%",
+      "contracts": 330504,
+      "predictedPct": 99.4711,
+      "actualPct": 99.3885
+    }
+  ],
+  "calibrationAfter": [
+    {
+      "bucket": "0-10%",
+      "contracts": 212584,
+      "predictedPct": 0.6497,
+      "actualPct": 1.1323
+    },
+    {
+      "bucket": "10-20%",
+      "contracts": 14214,
+      "predictedPct": 14.1575,
+      "actualPct": 14.0073
+    },
+    {
+      "bucket": "20-30%",
+      "contracts": 12092,
+      "predictedPct": 25.5191,
+      "actualPct": 24.3798
+    },
+    {
+      "bucket": "30-40%",
+      "contracts": 13042,
+      "predictedPct": 34.2603,
+      "actualPct": 33.1698
+    },
+    {
+      "bucket": "40-50%",
+      "contracts": 25320,
+      "predictedPct": 46.5192,
+      "actualPct": 44.6643
+    },
+    {
+      "bucket": "50-60%",
+      "contracts": 25343,
+      "predictedPct": 53.4725,
+      "actualPct": 54.9264
+    },
+    {
+      "bucket": "60-70%",
+      "contracts": 13039,
+      "predictedPct": 65.7287,
+      "actualPct": 66.6002
+    },
+    {
+      "bucket": "70-80%",
+      "contracts": 12099,
+      "predictedPct": 74.4709,
+      "actualPct": 75.4856
+    },
+    {
+      "bucket": "80-90%",
+      "contracts": 14201,
+      "predictedPct": 85.8324,
+      "actualPct": 85.8954
+    },
+    {
+      "bucket": "90-100%",
+      "contracts": 212606,
+      "predictedPct": 99.3493,
+      "actualPct": 98.8641
+    }
+  ],
+  "shipGate": {
+    "poolNonNegativeAfter": true,
+    "poolNonNegativeEachExpiryAfter": true,
+    "maxCalibrationErrorPts": 1.8549,
+    "calibrationWithin5Pts": true,
+    "passed": true
+  }
+}

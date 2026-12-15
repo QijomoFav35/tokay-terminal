@@ -10,7 +10,7 @@ Options on NVDA, TSLA and the other xStocks, 24/7 on Solana devnet. The most a b
 
 1. Opens the site. No sign-in. The trade ticket is the home page.
 2. Connects a Solana wallet on devnet and presses "Get test USDC": 1,000 test USDC and a little devnet SOL arrive.
-3. Picks a stock, call or put, a strike and an expiry (1 hour, 1 day or 1 week). Sees price, most they can lose, most they can win, breakeven and a payoff chart.
+3. Picks a stock, call or put, a strike and an expiry (1 hour or 1 day). Sees price, most they can lose, most they can win, breakeven and a payoff chart.
 4. Presses Buy and signs. The premium moves into the pool vault; a position account records the contract.
 5. At expiry anyone can settle it. The program checks a signed settlement price and pays the buyer from the vault.
 6. Portfolio shows open and settled positions, each linked to its devnet transaction. Proof shows how the prices were tested.
@@ -20,7 +20,7 @@ Options on NVDA, TSLA and the other xStocks, 24/7 on Solana devnet. The most a b
 - **European, cash settled in test USDC, no delivery.**
 - **Every contract is a capped spread, not a naked option.** A call pays `min(max(S - K, 0), W)`; a put pays `min(max(K - S, 0), W)`, where `W` is the cap width (default 10% of strike). Reason: the pool locks the full maximum payout when the contract opens, so the pool can never owe more than it holds. Both sides have defined risk. The ticket says "capped call" and shows the cap.
 - **Underlyings:** the 11 xStocks with a Hyperliquid perp. The 3 without one are not listed, because there is no real-share price to settle on.
-- **Expiries:** 1h, 1d, 1w, on fixed grid times (top of the hour, 20:00 UTC daily, Friday 20:00 UTC weekly) so contracts share settlement prices.
+- **Expiries:** 1h and 1d, on fixed grid times (top of the hour, 20:00 UTC daily) so contracts share settlement prices. 1-week contracts were tested and cut (see the change log).
 - **Strikes:** a grid around fair value (±2%, ±5%, ±10%, at the money), rounded.
 - **Settlement price:** time-weighted average of fair value over the 30 minutes before expiry. Fair value = median of the Hyperliquid perp mark and any CoinGecko-listed perp, as today.
 
@@ -45,7 +45,8 @@ programs/options   Anchor program on devnet
 ### Pricing (packages/options)
 
 - Black-Scholes value of the spread: `V(K) - V(K+W)` for calls, `P(K) - P(K-W)` for puts, rates at zero.
-- Volatility: hourly realized volatility from CoinGecko history, EWMA (λ = 0.94), annualized, with a floor (20%) and a markup (+5 vol points) that is the pool's edge.
+- Volatility: hour-of-week volatility. The variance of hourly returns is estimated separately for each hour of the day, on weekdays and on weekends, over the prior 60 days of the perp that settles the contract. The forecast to expiry adds up the variance of each hour until expiry, so a quiet Sunday night is priced as quiet and the US open as busy. A markup per expiry is the pool's edge: +30 vol points for 1h, +12.5 for 1d, fitted on training months only.
+- Odds shown to the buyer use the estimate without the markup, so they are the model's honest odds, not the priced ones.
 - Fee: 1% of premium, minimum 0.05 test USDC.
 - Spot: live fair value. A quote is refused when fair value is missing, older than 60 s, or the two sources disagree by more than 1%.
 - Output: premium, max payout, breakeven, Greeks for display.
@@ -119,3 +120,13 @@ The xStock screener as home, the desk, the Jupiter buy and bracket, the Hyperliq
 - Devnet only. No real-money transactions are signed or sent.
 - No secrets in Git. Commits under QijomoFav35 only, checked before every push for attribution and secrets. No force pushes.
 - No figure on the site that was not produced by code in this repo.
+
+## Change log
+
+**Pricing, after the first replay (Dec 15, 2026).** Results in `proofs/options/pricing-replay.json`; training May 20 – Sep 30, checked Oct 1 – Dec 15.
+
+1. Flat +5 point markup with EWMA volatility on CoinGecko closes failed the gate: the pool lost 0.35 per 1-week contract after September.
+2. Markups were then fitted per expiry on training months only (smallest giving a 3% margin with the 95% interval above zero). 1-week contracts still lost after September. Cut from the product.
+3. With 1h and 1d only, the pool made money in both periods, but the odds were off by 7 points near the money: the model expected bigger moves than happened. A lower volatility floor and switching to perp closes did not fix it (training error 8.6–8.7 points). Cause: the perp trades 24/7 but stocks barely move at night and on weekends, and one volatility number for every hour overstates quiet hours.
+4. Replaced with hour-of-week volatility (above). Training error fell to 3.9 points and the months after to 1.9; the pool made 0.13 per contract after September (95% interval 0.10 to 0.16), positive for both expiries. 1-week was retested on this model: profitable in training, −0.14 after (interval −0.34 to 0.06). Stays cut.
+5. Volatility floor removed (0): with hour-of-week estimates a quiet hour should price as quiet.
