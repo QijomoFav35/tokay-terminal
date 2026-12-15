@@ -12,6 +12,7 @@ import { explorer } from "@/components/DevnetWallet";
 import { LiveFeed } from "@/components/LiveFeed";
 import { PoolStrip } from "@/components/PoolStrip";
 import { PriceChart } from "@/components/PriceChart";
+import { Tick } from "@/components/Tick";
 
 type Side = "call" | "put";
 type Expiry = "1h" | "1d";
@@ -143,7 +144,7 @@ export function TradeClient() {
             <button key={m.symbol} className={`op-mkt ${m.symbol === symbol ? "on" : ""}`} onClick={() => { setSymbol(m.symbol); setStrike(null); }} aria-pressed={m.symbol === symbol}>
               <TokenIcon symbol={m.symbol} src={`/logos/${m.symbol}.png`} size={28} />
               <span className="op-mkt-name"><b>{m.underlying}</b><small>{m.name}</small></span>
-              <span className="op-mkt-px tabular-nums">{m.symbol === symbol && chain?.symbol === symbol ? usd(chain.spot.usd) : m.spot ? usd(m.spot.usd) : "–"}</span>
+              {(() => { const v = m.symbol === symbol && chain?.symbol === symbol ? chain.spot.usd : m.spot?.usd ?? null; return <Tick className="op-mkt-px tabular-nums" value={v} text={v === null ? "–" : usd(v)} />; })()}
             </button>
           ))}
         </aside>
@@ -153,7 +154,7 @@ export function TradeClient() {
             <div>
               <div className="op-title">{market?.name ?? symbol} <span className="op-muted">{market?.underlying}</span></div>
               <div className="op-muted op-small">
-                Real-share price {chain ? <b className="tabular-nums">{usd(chain.spot.usd)}</b> : "…"} from {chain?.spot.sources.map((s) => s.venue).join(" and ") ?? "…"}
+                Real-share price {chain ? <b><Tick className="tabular-nums" value={chain.spot.usd} text={usd(chain.spot.usd)} /></b> : "…"} from {chain?.spot.sources.map((s) => s.venue).join(" and ") ?? "…"}
               </div>
               <div className="op-muted op-small">Volatility and venue prices: <a className="underline" href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko API</a></div>
               {perps?.symbol === symbol && perps.venues.length > 0 && (

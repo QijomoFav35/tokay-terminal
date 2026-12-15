@@ -110,8 +110,16 @@
   .op-calib-row { grid-template-columns: 56px 1fr; }
   .op-calib-row > span:last-child { grid-column: 1 / -1; }
 }
+.op-tick { border-radius: 4px; }
+.op-tick-up { background: #e3f4ec; color: var(--long); }
+.op-tick-down { background: #fbe9eb; color: var(--short); }
 @media (prefers-reduced-motion: no-preference) {
-  .op-seg button, .op-strikes button, .op-mkt { transition: background-color 0.15s, color 0.15s; }
+  .op-seg button, .op-strikes button, .op-mkt, .op-quick button, .op-view button, .op-chips button { transition: background-color 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s; }
+  .op-tick { transition: background-color 0.3s ease-out, color 0.3s ease-out; }
+  .op-ease { transition: d 0.18s ease-out, cx 0.18s ease-out, cy 0.18s ease-out; }
+  .op-buy, .tk-trade, .ld-btn { transition: background-color 0.15s, transform 0.1s; }
+  .op-buy:active:not(:disabled), .tk-trade:active, .ld-btn:active { transform: scale(0.99); }
+  .op-dim { transition: opacity 0.15s; }
 }
 .op-agent-cell { min-width: 260px; white-space: normal !important; }
 .op-wrap-text { white-space: normal !important; max-width: 380px; line-height: 1.45; }
@@ -147,7 +155,7 @@
 .op-out.failed { background: #fbecee; color: var(--short); }
 @media (max-width: 860px) { .op-live-cols { grid-template-columns: 1fr; } }
 
-.op-dim { opacity: 0.55; transition: opacity 0.15s; }
+.op-dim { opacity: 0.6; }
 .op-pool { display: grid; gap: 12px; padding: 16px 18px; }
 .op-pool-nums { display: flex; flex-wrap: wrap; gap: 8px 28px; }
 .op-pool-nums div { display: grid; }
