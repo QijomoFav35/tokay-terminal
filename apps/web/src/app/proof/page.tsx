@@ -3,6 +3,9 @@ import { join } from "node:path";
 import Link from "next/link";
 import "../options.css";
 
+// Rendered on every request and sent as no-store, so no shared cache (ISP, proxy, CDN) can serve an old version.
+export const dynamic = "force-dynamic";
+
 export const metadata = { title: "Tokay · how the prices were tested" };
 
 type Sum = { contracts: number; poolResultPerContractUsd: number; ci95: [number, number]; poolMarginPctOfPremium: number | null };

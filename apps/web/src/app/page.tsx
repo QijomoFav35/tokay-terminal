@@ -5,6 +5,9 @@ import { LiveFeed } from "@/components/LiveFeed";
 import "./options.css";
 import "./landing.css";
 
+// Rendered on every request and sent as no-store, so no shared cache (ISP, proxy, CDN) can serve an old version.
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Tokay · options on the real share price",
   description: "Calls and puts on NVIDIA, Tesla and nine more stocks, 24/7 on Solana devnet. The most you can lose is what you pay. Every contract settles on the real share price, never on the token.",
