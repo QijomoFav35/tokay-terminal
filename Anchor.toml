@@ -6,13 +6,15 @@ skip-lint = false
 
 [programs.localnet]
 arena = "7HdBHzeRpE1s2RH9AGXXwdHHGnjpvH37obYUZuwhB3Gd"
+options = "8N1ih8irEuAST5UX3StAA7HzucSdgHu5n9KHSwenWGJj"
 
 [programs.devnet]
 arena = "7HdBHzeRpE1s2RH9AGXXwdHHGnjpvH37obYUZuwhB3Gd"
+options = "8N1ih8irEuAST5UX3StAA7HzucSdgHu5n9KHSwenWGJj"
 
 [provider]
 cluster = "devnet"
 wallet = "~/.config/solana/id.json"
 
 [scripts]
-test = "cargo test -p arena"
+test = "cargo test -p arena && cargo test -p options"

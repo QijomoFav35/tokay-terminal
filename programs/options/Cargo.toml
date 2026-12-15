@@ -1,0 +1,42 @@
+[package]
+name = "options"
+version = "0.1.0"
+description = "Tokay options: capped calls and puts on xStocks, settled on the real-share price"
+edition.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "options"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+
+[dependencies]
+anchor-lang = "1.2.2"
+anchor-spl = { version = "1.2.2", default-features = false, features = ["token", "token_2022", "solana-v3"] }
+solana-instructions-sysvar = "3"
+solana-sdk-ids = "3"
+
+[dev-dependencies]
+litesvm = { version = "0.15.0", features = ["precompiles"] }
+solana-message = "4"
+solana-transaction = "4"
+solana-signer = "3"
+solana-keypair = "3"
+ed25519-dalek = "2"
+solana-clock = "3"
+spl-token-interface = "2"
+solana-program-pack = "3"
+solana-program-option = "3"
+solana-account = "4"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
