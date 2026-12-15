@@ -5,5 +5,7 @@ export async function register() {
     startSettler();
     const { startAgents } = await import("./lib/agents-server");
     startAgents();
+    const { ensureTokenMetadata } = await import("./lib/token-metadata");
+    ensureTokenMetadata().catch((e) => console.error("[token] metadata", e instanceof Error ? e.message : e));
   }
 }

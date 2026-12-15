@@ -1,0 +1,7 @@
+{
+  "name": "Tokay Test USDC",
+  "symbol": "tUSDC",
+  "description": "Test USDC for Tokay options on Solana devnet. It has no value and only works on devnet.",
+  "image": "https://tokay-terminal.onrender.com/token/tusdc.png",
+  "external_url": "https://tokay-terminal.onrender.com/trade"
+}
