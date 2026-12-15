@@ -15,6 +15,7 @@ import { PriceChart } from "@/components/PriceChart";
 import { Tick } from "@/components/Tick";
 import { MyPositions } from "@/components/MyPositions";
 import { quote as model } from "@tokay/options";
+import { Activity, ArrowUpRight, BarChart3, Gift, Keyboard, Link2, Moon } from "lucide-react";
 
 type Side = "call" | "put";
 type Expiry = "1h" | "1d";
@@ -220,16 +221,11 @@ export function TradeClient() {
           <div className="op-head">
             <div>
               <div className="op-title">{market?.name ?? symbol} <span className="op-muted">{market?.underlying}</span></div>
-              <div className="op-muted op-small">
-                Real-share price {chain ? <b><Tick className="tabular-nums" value={chain.spot.usd} text={usd(chain.spot.usd)} /></b> : "…"} from {chain?.spot.sources.map((s) => s.venue).join(" and ") ?? "…"}
+              <div className="op-meta">
+                <span title={`Real-share price from ${chain?.spot.sources.map((x) => x.venue).join(" and ") ?? "…"}`}><Activity aria-hidden />{chain ? <b><Tick className="tabular-nums" value={chain.spot.usd} text={usd(chain.spot.usd)} /></b> : "…"} share price</span>
+                {perps?.symbol === symbol && perps.venues.length > 0 && <span title={perps.venues.map((v) => `${v.venue}: ${v.funding > 0 ? "longs pay" : v.funding < 0 ? "shorts pay" : "flat"}`).join(", ")}><BarChart3 aria-hidden />${(perps.venues.reduce((x, v) => x + v.openInterestUsd, 0) / 1e6).toFixed(0)}M perp OI</span>}
+                <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer" className="op-cg">Data: CoinGecko API</a>
               </div>
-              <div className="op-muted op-small">Volatility and venue prices: <a className="underline" href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko API</a></div>
-              {perps?.symbol === symbol && perps.venues.length > 0 && (
-                <div className="op-muted op-small">
-                  Perps on CoinGecko: ${(perps.venues.reduce((a, v) => a + v.openInterestUsd, 0) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 1 })}M open interest across {perps.venues.map((v) => v.venue).join(", ")}
-                  {" · "}{perps.venues.map((v) => `${v.venue}: ${v.funding > 0 ? "longs pay" : v.funding < 0 ? "shorts pay" : "flat"}`).join(", ")}
-                </div>
-              )}
             </div>
             <div className="op-seg" role="group" aria-label="Expiry">
               {(["1h", "1d"] as Expiry[]).map((e) => (
@@ -241,7 +237,7 @@ export function TradeClient() {
           <div className="op-view" role="group" aria-label="Chart">
             {(["payoff", "price"] as const).map((v) => <button key={v} className={view === v ? "on" : ""} onClick={() => setView(v)} aria-pressed={view === v}>{v === "payoff" ? "Payoff" : "Price, 48 h"}</button>)}
           </div>
-          {!session && <div className="op-session">US stock market closed. The real share isn&apos;t trading; prices follow the stock perps, using volatility measured for this hour on past weekdays or weekends.</div>}
+          {!session && <div className="op-session" title="Prices follow the stock perps, with volatility measured for this hour on past weekdays or weekends."><Moon aria-hidden size={14} /> US market closed · priced from the perps</div>}
           {chainError && <div className="op-alert">{chainError}</div>}
           {view === "price" ? (chain ? <PriceChart symbol={symbol} spot={chain.spot.usd} /> : <div className="op-chart op-skeleton" />) : contract && chain ? (
             <div className={reloading ? "op-dim" : ""}><PayoffChart side={side} strike={contract.strike} width={contract.width} cost={contract.totalCost} maxPayout={contract.maxPayout} spot={chain.spot.usd} size={size} /></div>
@@ -288,11 +284,11 @@ export function TradeClient() {
             </dl>
           ) : <div className="op-facts op-skeleton" style={{ height: 210 }} />}
 
-          {contract && <button className="op-link op-small op-share" onClick={share}>{copied ? "Link copied" : "Copy link to this contract"}</button>}
+          {contract && <button className="op-link op-small op-share" onClick={share}><Link2 aria-hidden size={14} /> {copied ? "Copied" : "Share contract"}</button>}
           {!connected ? (
             <>
               <button className="op-buy" onClick={() => setVisible(true)}>Connect wallet</button>
-              <div className="op-wallet op-small op-muted">Connect to claim 1,000 free test USDC, then buy.</div>
+              <div className="op-wallet op-small op-muted"><Gift aria-hidden size={14} /> 1,000 free test USDC after you connect</div>
             </>
           ) : cantAfford || balance === 0 ? (
             <button className="op-buy" onClick={getTestUsdc} disabled={busy !== null}>{busy === "faucet" ? "Sending…" : "Get 1,000 test USDC"}</button>
@@ -314,7 +310,7 @@ export function TradeClient() {
             </div>
           )}
           {spotMint?.symbol === symbol && (
-            <p className="op-small op-muted">Want the token itself? <a className="underline" href={`https://jup.ag/swap/USDC-${spotMint.mint}`} target="_blank" rel="noreferrer">Buy {symbol} on Jupiter</a> (mainnet, real money).</p>
+            <a className="op-jup" href={`https://jup.ag/swap/USDC-${spotMint.mint}`} target="_blank" rel="noreferrer" title="Opens Jupiter on mainnet: real money">Spot {symbol} on Jupiter <ArrowUpRight aria-hidden size={14} /></a>
           )}
           <details className="op-notes">
           <summary>Pricing and risk notes</summary>
@@ -336,7 +332,7 @@ export function TradeClient() {
           </div>
         </div>
       )}
-      <p className="op-small op-muted op-keys"><button className="op-link" onClick={() => setHelp(true)}>Keyboard shortcuts</button> · press ?</p>
+      <p className="op-small op-muted op-keys"><button className="op-link" onClick={() => setHelp(true)}><Keyboard aria-hidden size={14} /> Shortcuts</button></p>
       <MyPositions refreshKey={bought} />
       <PoolStrip />
       <LiveFeed compact />

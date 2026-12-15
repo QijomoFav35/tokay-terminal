@@ -253,3 +253,17 @@
 .op-keys { margin: -8px 0 0; text-align: right; }
 @media (max-width: 760px) { .op-keys { display: none; } }
 @media (prefers-reduced-motion: no-preference) { .op-toast { animation: lf-in 0.25s ease-out; } }
+.op-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 13px; color: var(--muted); margin-top: 4px; }
+.op-meta span { display: inline-flex; align-items: center; gap: 5px; }
+.op-meta svg { width: 14px; height: 14px; color: #7c3aed; }
+.op-meta b { color: var(--ink); }
+.op-cg { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+.op-session { display: inline-flex; align-items: center; gap: 6px; }
+.op-wallet { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.op-jup { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); text-decoration: none; justify-self: start; }
+.op-jup:hover { color: var(--ink); }
+.op-share, .op-keys button { display: inline-flex; align-items: center; gap: 5px; }
+.op-pool-nums div { display: grid; grid-template-columns: auto 1fr; column-gap: 9px; align-items: center; }
+.op-pool-nums svg { grid-row: span 2; width: 30px; height: 30px; padding: 6px; border-radius: 9px; background: #f3eefe; color: #7c3aed; }
+.in-stats dt { display: inline-flex; align-items: center; gap: 5px; }
+.in-stats dt svg { width: 13px; height: 13px; color: #7c3aed; }

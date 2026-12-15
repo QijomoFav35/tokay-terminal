@@ -29,44 +29,23 @@
 }
 @keyframes hd-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
-/* Morphing menu: a pill that grows into its own panel and shrinks back. */
-.mm { position: relative; }
-@media (min-width: 861px) { .hd-mobile { display: none; } }
-.mm-pill { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.08); color: #e7eaee; font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-.mm-pill:hover, .mm-pill.on { background: rgba(255, 255, 255, 0.14); color: #fff; }
-.mm-left .mm-pill { border-color: transparent; background: none; border-radius: 10px; color: #aab1bd; }
-.mm-left .mm-pill:hover, .mm-left .mm-pill.on { background: rgba(255, 255, 255, 0.1); color: #fff; }
-.mm-panel { position: absolute; top: 0; z-index: 5; min-width: 220px; padding: 0 0 10px; border-radius: 20px; background: #d9f8ea; color: #0b2a1d; box-shadow: 0 22px 50px rgba(5, 10, 8, 0.35); display: grid; }
-.mm-right .mm-panel { right: 0; transform-origin: top right; }
-.mm-left .mm-panel { left: 0; transform-origin: top left; }
-.mm-panel .mm-pill.mm-in { background: none; border-color: transparent; color: #2c5442; font-size: 13.5px; height: 40px; }
-.mm-right .mm-in { justify-self: end; }
-.mm-left .mm-in { justify-self: start; }
-.mm-items { display: grid; padding: 0 8px; }
+/* Morphing menu: the pill springs open downward into a card (motion in MorphMenu.tsx). */
+.mm { position: relative; height: 38px; width: var(--mm-w, 104px); flex: none; }
+.mm-left { --mm-w: 98px; }
+.mm-shell { position: absolute; top: 0; z-index: 5; overflow: hidden; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); display: grid; }
+.mm-right .mm-shell { right: 0; justify-items: end; }
+.mm-left .mm-shell { left: 0; justify-items: start; border-color: transparent; background: none; }
+.mm-shell.on { background: rgba(255, 255, 255, 0.1); }
+.mm-shell.open { background: #d9f8ea; border-color: #d9f8ea; box-shadow: 0 22px 50px rgba(5, 10, 8, 0.35); min-width: 220px; padding-bottom: 10px; }
+.mm-pill { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 0; background: none; color: #e7eaee; font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.mm-left .mm-pill { color: #aab1bd; font-weight: 550; }
+.mm-left .mm-shell:not(.open):hover .mm-pill, .mm-shell.on .mm-pill { color: #fff; }
+.mm-shell.open .mm-pill { color: #2c5442; font-size: 13.5px; }
+.mm-items { display: grid; width: 100%; padding: 0 8px; }
 .mm-items a { display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 12px; color: #0b2a1d; font-size: 17px; font-weight: 550; text-decoration: none; }
 .mm-right .mm-items a { justify-content: flex-end; }
 .mm-items a:hover { background: rgba(11, 42, 29, 0.07); }
 .mm-items a.on { background: rgba(11, 42, 29, 0.1); font-weight: 700; }
 .mm-note { margin: 8px 12px 0; font-size: 12.5px; color: #3d6452; text-align: right; }
-.mm-left .mm-note { text-align: left; }
-@media (prefers-reduced-motion: no-preference) {
-  .mm-panel.open { animation: mm-grow 0.26s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
-  .mm-panel.closing { animation: mm-shrink 0.2s ease-in both; }
-  .mm-panel.open .mm-items a { animation: mm-item 0.24s ease-out both; }
-  .mm-panel.open .mm-items a:nth-child(2) { animation-delay: 0.03s; } .mm-panel.open .mm-items a:nth-child(3) { animation-delay: 0.06s; }
-  .mm-panel.open .mm-items a:nth-child(4) { animation-delay: 0.09s; } .mm-panel.open .mm-items a:nth-child(5) { animation-delay: 0.12s; }
-  .mm-panel.open .mm-items a:nth-child(6) { animation-delay: 0.15s; } .mm-panel.open .mm-items a:nth-child(7) { animation-delay: 0.18s; }
-  .mm-panel.open .mm-items a:nth-child(8) { animation-delay: 0.21s; }
-}
-.mm-right .mm-panel.closing, .mm-left .mm-panel.closing { pointer-events: none; }
-@keyframes mm-grow { from { clip-path: inset(0 0 calc(100% - 40px) calc(100% - 110px) round 20px); opacity: 0.9; } to { clip-path: inset(0 0 0 0 round 20px); opacity: 1; } }
-@keyframes mm-shrink { from { clip-path: inset(0 0 0 0 round 20px); opacity: 1; } to { clip-path: inset(0 0 calc(100% - 40px) calc(100% - 110px) round 20px); opacity: 0; } }
-.mm-left .mm-panel.open { animation-name: mm-grow-l; } .mm-left .mm-panel.closing { animation-name: mm-shrink-l; }
-@keyframes mm-grow-l { from { clip-path: inset(0 calc(100% - 96px) calc(100% - 40px) 0 round 20px); opacity: 0.9; } to { clip-path: inset(0 0 0 0 round 20px); opacity: 1; } }
-@keyframes mm-shrink-l { from { clip-path: inset(0 0 0 0 round 20px); opacity: 1; } to { clip-path: inset(0 calc(100% - 96px) calc(100% - 40px) 0 round 20px); opacity: 0; } }
-@keyframes mm-item { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-.hd-nav > a { display: inline-flex; align-items: center; height: 38px; padding: 0 13px; border-radius: 10px; font-size: 14.5px; font-weight: 550; color: #aab1bd; text-decoration: none; white-space: nowrap; }
-.hd-nav > a:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
-.hd-nav > a.on { color: #fff; background: rgba(255, 255, 255, 0.1); }
-.mm-left .mm-pill { height: 38px; padding: 0 13px; font-weight: 550; }
-@media (prefers-reduced-motion: no-preference) { .hd-nav > a, .mm-pill { transition: background-color 0.15s, color 0.15s; } }
+@media (min-width: 861px) { .hd-mobile { display: none; } }
+@media (max-width: 860px) { .hd-mobile { display: block; } }

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { TokenIcon } from "@/components/TokenIcon";
+import { ArrowDownUp, Droplets, Fish, Scale } from "lucide-react";
 import { LoadingFacts, SkeletonCards } from "@/components/LoadingFacts";
 
 interface Card {
@@ -29,7 +30,7 @@ export function InsightsClient() {
     <div className="op-wrap">
       <section className="op-hero">
         <h1>On-chain insights</h1>
-        <p>What is happening to each stock&apos;s token on Solana right now: whale trades, buying against selling, and where the token trades against the real share. Read from CoinGecko&apos;s on-chain data, refreshed every 10 minutes. A card leans call or put only when the flow is clearly one-sided; that is a description of the flow, not a forecast.</p>
+        <p>Whale trades and buy/sell flow for each stock&apos;s token on Solana, from CoinGecko on-chain data. Updated every 10 minutes. Not a forecast.</p>
       </section>
       {!d && !err && <LoadingFacts label="Pulling whale trades and pool flow for 11 stocks"><SkeletonCards /></LoadingFacts>}
       {err && !d && <div className="op-alert">On-chain data is unavailable right now. Try again in a minute.</div>}
@@ -47,16 +48,15 @@ export function InsightsClient() {
                 </header>
                 {c.pool ? (
                   <dl className="in-stats">
-                    <div><dt>Whale trades, 24 h</dt><dd>{w.buys + w.sells ? <><span className="pos">{usd0(w.buyUsd)} in</span> · <span className="neg">{usd0(w.sellUsd)} out</span></> : "none"}</dd></div>
-                    <div><dt>Buys against sells, 24 h</dt><dd>{tx ? `${Math.round((c.flow.buys24h / tx) * 100)}% buys of ${tx.toLocaleString()}` : "no trades"}</dd></div>
-                    <div><dt>Token against share</dt><dd>{c.premiumPct === null ? "–" : `${c.premiumPct >= 0 ? "+" : "−"}${Math.abs(c.premiumPct).toFixed(2)}%`}</dd></div>
-                    <div><dt>Pool liquidity</dt><dd>{usd0(c.pool.liquidityUsd)}</dd></div>
+                    <div><dt><Fish aria-hidden />Whales, 24 h</dt><dd>{w.buys + w.sells ? <><span className="pos">{usd0(w.buyUsd)} in</span> · <span className="neg">{usd0(w.sellUsd)} out</span></> : "none"}</dd></div>
+                    <div><dt><ArrowDownUp aria-hidden />Buys vs sells</dt><dd>{tx ? `${Math.round((c.flow.buys24h / tx) * 100)}% buys of ${tx.toLocaleString()}` : "no trades"}</dd></div>
+                    <div><dt><Scale aria-hidden />Token vs share</dt><dd>{c.premiumPct === null ? "–" : `${c.premiumPct >= 0 ? "+" : "−"}${Math.abs(c.premiumPct).toFixed(2)}%`}</dd></div>
+                    <div><dt><Droplets aria-hidden />Liquidity</dt><dd>{usd0(c.pool.liquidityUsd)}</dd></div>
                   </dl>
                 ) : null}
                 <p className="in-meaning">{c.meaning}</p>
                 {w.largest && <p className="op-small op-muted">Largest: {usd0(w.largest.usd)} {w.largest.kind}, {ago(w.largest.at)} · <a className="underline" href={`https://solscan.io/tx/${w.largest.tx}`} target="_blank" rel="noreferrer">Solscan</a></p>}
-                <p className="op-small op-muted">{c.leanWhy}</p>
-                <footer>
+                                <footer>
                   {c.contract ? (
                     <Link className={`in-go in-go-${c.contract.side}`} href={`/trade?symbol=${c.symbol}&side=${c.contract.side}&strike=${c.contract.strike}&expiry=1d`}>
                       {c.contract.side === "call" ? "Call ↑" : "Put ↓"} {c.contract.strike}, 1 day · {Math.round(c.contract.chance * 100)}% chance of any payout
@@ -73,7 +73,7 @@ export function InsightsClient() {
           })}
         </div>
       )}
-      {d && <p className="op-fine">Whale trade: {usd0(d.whaleUsd)} or more in the stock&apos;s largest Solana pool. The percentage is the pricing model&apos;s chance that the at-the-price 1-day contract pays anything at expiry, without the markup; it is not a forecast, and on-chain flow has not been tested as a trading signal. Notes are written by an AI model from the numbers on each card only. Not investment advice.</p>}
+      {d && <p className="op-fine">Whale = a trade of {usd0(d.whaleUsd)}+ in the largest Solana pool. % = model chance the 1-day contract pays anything. Notes written by an AI model from each card&apos;s numbers. Not investment advice.</p>}
     </div>
   );
 }

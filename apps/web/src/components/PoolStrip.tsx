@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { DEVNET } from "@tokay/options/devnet";
 import { explorer } from "./DevnetWallet";
+import { Gauge, HandCoins, Landmark, Lock, PieChart, Receipt, TrendingUp } from "lucide-react";
 
 interface Totals { open: number; settled: number; lockedUsdc: number; premiumsUsdc: number; premiumsOpenUsdc?: number; paidOutUsdc: number; vaultUsdc?: number | null }
 const usd = (v: number) => `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -38,19 +39,19 @@ export function PoolStrip() {
   return (
     <section className="op-card op-pool" aria-label="Pool solvency">
       <div className="op-pool-nums">
-        <div><b>{vault === null ? "…" : usd(vault)}</b><span>USDC in the pool vault</span></div>
-        <div><b>{t ? usd(t.lockedUsdc) : "…"}</b><span>most the pool could owe on {t?.open ?? "…"} open contracts</span></div>
-        <div><b>{coverage === null ? (t && t.lockedUsdc === 0 ? "No open risk" : "…") : `${coverage.toFixed(1)}×`}</b><span>vault balance ÷ largest possible payout</span></div>
-        <div><b>{vault ? `${((t!.lockedUsdc / vault) * 100).toFixed(2)}%` : "…"}</b><span>of the vault in use</span></div>
+        <div><Landmark aria-hidden /><b>{vault === null ? "…" : usd(vault)}</b><span>In the vault</span></div>
+        <div><Lock aria-hidden /><b>{t ? usd(t.lockedUsdc) : "…"}</b><span>Locked for {t?.open ?? "…"} open</span></div>
+        <div><Gauge aria-hidden /><b>{coverage === null ? (t && t.lockedUsdc === 0 ? "No open risk" : "…") : `${coverage.toFixed(1)}×`}</b><span>Coverage</span></div>
+        <div><PieChart aria-hidden /><b>{vault ? `${((t!.lockedUsdc / vault) * 100).toFixed(2)}%` : "…"}</b><span>In use</span></div>
       </div>
       {t && t.settled > 0 && (() => {
         const settledPremiums = t.premiumsUsdc - (t.premiumsOpenUsdc ?? 0);
         const net = settledPremiums - t.paidOutUsdc;
         return (
           <div className="op-pool-nums">
-            <div><b>{usd(settledPremiums)}</b><span>premiums on {t.settled} settled contracts</span></div>
-            <div><b>{usd(t.paidOutUsdc)}</b><span>paid out to buyers</span></div>
-            <div><b className={net >= 0 ? "pos" : ""}>{net >= 0 ? "+" : "−"}{usd(Math.abs(net))}</b><span>pool result, {net >= 0 ? "+" : "−"}{usd(Math.abs(net / t.settled))} per settled contract</span></div>
+            <div><Receipt aria-hidden /><b>{usd(settledPremiums)}</b><span>Premiums, {t.settled} settled</span></div>
+            <div><HandCoins aria-hidden /><b>{usd(t.paidOutUsdc)}</b><span>Paid to buyers</span></div>
+            <div><TrendingUp aria-hidden /><b className={net >= 0 ? "pos" : ""}>{net >= 0 ? "+" : "−"}{usd(Math.abs(net))}</b><span>Pool result ({net >= 0 ? "+" : "−"}{usd(Math.abs(net / t.settled))} each)</span></div>
           </div>
         );
       })()}
