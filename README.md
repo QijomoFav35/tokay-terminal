@@ -1,121 +1,95 @@
-# Tokay Terminal
+# Tokay
 
-**Are you overpaying for that tokenized stock?**
+**Options on NVIDIA, Tesla and nine more stocks, 24/7 on Solana. The most you can lose is what you pay. Every contract settles on the real share price, never on the token.**
 
-Tokenized stocks (xStocks) trade 24/7 on Solana, but nothing tells you whether the token is priced above the real share. Tokay compares every xStock with the live price of the perp that tracks its share, sizes your trade to what you can afford to lose, shows the cost to get out, and lets you buy with your stop and target set, signed by your own wallet.
+Live: https://tokay-terminal.onrender.com (Solana devnet, test USDC; the site hands you 1,000 test USDC)
 
-Built for **Long Tail: A CoinGecko API Hackathon** (Superteam Earn, December 2026), track **Trading & Financial Markets with CoinGecko Data**. Price data by [CoinGecko](https://www.coingecko.com/en/api).
+Tokenized stocks trade around the clock on Solana, and they drift from the share they track. Since May 20, 2026, xStocks bought more than 0.5% above the perp that tracks their share did 0.90% worse than the share over the next day, and the gap shrank 88% of the time ([study](proofs/backtest/fair-value.json)). An option settled on the token would carry that drift into its payout. Tokay settles on the share.
 
-Live app: https://tokay-terminal.onrender.com · Solana program (devnet): `7HdBHzeRpE1s2RH9AGXXwdHHGnjpvH37obYUZuwhB3Gd`
+## What you can do
 
-## Why it matters, measured
+1. Open the site and connect a wallet set to devnet. Press **Get 1,000 test USDC**.
+2. Pick a stock, call or put, a strike and 1 hour or 1 day. The ticket shows what you pay (also the most you can lose), the most you can win, breakeven, the model's chance of any payout, and a payoff chart.
+3. Press **Buy** and sign. The premium goes into the pool's vault on chain; the pool locks the full maximum payout at the same moment.
+4. At expiry the contract settles on the 30-minute average of the real share price. The site settles every expired contract within about five minutes; anyone else can too. If nobody settles within a day, the buyer gets the premium back.
+5. **Positions** reads every contract from chain. **How it's tested** shows the replay behind the prices.
 
-Every hour from May 20 to December 15, 2026, for the 11 xStocks with an exact Hyperliquid perp (CoinGecko hourly closes against Hyperliquid hourly closes, matched by close time):
+## The contract
 
-| Bought at | Hours | Avg premium paid | Premium 24 h later | Token vs the real share, next 24 h | Gap shrank |
-| :-- | --: | --: | --: | --: | --: |
-| More than 0.5% above fair value | 975 | +1.39% | +0.48% | **−0.90%** | 88.3% |
-| Same, without AMDx | 315 | +0.64% | +0.22% | **−0.43%** | 95.6% |
-| Within 0.5% of fair value | 53,063 | +0.05% | +0.05% | +0.00% | 49.5% |
-| More than 0.5% below fair value | 683 | −1.37% | −0.15% | **+1.25%** | 12.2% |
+- European, cash settled in test USDC, no delivery.
+- **Capped:** a call pays `min(max(S − K, 0), W)` per share, a put `min(max(K − S, 0), W)`, with cap width `W` = 10% of the strike. Because the payout is capped, the pool can lock it in full when the contract is sold, so it can never owe more than it holds.
+- Underlyings: the 11 xStocks with a Hyperliquid perp. Expiries: the next full hour (1h) or the next 20:00 UTC (1d). Strikes: at the price and ±2%, ±5%, ±10%.
 
-All 11 stocks underperformed their share after trading above fair value. Hourly observations overlap, so they are not independent samples. Rerun with `npx tsx scripts/backtest-fair-value.ts`; the output is `proofs/backtest/fair-value.json`.
+## How a price is made
 
-## How it works
+- **Spot** is the real share's price: the median of the Hyperliquid perp mark and any perp CoinGecko `/derivatives` lists for that stock. Quotes stop if the sources disagree by more than 1%.
+- **Volatility** is estimated for each hour of the week (weekday or weekend × hour of day) from 60 days of hourly perp prices, and summed over the hours until expiry. A quiet Sunday night prices as quiet; the US open prices as busy.
+- **Price** is Black-Scholes on the capped spread, plus a volatility markup (30 points for 1h, 12.5 for 1d) and a 1% fee. The chance of payout shown to the buyer leaves the markup out, so it is the model's honest odds.
 
-1. **Screener** (`/`). All 14 xStocks with CoinGecko price, 24 h change, volume and market cap, the fair value from the perp, and the premium or discount. Sort by most overpriced, biggest discount, top gainers or most traded.
-2. **Trade check** (`/desk`). Pick a stock, enter what you want to spend and the most you can lose. Tokay gets a live Jupiter quote to buy that size and to sell it back, checks the token's Token-2022 mint, and answers **Fits budget**, **Wait**, **Skip** or **Unavailable** with the reason. A buy whose all-in price is more than 0.5% above fair value waits. Simple view by default, Pro view for every number.
-3. **Buy with your stop and target.** Your wallet signs a Jupiter swap that Tokay built only after its own check passed, then one Jupiter Trigger OCO order sells at the target or the stop, whichever comes first. Tokay never holds keys or funds.
-4. **Proof.** Setups from the research engine are sealed on Solana with a CoinGecko entry price before the outcome, and the [track record](https://tokay-terminal.onrender.com/track-record) shows every backtest, losses included.
+## Tested before shipping
 
-![Trade desk](docs/screenshots/trade-desk.png)
+[`scripts/backtest-options.ts`](scripts/backtest-options.ts) sells every listed contract at every hour from May 20 to Dec 15, 2026 on all 11 stocks, using only data available at that hour, and settles it on what the share did. The markups were fitted on May 20 – Sep 30 only. On Oct 1 – Dec 15:
 
-| Verify the original record | Checks, with a rejected T1 kept visible | Mobile |
-| :---: | :---: | :---: |
-| ![Verify](docs/screenshots/verify-record.png) | ![Checks](docs/screenshots/risk-audit.png) | ![Mobile](docs/screenshots/trade-desk-mobile.png) |
+| | Result |
+|---|---|
+| Contracts | 554,540 |
+| Pool result per contract | +$0.13 (95% range +$0.10 to +$0.16), positive for 1h and 1d separately |
+| Chance shown vs how often contracts paid | within 1.9 points in every bucket |
+
+What failed and was cut is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#change-log): 1-week contracts (lost money after September) and a single all-hours volatility (odds off by 7 points). Full output: [proofs/options/pricing-replay.json](proofs/options/pricing-replay.json).
 
 ## How the CoinGecko API is used
 
-All market numbers come from the CoinGecko Pro API (`pro-api.coingecko.com/api/v3`):
-
 | Endpoint | Used for |
 |---|---|
-| `/coins/{id}/ohlc/range?interval=daily` (180 days) and `interval=hourly` (31 days) | Research indicators and levels; the desk's 1H, 4H, 1D and 1W candles (4H and 1W are grouped from hourly and daily) |
-| `/simple/price?include_last_updated_at=true&include_24hr_change=true&include_24hr_vol=true` | Live reference price and its age; freshness checks; liquidity check |
-| `/derivatives` | Perp prices for the same underlying, to flag a wide basis |
-| `/coins/{id}/market_chart/range` | Agent backtests, and the signed entry and exit prices used on-chain |
-| `/coins/{id}` (`detail_platforms.solana`) | Each token's Solana mint and decimals, checked against the chain before any quote is converted |
-
-Every data source is shown with its endpoint and fetch time on the desk's *Sources and proof* tab. 5-minute and 15-minute candles need CoinGecko's Enterprise plan, so the desk does not show them.
+| `/derivatives` | Perp prices for each stock, one of the sources of the real share price |
+| `/coins/{id}/ohlc/range` (hourly) | xStock price history for the fair-value study and the replay's volatility comparison |
+| `/coins/markets` | Token prices and logos |
 
 ## How Solana is used
 
-- **Arena program (Anchor, devnet).** Calls are committed to PDAs with the snapshot hash, direction, horizon and an entry price. The price is a CoinGecko price signed by an Ed25519 key, verified on-chain through the Ed25519 precompile. The program refuses settlement before the horizon. The reason travels in an SPL Memo whose SHA-256 is stored in the call account.
-- **Proof integrity.** Before sealing, the snapshot is written atomically, read back and re-hashed. If it is not durable, nothing is committed. Seal-time checks re-verify research age, expiry, the stop and the entry band against the exact signed price. See [`docs/deploy.md`](docs/deploy.md).
-- **Token-2022 xStocks (mainnet, read-only).** The desk reads each mint account for program, decimals and the **scaled-UI multiplier**, and converts quote amounts with the effective multiplier. It blocks when decimals disagree with CoinGecko (AMDx does today) or when a multiplier change is within 24 h. It confirms the unit basis from a buy and a sell quote on both candidate bases, and blocks whenever the quotes cannot tell the units apart. See [`docs/price-basis.md`](docs/price-basis.md).
-- **Jupiter Swap API v2 `/order`, quotes.** The desk's live quotes send no `taker`, so the response has no transaction (the code rejects one if present). Route fees and price impact are inside the quoted price; nothing is added on top.
-- **x402 on Solana devnet.** `POST /api/v1/check` sells the desk's full pre-trade check (research state, live route cost, Token-2022 mint audit, exact R gate, loss-budget sizing) to outside bots for $0.005 USDC, settled only when the check is delivered. `POST /api/v1/setups` sells a fresh research setup for $0.01 USDC. A pending receipt is stored before settlement, the receipt id derives from the buyer's payment signature (so a dropped connection is recoverable), and a retry never settles twice.
+The options program ([programs/options](programs/options/src/lib.rs)), devnet `8N1ih8irEuAST5UX3StAA7HzucSdgHu5n9KHSwenWGJj`:
 
-## Fair value
+- `buy` checks an Ed25519 signature from the pool's price signer over the full quote (stock, side, strike, cap, expiry, cost, max payout, buyer wallet, quote id, valid-until) through the instructions sysvar. A quote that is forged, changed, expired, reused or signed for another wallet is refused.
+- Limits on chain: open payouts ≤ 50% of the vault, ≤ 15% per stock, ≤ 2% per contract.
+- `settle` is permissionless and needs a signed price timed exactly at expiry; payouts go only to the buyer's own token account.
+- `refund_unsettled` returns the premium if no price was published within a day.
 
-Market makers price an ETF against what it holds. Tokay does the same for a tokenized stock: its fair value is the median live price of the perps that track the share: the mapped Hyperliquid perp (its own API, 30 s cache) and any perp CoinGecko `/derivatives` lists for the same share (60 s cache). GLDx, SPYx and QQQx have no exact perp, so they show none. The screener shows each token's premium or discount, and the desk holds a buy whose all-in quoted price is more than 0.5% above fair value. The test above is why.
-
-## Trading with your own wallet
-
-Tokay builds and checks every trade; the user's own wallet signs it. Tokay never holds a key or funds.
-
-- **Buy (longs), Jupiter Swap API v2 `/order` + `/execute`, mainnet.** The server builds the order only when its own trade check for that exact size and loss budget says *Fits budget*. Before the transaction is shown it is verified: USDC in equals the size, the output is the verified mint, the user's wallet is a required signer, and the amount out is within 2% of the checked quote. `/execute` accepts only orders this server issued, for the same wallet, with the message bytes unchanged.
-- **Bracket (stop + target), Jupiter Trigger API v2 OCO.** After a buy, one OCO order sells the tokens at the research target or the research stop, whichever comes first. The server checks the take-profit and stop equal the research's own levels, the token is the verified mint, and the order expires no later than the setup. Needs `JUPITER_API_KEY`.
-- **Short, Hyperliquid perps.** Short setups route to Hyperliquid where it lists the same asset (the `xyz` stock perps, and BTC, ETH, SOL). GLDx, SPYx and QQQx have no exact perp there, so they get no short. The server plans the exact orders: entry only inside the research band, size from the loss budget at the research stop, net reward/risk at least 1.5 after costs, isolated leverage at most 3x, reduce-only take-profit and stop attached. The user's EVM wallet approves a trading key that can trade but not withdraw, valid 7 days and kept only in that browser.
-
-## Rules that keep the numbers honest
-
-- **Exact gates.** Reward/risk and budget comparisons use integer 1e-8 units, never rounded floats: 1.4999R fails a 1.5R minimum, and a loss a fraction of a cent over budget fails. Displayed R is truncated, never rounded up.
-- **One target at a time.** Each target is gated on its own. A failing T1 keeps its label and reason in the rules check, and a further target never stands in for a nearer one.
-- **Direction is separate from readiness.** A short setup is never offered as a spot buy.
-- **Stale evidence is never actionable.** The desk re-checks the age of the CoinGecko price (10 min), the research (30 min) and the route quote (30 s) against the clock on every tick, so a page left open falls back to Unavailable.
-- **Shared and personal stay apart.** *Ready* is shared research state; *Fits budget* is one trader's what-if and is never sealed.
-- **Expiry scores are not stop or target outcomes.** A sealed call is scored at its horizon from CoinGecko's price. It does not claim the stop or target was touched first.
+19 tests in LiteSVM with real signature checks and the real token program: `cargo test -p options`. Pool `kQeuL3sphgJkHiCjWYntx1KNbQCkeHEaG18djxy3rvy`, test USDC mint `2Hr3RiBMnEpbQQWxJFEkTxoF3jSLda6bYHBhyYHMFm3V`.
 
 ## Known limits
 
-- Solana **devnet** for the arena and x402; arena calls are paper results only. Desk trades are real **mainnet** trades signed by the user's own wallet; the signing path was tested up to the wallet signature, not with a funded live trade.
-- A stop, on Jupiter or Hyperliquid, is not guaranteed: a fast move or a gap can fill it worse, or not at all.
-- The Solana program is **not a verified (Docker-reproducible) build**. Its deployed executable hash is `2cfe2b49a6418dcf56bb5379544eef7eea9437a12b35ef472aa2789ceb69ef83`, which equals `solana-verify get-executable-hash` of `target/deploy/arena.so` built from `programs/arena` with Rust 1.89, Anchor 1.2.2 and Solana 4.4.2. Check the deployed side with `solana-verify get-program-hash -u devnet 7HdBHzeRpE1s2RH9AGXXwdHHGnjpvH37obYUZuwhB3Gd`; a native build can differ between machines.
-- The research snapshots behind the desk's calls 1–7 (sealed 14 Dec 2026) were lost when the server restarted without a persistent disk. Their hashes are intact on-chain; the receipts say the snapshots are unavailable, and they are **not** rebuilt.
-- The original bytes of calls 0, 8, 9 and 10 were recovered and each checked against its on-chain hash. They ship read-only in [`proofs/snapshots`](proofs/snapshots) and are re-hashed on every read.
-- The live service has no persistent disk yet, so snapshots sealed after a deploy are at risk until one is attached (see [`docs/deploy.md`](docs/deploy.md)).
-- Some of those calls were sealed under the earlier rules (a Wait-state session warning; a best-target R that carried a weaker T1). Their receipts say so. They are kept exactly as committed.
+- Devnet with test USDC. The pool is funded by the operator; there are no outside liquidity providers.
+- Prices are computed off chain and signed by one key. The program enforces the signed terms but cannot check the math behind them; the replay is how the math is checked.
+- The replay settles on hourly closes; live contracts settle on a 30-minute average, which moves slightly less. That tilts 1-hour contracts a little in the pool's favour.
+- The same devnet key signs prices and mints test USDC.
 
 ## Run it locally
 
-Requires Node 20+. For the Solana program, Rust and Anchor 1.2.2.
-
 ```bash
-npm ci
-cp .env.example apps/web/.env.local   # fill in your own values; never commit real keys
-npm run build
-npm test                              # TypeScript suites
-npm run test:arena                    # Anchor program tests (LiteSVM)
-DISABLE_SCHEDULER=1 npm start         # serve without background writers
+npm install
+npm run build                          # builds the packages and the site
+cp .env.example apps/web/.env.local   # set COINGECKO_PRO_API_KEY and PRICE_SIGNER_SECRET
+npm run dev                            # http://localhost:3000
 ```
 
-Open http://localhost:3000 (the trade desk). With `DISABLE_SCHEDULER=1` the site reads only: no agent rounds, settlement or sealing.
+Checks:
 
-Environment variables are documented in [`.env.example`](.env.example). Production storage (`DATA_DIR=/var/data` on a persistent disk) and snapshot recovery are documented in [`docs/deploy.md`](docs/deploy.md).
+```bash
+npm run test:options                                   # pricing, 12 tests
+cargo build-sbf --manifest-path programs/options/Cargo.toml && cargo test -p options   # program, 19 tests
+npx tsx scripts/backtest-options.ts                    # the replay (needs COINGECKO_PRO_API_KEY)
+npx tsx scripts/options-e2e.ts                         # buy and settle on devnet (needs the devnet keys)
+```
+
+Your own pool: deploy `programs/options` with a new program id, then `npx tsx scripts/options-devnet-setup.ts` creates the test USDC mint, the pool and its funding.
 
 ## Repository
 
-```
-programs/arena        Anchor program: arena, agents, commit and settle
-packages/arena-client instruction encoding, decoding, CoinGecko price signer
-packages/backtest     canonical JSON, SHA-256, durable snapshot store, backtests
-packages/research     research engine, exact reward/risk gates, eligibility, trade check
-packages/venues       read-only Hyperliquid adapter
-packages/agents       house agents, research desk (sealing), scheduler runtime
-apps/web              Next.js app: trade desk, markets, research, receipts, replay, agent API, x402
-proofs/snapshots      verified original research snapshots (read-only, hash-checked)
-scripts/              end-to-end runs, agent clients, snapshot restore
-```
-
-Research and paper calls, not investment advice.
+| Path | What |
+|---|---|
+| `apps/web` | The site and its API (`/api/options/*`) |
+| `packages/options` | Pricing (pure, tested) and the on-chain client |
+| `programs/options` | The Anchor program |
+| `scripts/backtest-options.ts` | The pricing replay |
+| `docs/ARCHITECTURE.md` | The plan this build follows, with its change log |

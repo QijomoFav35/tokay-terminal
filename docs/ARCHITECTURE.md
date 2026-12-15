@@ -130,3 +130,9 @@ The xStock screener as home, the desk, the Jupiter buy and bracket, the Hyperliq
 3. With 1h and 1d only, the pool made money in both periods, but the odds were off by 7 points near the money: the model expected bigger moves than happened. A lower volatility floor and switching to perp closes did not fix it (training error 8.6–8.7 points). Cause: the perp trades 24/7 but stocks barely move at night and on weekends, and one volatility number for every hour overstates quiet hours.
 4. Replaced with hour-of-week volatility (above). Training error fell to 3.9 points and the months after to 1.9; the pool made 0.13 per contract after September (95% interval 0.10 to 0.16), positive for both expiries. 1-week was retested on this model: profitable in training, −0.14 after (interval −0.34 to 0.06). Stays cut.
 5. Volatility floor removed (0): with hour-of-week estimates a quiet hour should price as quiet.
+
+**Build, after deploy (Dec 15, 2026).**
+
+6. No separate faucet secret on the server: the test USDC mint authority was moved on devnet to the price signer, whose key the server already holds. One devnet key now signs prices and mints test USDC.
+7. Settlement price is the 30-minute TWAP of the Hyperliquid perp from 1-minute candles (at least 25 of the 30 minutes present); the CoinGecko-listed perps are used for live spot but have no minute history to average.
+8. The proof page states the one known gap between replay and live: hourly-close settlement in the replay, 30-minute average live.
