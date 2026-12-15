@@ -161,7 +161,7 @@ Your own pool: deploy `programs/options` with a new program id, then `npx tsx sc
 
 | Path | What |
 |---|---|
-| `apps/web` | The site (landing, trade, agents, positions, proof), its API (`/api/options/*`) and `/llms.txt` for AI agents |
+| `apps/web` | The site (landing, trade, agents, positions, proof), its API (`/api/options/*`) and a plain-text guide for AI agents at the standard address |
 | `packages/options` | Pricing (pure, tested) and the on-chain client |
 | `programs/options` | The Anchor program |
 | `scripts/backtest-options.ts` | The pricing replay |

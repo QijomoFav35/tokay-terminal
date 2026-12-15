@@ -94,7 +94,6 @@ export default function Landing() {
           <li><a href={`${REPO}#demo-cases-real-runs-on-devnet`}>Demo transactions</a><span>Buys, an automatic settlement, and forged, misdirected and reused quotes refused.</span></li>
           <li><Link href="/portfolio">Every position</Link><span>Read straight from chain, with explorer links.</span></li>
           <li><a href={REPO}>Code and README</a><span>Runs from a clean clone. Architecture plan and threat model included.</span></li>
-          <li><a href="/llms.txt">For AI agents: /llms.txt</a><span>Plain-text guide to the product, the API and the proofs.</span></li>
         </ul>
       </section>
     </div>
