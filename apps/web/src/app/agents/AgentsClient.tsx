@@ -11,7 +11,7 @@ interface Row {
 }
 const STOCKS = ["NVDAx", "TSLAx", "AAPLx", "AMZNx", "METAx", "GOOGLx", "AMDx", "COINx", "HOODx", "CRCLx", "MSTRx"];
 const usd = (v: number) => `${v < 0 ? "−" : ""}$${Math.abs(v).toFixed(2)}`;
-const ago = (t: number) => { const m = Math.round((Date.now() / 1000 - t) / 60); return m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; };
+const ago = (t: number) => { const m = Math.max(0, Math.round((Date.now() / 1000 - t) / 60)); return m < 60 ? (m === 0 ? "just now" : `${m} min ago`) : `${Math.round(m / 60)} h ago`; };
 
 export function AgentsClient() {
   const [rows, setRows] = useState<Row[] | null>(null);

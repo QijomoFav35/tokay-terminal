@@ -28,8 +28,8 @@ export function PayoffChart({ side, strike, width, cost, maxPayout, spot, size }
       <polygon points={`${x(lo)},${zeroY} ${pts} ${x(hi)},${zeroY}`} className="op-win" clipPath="url(#above)" />
       <polygon points={`${x(lo)},${zeroY} ${pts} ${x(hi)},${zeroY}`} className="op-lose" clipPath="url(#below)" />
       <polyline points={pts} className="op-line" />
-      <text x={pad.l - 8} y={y(top) + 4} className="op-ylab" textAnchor="end">{money(top)}</text>
-      <text x={pad.l - 8} y={y(bottom) + 4} className="op-ylab" textAnchor="end">{money(bottom)}</text>
+      {Math.abs(y(top) - zeroY) >= 14 && <text x={pad.l - 8} y={y(top) + 4} className="op-ylab" textAnchor="end">{money(top)}</text>}
+      <text x={pad.l - 8} y={Math.max(y(bottom), zeroY + 14) + 4} className="op-ylab" textAnchor="end">{money(bottom)}</text>
       <text x={pad.l - 8} y={zeroY + 4} className="op-ylab" textAnchor="end">$0</text>
       <line x1={x(spot)} x2={x(spot)} y1={pad.t} y2={H - pad.b} className="op-spot" />
       <text x={x(spot)} y={H - 12} className="op-xlab op-xlab-spot" textAnchor="middle">now {spot.toFixed(2)}</text>

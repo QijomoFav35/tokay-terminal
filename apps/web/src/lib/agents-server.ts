@@ -89,7 +89,7 @@ const slotOf = (def: AgentDef, now: number) => Math.floor(now / ((def.everyMinut
 async function runAgent(def: AgentDef, st: RunState, now: number): Promise<RunState> {
   const day = Math.floor(now / 86_400);
   const next: RunState = { ...st, slot: slotOf(def, now), day, trades: st.day === day ? st.trades : 0 };
-  if (next.trades >= def.rules.perDay) return { ...next, last: { at: now, outcome: "skipped", detail: `Reached its ${def.rules.perDay} trades for today.` } };
+  if (next.trades >= def.rules.perDay) return { ...next, last: { at: now, outcome: "skipped", detail: `Reached its ${def.rules.perDay} ${def.rules.perDay === 1 ? "trade" : "trades"} for today.` } };
   try {
     const data = await series(def.rules.symbols);
     let intent = decide(def.rules, data, now);
