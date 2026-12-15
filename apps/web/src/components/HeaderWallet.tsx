@@ -21,7 +21,7 @@ export function HeaderWallet() {
     const t = setInterval(load, 20_000);
     return () => clearInterval(t);
   }, [publicKey, connection]);
-  if (!connected || !publicKey) return <button className="tk-trade" onClick={() => setVisible(true)}>Connect wallet</button>;
+  if (!connected || !publicKey) return <button className="tk-trade" onClick={() => setVisible(true)}><span className="tk-long">Connect wallet</span><span className="tk-short">Connect</span></button>;
   const k = publicKey.toBase58();
   return (
     <button className="tk-wallet" onClick={() => disconnect()} title="Disconnect">
