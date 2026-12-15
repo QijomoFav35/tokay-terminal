@@ -11,7 +11,7 @@
 .dc-body ul { list-style: disc; }
 .dc-body ol { list-style: decimal; }
 .dc-body li::marker { color: var(--muted); }
-.dc-body a { color: var(--acc); }
+.dc-body a { color: var(--acc); text-decoration: underline; text-underline-offset: 2px; }
 .dc-body code { font-family: var(--font-mono), monospace; font-size: 0.88em; background: #eef2f0; padding: 1px 5px; border-radius: 5px; }
 .dc-code { background: #0d0f14; color: #e7ecea; border-radius: 12px; padding: 14px 16px; overflow-x: auto; font-size: 13px; line-height: 1.55; }
 .dc-code code { background: none; padding: 0; color: inherit; }
