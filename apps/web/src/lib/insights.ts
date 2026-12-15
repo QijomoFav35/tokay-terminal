@@ -59,7 +59,8 @@ async function one(u: { symbol: string; name: string; underlying: string }): Pro
   base.pool = { name: a.name, address: a.address, liquidityUsd: Number(a.reserve_in_usd), volume24hUsd: Number(a.volume_usd.h24), volume1hUsd: Number(a.volume_usd.h1) };
   base.flow = { buys24h: a.transactions.h24.buys, sells24h: a.transactions.h24.sells, buys1h: a.transactions.h1.buys, sells1h: a.transactions.h1.sells, traders24h: null };
   base.tokenUsd = Number(a.base_token_price_usd) || null;
-  if (base.tokenUsd && base.shareUsd) base.premiumPct = (base.tokenUsd / base.shareUsd - 1) * 100;
+  // A pool with almost no trading keeps a stale price; its premium would mislead.
+  if (base.tokenUsd && base.shareUsd && base.pool.volume24hUsd >= 1_000 && base.flow.buys24h + base.flow.sells24h >= 10) base.premiumPct = (base.tokenUsd / base.shareUsd - 1) * 100;
   const trades = await cg<{ data: TradeRow[] }>(`/onchain/networks/solana/pools/${a.address}/trades?trade_volume_in_usd_greater_than=${WHALE_USD}`).catch(() => ({ data: [] as TradeRow[] }));
   const since = Date.now() - 86_400_000;
   for (const t of trades.data) {
@@ -79,7 +80,14 @@ async function one(u: { symbol: string; name: string; underlying: string }): Pro
   return base;
 }
 
-const BANNED = /\b(will|guarantee|definitely|surge|skyrocket|moon|plummet|crash|should buy|should sell|recommend)\b/i;
+const BANNED = /\b(will|guarantee|definitely|surge|skyrocket|moon|plummet|crash|should buy|should sell|recommend|pressure|upward|downward|bullish|bearish|likely|expect)/i;
+
+/** Every number in a note must match a number in that stock's facts (to rounding, or in thousands). */
+function numbersCheck(text: string, facts: Record<string, unknown>): boolean {
+  const known = Object.values(facts).filter((v): v is number => typeof v === "number");
+  const found = [...text.matchAll(/\$?(\d[\d,]*\.?\d*)\s*(k|K|M)?/g)].map((m) => Number(m[1].replace(/,/g, "")) * (m[2] === "M" ? 1e6 : m[2] ? 1e3 : 1));
+  return found.every((n) => n === 0 || known.some((k) => Math.abs(k) > 0 && Math.abs(n - Math.abs(k)) / Math.abs(k) <= 0.02 || Math.abs(n - Math.abs(k)) < 0.011));
+}
 
 async function explain(cards: Insight[]): Promise<Map<string, string>> {
   const facts = cards.filter((c) => c.pool).map((c) => ({
@@ -89,7 +97,7 @@ async function explain(cards: Insight[]): Promise<Map<string, string>> {
     poolLiquidityUsd: Math.round(c.pool!.liquidityUsd), volume24hUsd: Math.round(c.pool!.volume24hUsd),
     tokenPremiumToSharePct: c.premiumPct === null ? null : Number(c.premiumPct.toFixed(2)),
   }));
-  const system = "You explain on-chain trading activity in tokenized stocks (xStocks on Solana) to traders. Use ONLY the numbers given. For each stock write 1 or 2 plain sentences, under 45 words, on what this activity could mean for the token or for demand, for example crowding, one-sided flow, thin liquidity, or the token trading above or below the share. Never forecast a price, never say what to buy or sell, no hype words, no em dashes. Reply as JSON: {\"notes\":[{\"stock\":\"NVDA\",\"text\":\"...\"}]}.";
+  const system = "You explain on-chain trading activity in tokenized stocks (xStocks on Solana) to traders. Use ONLY the numbers given. For each stock write 1 or 2 plain sentences, under 45 words, on what this activity could mean for the token or for demand, for example crowding, one-sided flow, thin liquidity, or the token trading above or below the share. Compare whale trades by dollar amount, not count. Only quote numbers exactly as given. Never forecast a price or a direction, never use the words pressure, upward, downward, bullish, bearish or likely, never say what to buy or sell, no hype words, no em dashes. tokenPremiumToSharePct is null when the pool is too thin for its price to mean anything; then say the pool is thin. Reply as JSON: {\"notes\":[{\"stock\":\"NVDA\",\"text\":\"...\"}]}.";
   const user = JSON.stringify(facts);
   const tries: (() => Promise<string>)[] = [];
   if (process.env.GROQ_API_KEY) tries.push(async () => {
@@ -108,7 +116,10 @@ async function explain(cards: Insight[]): Promise<Map<string, string>> {
     try {
       const j = JSON.parse(await t()) as { notes?: { stock?: string; text?: string }[] };
       const out = new Map<string, string>();
-      for (const n of j.notes ?? []) if (n.stock && n.text && n.text.length < 400 && !BANNED.test(n.text)) out.set(n.stock.toUpperCase(), n.text.replace(/\s+—\s+/g, ", ").trim());
+      for (const n of j.notes ?? []) {
+        const f = facts.find((x) => x.stock.toUpperCase() === (n.stock ?? "").toUpperCase());
+        if (f && n.text && n.text.length < 400 && !BANNED.test(n.text) && numbersCheck(n.text, f)) out.set(f.stock.toUpperCase(), n.text.replace(/\s+—\s+/g, ", ").trim());
+      }
       if (out.size) return out;
     } catch (e) { console.error("[insights] model", e instanceof Error ? e.message : e); }
   }
