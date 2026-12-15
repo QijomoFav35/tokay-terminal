@@ -5,15 +5,14 @@ import { BrandLockup } from "./Brand";
 
 type Item = { href: string; label: string; short?: string; external?: boolean };
 const NAV: Item[] = [
-  { href: "/", label: "Trade" },
-  { href: "/portfolio", label: "Positions", short: "Yours" },
+  { href: "/trade", label: "Trade" },
   { href: "/agents", label: "Agents" },
+  { href: "/portfolio", label: "Positions", short: "Yours" },
   { href: "/proof", label: "How it's tested", short: "Proof" },
   { href: "https://github.com/QijomoFav35/tokay-terminal", label: "Code", external: true },
 ];
 
 function isActive(href: string, path: string) {
-  if (href === "/") return path === "/";
   return path.startsWith(href);
 }
 
@@ -37,6 +36,7 @@ export function SiteHeader() {
         <Link href="/" className="tk-brand-link" aria-label="Tokay home"><BrandLockup /></Link>
         <nav aria-label="Main" className="tk-nav">{NAV.map(link)}</nav>
         <span className="tk-devnet" title="Solana devnet, test USDC only">Devnet</span>
+        <Link href="/trade" className={`tk-trade ${path.startsWith("/trade") ? "active" : ""}`}>Start trading</Link>
       </div>
     </header>
   );

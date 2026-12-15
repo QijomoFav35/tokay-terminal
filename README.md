@@ -2,7 +2,7 @@
 
 **Options on NVIDIA, Tesla and nine more stocks, 24/7 on Solana. The most you can lose is what you pay. Every contract settles on the real share price, never on the token.**
 
-> **Try it in a minute:** open https://tokay-terminal.onrender.com, connect a wallet set to Solana devnet, press **Get 1,000 test USDC**, buy a 1-day call. No sign-up; test tokens only.
+> **Try it in a minute:** open https://tokay-terminal.onrender.com/trade, connect a wallet set to Solana devnet, press **Get 1,000 test USDC**, buy a 1-day call. No sign-up; test tokens only.
 > **Check the numbers:** [How it's tested](https://tokay-terminal.onrender.com/proof) · [every position on chain](https://tokay-terminal.onrender.com/portfolio) · [demo cases below](#demo-cases-real-runs-on-devnet)
 
 ![The trade ticket: stocks, payoff chart, and what you pay, can win and break even at](docs/screenshots/trade.png)
@@ -46,7 +46,7 @@ What building it taught:
 
 ## What you can do
 
-1. Open the site and connect a wallet set to devnet. Press **Get 1,000 test USDC**.
+1. Open [/trade](https://tokay-terminal.onrender.com/trade) and connect a wallet set to devnet. Press **Get 1,000 test USDC**.
 2. Pick a stock, call or put, a strike and 1 hour or 1 day. The ticket shows what you pay (also the most you can lose), the most you can win, breakeven, the model's chance of any payout, and a payoff chart.
 3. Press **Buy** and sign. The premium goes into the pool's vault on chain; the pool locks the full maximum payout at the same moment.
 4. At expiry the contract settles on the 30-minute average of the real share price. The site settles every expired contract within about five minutes; anyone else can too. If nobody settles within a day, the buyer gets the premium back.
@@ -161,7 +161,7 @@ Your own pool: deploy `programs/options` with a new program id, then `npx tsx sc
 
 | Path | What |
 |---|---|
-| `apps/web` | The site and its API (`/api/options/*`) |
+| `apps/web` | The site (landing, trade, agents, positions, proof), its API (`/api/options/*`) and `/llms.txt` for AI agents |
 | `packages/options` | Pricing (pure, tested) and the on-chain client |
 | `programs/options` | The Anchor program |
 | `scripts/backtest-options.ts` | The pricing replay |

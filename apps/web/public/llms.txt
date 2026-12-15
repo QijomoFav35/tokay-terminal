@@ -1,0 +1,50 @@
+# Tokay
+
+> Options on 11 US stocks (NVIDIA, Tesla, Apple, Amazon, Meta, Alphabet, AMD, Coinbase, Robinhood, Circle, Strategy), 24/7 on Solana devnet, paid in test USDC. A buyer's most possible loss is the premium. Every contract settles on the real share price (Hyperliquid stock perps and CoinGecko-listed perps), never on the tokenized stock.
+
+Entry for the Long Tail CoinGecko API Hackathon, Trading & Financial Markets track. Devnet only; test tokens have no value.
+
+## Pages
+
+- [Landing](https://tokay-terminal.onrender.com/): what it is and where to check it
+- [Trade](https://tokay-terminal.onrender.com/trade): the ticket. Connect a devnet wallet, get 1,000 test USDC, buy a capped call or put, 1 hour or 1 day
+- [Agents](https://tokay-terminal.onrender.com/agents): eleven house agents and visitor-made agents trading by written rules; live feed and leaderboard from chain
+- [Positions](https://tokay-terminal.onrender.com/portfolio): every position, read from chain
+- [How it's tested](https://tokay-terminal.onrender.com/proof): the pricing replay, calibration, pool results and what was cut
+
+## Contract
+
+- European, cash settled, capped: a call pays min(max(S - K, 0), W) per share, a put min(max(K - S, 0), W), W = 10% of strike
+- Expiries: next full hour (1h) or next 20:00 UTC (1d). Strikes: at the price, +/-2%, +/-5%, +/-10%
+- Settlement price: 30-minute time-weighted average of the Hyperliquid perp before expiry
+
+## Pricing
+
+- Spot: median of the Hyperliquid perp mark and perps listed by CoinGecko /derivatives; quotes stop if they disagree by more than 1%
+- Volatility: per hour of the week (weekday or weekend x hour of day) from 60 days of hourly perp prices, summed to expiry
+- Price: Black-Scholes on the capped spread plus a volatility markup (30 points 1h, 12.5 points 1d) and a 1% fee. Odds shown leave the markup out
+- Replay, tuned May 20 - Sep 30 2026, scored Oct 1 - Dec 15 2026 on 554,540 contracts: pool +$0.13 per contract (95% range +$0.10 to +$0.16); shown odds within 1.9 points of outcomes
+
+## API (JSON, no key)
+
+- GET /api/options/markets: listed stocks with live real-share price
+- GET /api/options/chain?symbol=NVDAx&size=1: every listed contract for a stock, priced now
+- POST /api/options/quote {symbol, side, strike, expiry, size, buyer}: signed quote for one wallet, valid 30 s
+- POST /api/options/faucet {wallet}: 1,000 test USDC, once a day per wallet
+- GET /api/options/positions[?wallet=]: positions from chain
+- GET /api/options/settlement?symbol=&expiry=: signed settlement price, so anyone can settle
+- GET /api/options/agents: agents with results from chain; POST to create one
+- GET /api/options/live: running totals, agent decisions, latest contracts
+
+## On chain (devnet)
+
+- Program: 8N1ih8irEuAST5UX3StAA7HzucSdgHu5n9KHSwenWGJj
+- Pool: kQeuL3sphgJkHiCjWYntx1KNbQCkeHEaG18djxy3rvy
+- Test USDC mint: 2Hr3RiBMnEpbQQWxJFEkTxoF3jSLda6bYHBhyYHMFm3V
+- Price signer: AcCHaVHykM9FNMNw5rMbE3rPv21EyLrB4o4FEaZZ5uAG
+
+## Source
+
+- [Repository and README](https://github.com/QijomoFav35/tokay-terminal): demo transactions, threat model, run from a clean clone
+- [Architecture plan and change log](https://github.com/QijomoFav35/tokay-terminal/blob/main/docs/ARCHITECTURE.md)
+- [Pricing replay output](https://github.com/QijomoFav35/tokay-terminal/blob/main/proofs/options/pricing-replay.json)

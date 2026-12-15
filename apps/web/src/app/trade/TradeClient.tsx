@@ -118,12 +118,8 @@ export function TradeClient() {
   return (
     <div className="op-wrap">
       <section className="op-hero">
-        <h1>Options on the real share price, 24/7.</h1>
-        <p>
-          Buy a call or a put on NVIDIA, Tesla and nine more. The most you can lose is what you pay, shown before you sign.
-          Every contract settles on the price of the stock itself, never on the token, because tokens drift from it.
-          Solana devnet, test USDC.
-        </p>
+        <h1>Trade</h1>
+        <p>Pick a stock, call or put, strike and expiry. What you pay is the most you can lose. Settles on the real share price. Devnet, test USDC.</p>
       </section>
 
       <div className="op-grid">

@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
     const toHome = ["/stocks", "/crypto", "/commodities", "/stablecoins", "/around-the-clock", "/markets", "/desk", "/desk/:path*", "/arena", "/arena/:path*",
       "/leaderboard", "/setups", "/setups/:path*", "/research/:path*", "/replay/:path*", "/call/:path*", "/agent/:path*", "/enter", "/how", "/connections"];
     return [
-      ...toHome.map((source) => ({ source, destination: "/", permanent: false })),
+      ...toHome.map((source) => ({ source, destination: source.startsWith("/desk") ? "/trade" : "/", permanent: false })),
       { source: "/track-record", destination: "/proof", permanent: false },
     ];
   },
