@@ -3,7 +3,7 @@
  *
  *   npx tsx scripts/options-devnet-setup.ts
  *
- * - Test USDC mint (6 decimals). Mint authority: /root/.tokay/test-usdc-authority.json (kept out of Git).
+ * - Test USDC mint (6 decimals). Mint authority: the price signer (/root/.tokay/price-signer.json, kept out of Git).
  * - Pool: authority = the deploy wallet, price signer = /root/.tokay/price-signer.json,
  *   limits 50% locked / 15% per asset / 2% per position.
  * - Funds the pool with 1,000,000 test USDC.
@@ -24,7 +24,7 @@ async function main() {
   const c = new Connection(RPC, "confirmed");
   const admin = load("/root/.config/solana/id.json");
   const signer = load("/root/.tokay/price-signer.json");
-  const mintAuth = ensureKey("/root/.tokay/test-usdc-authority.json");
+  const mintAuth = load("/root/.tokay/price-signer.json");
   const mint = ensureKey("/root/.tokay/test-usdc-mint.json");
   const send = (ixs: Parameters<Transaction["add"]>, extra: Keypair[] = []) =>
     sendAndConfirmTransaction(c, new Transaction().add(...ixs), [admin, ...extra], { commitment: "confirmed" });

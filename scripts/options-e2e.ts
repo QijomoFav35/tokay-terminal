@@ -36,7 +36,7 @@ async function main() {
   const c = new Connection(DEVNET.rpc, "confirmed");
   const admin = load("/root/.config/solana/id.json");
   const signer = load("/root/.tokay/price-signer.json");
-  const faucet = load("/root/.tokay/test-usdc-authority.json");
+  const faucet = load("/root/.tokay/price-signer.json");
   const mint = new PublicKey(DEVNET.testUsdcMint);
   const pool = poolPda();
   const buyer = Keypair.generate();

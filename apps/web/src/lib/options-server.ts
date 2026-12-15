@@ -34,7 +34,8 @@ function secret(name: string): Keypair | null {
   return b.length === 64 ? Keypair.fromSecretKey(b) : null;
 }
 export const priceSigner = () => secret("PRICE_SIGNER_SECRET");
-export const faucetKey = () => secret("TEST_USDC_FAUCET_SECRET");
+/** The test USDC mint authority is the price signer (devnet only), so no extra secret is needed. */
+export const faucetKey = () => secret("TEST_USDC_FAUCET_SECRET") ?? priceSigner();
 
 /** Stocks that can be listed: they have a perp to settle on. */
 export const UNDERLYINGS = MARKETS.filter((m) => m.kind === "stock" && HL_MAP[m.symbol]).map((m) => ({ symbol: m.symbol, name: m.name, underlying: m.underlying ?? m.symbol.replace(/x$/, "") }));
@@ -158,7 +159,7 @@ function faucetSave(log: Record<string, number>) {
 
 export async function faucet(wallet: string) {
   const key = faucetKey();
-  if (!key) throw new Error("TEST_USDC_FAUCET_SECRET is not set");
+  if (!key) throw new Error("PRICE_SIGNER_SECRET is not set");
   let owner: PublicKey;
   try { owner = new PublicKey(wallet); } catch { throw new UserError("Not a Solana wallet address."); }
   const log = faucetLog();
