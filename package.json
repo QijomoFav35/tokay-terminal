@@ -7,6 +7,7 @@
     "packages/arena-client",
     "packages/backtest",
     "packages/research",
+    "packages/options",
     "packages/venues",
     "packages/agents",
     "apps/web"
