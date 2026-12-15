@@ -124,7 +124,7 @@ async function explain(cards: Insight[]): Promise<Map<string, string>> {
       const out = new Map<string, string>();
       for (const n of j.notes ?? []) {
         const f = facts.find((x) => x.stock.toUpperCase() === (n.stock ?? "").toUpperCase());
-        const text = (n.text ?? "").replace(/\s+—\s+/g, ", ").replace(/-(\d[\d.]*%) (below|above|discount|premium)/g, "$1 $2").trim();
+        const text = (n.text ?? "").replace(/\s+—\s+/g, ", ").replace(/-(\d[\d.]*%) (below|above|discount|premium)/g, "$1 $2").replace(/(?<![\d.,])\d{4,}(?![\d.,]*\d)/g, (m) => Number(m).toLocaleString("en-US")).trim();
         if (f && text && text.length < 400 && !BANNED.test(text) && !/[a-z][A-Z]|null|undefined/.test(text) && numbersCheck(text, f)) out.set(f.stock.toUpperCase(), text);
         else notesStatus.rejected.push(`${n.stock}: ${(n.text ?? "").slice(0, 160)}${n.text && BANNED.test(n.text) ? " [word]" : " [number]"}`);
       }
@@ -139,7 +139,7 @@ function ruleText(c: Insight): string {
   if (!c.pool) return c.leanWhy;
   const parts: string[] = [];
   const w = c.whales;
-  if (w.buys + w.sells) parts.push(`${w.buys + w.sells} trades of ${usd0(WHALE_USD)} or more in 24 hours: ${usd0(w.buyUsd)} bought, ${usd0(w.sellUsd)} sold.`);
+  if (w.buys + w.sells) parts.push(`${w.buys + w.sells} trade${w.buys + w.sells === 1 ? "" : "s"} of ${usd0(WHALE_USD)} or more in 24 hours: ${usd0(w.buyUsd)} bought, ${usd0(w.sellUsd)} sold.`);
   else parts.push(`No trades of ${usd0(WHALE_USD)} or more in 24 hours.`);
   if (c.premiumPct !== null && Math.abs(c.premiumPct) >= 0.3) parts.push(`The token trades ${Math.abs(c.premiumPct).toFixed(2)}% ${c.premiumPct > 0 ? "above" : "below"} the share.`);
   return parts.join(" ");

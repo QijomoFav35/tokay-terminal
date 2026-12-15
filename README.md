@@ -92,6 +92,10 @@ Together: -695.25 USDC on the rules alone, -13.46 with the check. The check remo
 
 On devnet each agent's wallet is derived on the server from the price signer key and the agent's id (no new secret stored) and topped up with test USDC. On mainnet the owner would approve a session key once with a spending cap. Paying to follow another agent is the next feature. Rules and tests: [packages/options/src/agents.ts](packages/options/src/agents.ts).
 
+## On-chain insights
+
+[/insights](https://tokay-terminal.onrender.com/insights) has one card per stock, read from CoinGecko's on-chain API for the stock's largest Solana pool: whale trades ($2,500 or more) bought and sold in the last 24 hours with the largest one linked on Solscan, buys against sells, pool liquidity, and where the token trades against the real share. Every number is computed by the server. A card leans call or put only when the flow is clearly one-sided (whale dollars at least 30% one way over two or more trades, or trade counts at least 15% one way over 100 or more trades); the percentage on its button is the pricing model's chance that the at-the-price 1-day contract pays anything, not a forecast, and the button opens that contract on the ticket. A language model writes one or two sentences per card from that card's numbers only; a note is dropped for the plain computed sentence if it quotes a number that is not on the card or uses forecasting words. On-chain flow has not been tested as a trading signal, so no agent trades on it. Code: [apps/web/src/lib/insights.ts](apps/web/src/lib/insights.ts).
+
 ## The contract
 
 - European, cash settled in test USDC, no delivery.
@@ -123,6 +127,7 @@ What failed and was cut is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#change
 | `/derivatives` | Perp prices for each stock, one of the sources of the real share price; open interest and funding direction shown on the trade page |
 | `/coins/{id}/ohlc/range` (hourly) | xStock price history for the fair-value study and the replay's volatility comparison |
 | `/coins/markets` | Token prices and logos |
+| `/onchain/networks/solana/tokens/{mint}/pools`, `/onchain/networks/solana/pools/{pool}/trades` | On-chain insight cards: each xStock's largest Solana pool, its buy and sell counts, and trades of $2,500 or more |
 
 ## How Solana is used
 
