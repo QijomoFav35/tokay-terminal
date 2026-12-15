@@ -250,3 +250,5 @@ main [class*="border-2"] { border-width: 1px !important; border-color: var(--lin
 }
 @media (max-width: 640px) { .tk-header .tk-nav { gap: 0; overflow-x: auto; justify-content: space-between; } .tk-nav a { padding: 0 6px; font-size: 13px; } }
 @media (max-width: 380px) { .tk-nav a { padding: 0 4px; font-size: 12.5px; } }
+/* Keyboard focus is always visible. */
+:where(a, button, input, select, summary, [tabindex]):focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; border-radius: 6px; }

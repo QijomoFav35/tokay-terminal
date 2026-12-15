@@ -283,7 +283,7 @@ export function TradeClient() {
               <div><dt>Breakeven</dt><dd className="tabular-nums">{usd(contract.breakeven)}</dd></div>
               <div><dt title="The pricing model's chance that the contract pays anything at expiry, without the markup. A payout below the cost is still a loss.">Chance of any payout</dt><dd className="tabular-nums">{Math.round(contract.probItm * 100)}%</dd></div>
               <div><dt>Full payout {side === "call" ? "at or above" : "at or below"}</dt><dd className="tabular-nums">{usd(side === "call" ? contract.strike + contract.width : contract.strike - contract.width)}</dd></div>
-              {greeks && <div><dt title="How much the contract's value changes for each $1 move in the stock, and what it loses per hour if the price stands still (model without markup)">Delta · per hour</dt><dd className="tabular-nums">{greeks.delta.toFixed(2)}{greeks.theta !== null && <> · <span className="neg">{greeks.theta < 0 ? "−" : "+"}{usd(Math.abs(greeks.theta))}</span></>}</dd></div>}
+              {greeks && <div><dt title="How much the contract's value changes for each $1 move in the stock, and what it loses per hour if the price stands still (model without markup)">Delta · decay per hour{size > 1 ? ` (${size} contracts)` : ""}</dt><dd className="tabular-nums">{greeks.delta.toFixed(2)}{greeks.theta !== null && <> · <span className="neg">{greeks.theta < 0 ? "−" : "+"}{usd(Math.abs(greeks.theta))}</span></>}</dd></div>}
               <div><dt>Settles</dt><dd>{new Date(contract.expiry * 1000).toUTCString().slice(5, 22)} UTC, in {untilText(contract.expiry, now)}</dd></div>
             </dl>
           ) : <div className="op-facts op-skeleton" style={{ height: 210 }} />}
