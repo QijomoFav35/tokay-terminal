@@ -4,8 +4,8 @@ import { bollinger, rsi, sma } from "@tokay/research/indicators";
 
 export type Timeframe = "h1" | "h4" | "d1" | "w1";
 export interface Studies { ma: boolean; bb: boolean; rsi: boolean }
-const MA_COL = { ma20: "#5b9bff", ma50: "#f5b84b" };
-const BB_COL = "#a78bfa";
+const MA_COL = { ma20: "#2f6fd1", ma50: "#c97a12" };
+const BB_COL = "#7a5cc7";
 interface Candle { t: number; o: number; h: number; l: number; c: number }
 interface Setup { entry_low: number; entry_high: number; stop_loss: number; targets: { label?: string; price: number }[] }
 
@@ -118,16 +118,16 @@ export function PriceChart({ candles, tf, line, setup, direction, reference, stu
       >
         {ticks.map((v) => (
           <g key={v}>
-            <line x1={0} x2={plotW} y1={y(v)} y2={y(v)} stroke="#26344f" />
-            <text x={plotW + 6} y={y(v) + 4} fontSize={10} fill="#7487a3">{fmt(v)}</text>
+            <line x1={0} x2={plotW} y1={y(v)} y2={y(v)} stroke="#eef1ef" />
+            <text x={plotW + 6} y={y(v) + 4} fontSize={10} fill="#8a9692">{fmt(v)}</text>
           </g>
         ))}
         {[0.1, 0.35, 0.6, 0.85].map((f) => {
           const i = Math.floor(f * (data.length - 1));
-          return <text key={f} x={x(i)} y={h - 6} fontSize={10} fill="#7487a3" textAnchor="middle">{tLabel(data[i].t)}</text>;
+          return <text key={f} x={x(i)} y={h - 6} fontSize={10} fill="#8a9692" textAnchor="middle">{tLabel(data[i].t)}</text>;
         })}
         {setup && (
-          <rect x={0} width={plotW} y={y(Math.max(setup.entry_low, setup.entry_high))} height={Math.max(1, Math.abs(y(setup.entry_low) - y(setup.entry_high)))} fill={longSide ? "#2bc48a18" : "#ff6b7818"} />
+          <rect x={0} width={plotW} y={y(Math.max(setup.entry_low, setup.entry_high))} height={Math.max(1, Math.abs(y(setup.entry_low) - y(setup.entry_high)))} fill={longSide ? "#007e6018" : "#d3455018"} />
         )}
         {studies.bb && bbArea && (
           <g aria-hidden>
@@ -137,11 +137,11 @@ export function PriceChart({ candles, tf, line, setup, direction, reference, stu
           </g>
         )}
         {line ? (
-          <polyline fill="none" stroke="#2bc48a" strokeWidth={1.6} points={data.map((c, i) => `${x(i)},${y(c.c)}`).join(" ")} />
+          <polyline fill="none" stroke="#007e60" strokeWidth={1.6} points={data.map((c, i) => `${x(i)},${y(c.c)}`).join(" ")} />
         ) : (
           data.map((c, i) => {
             const up = c.c >= c.o;
-            const col = up ? "#2bc48a" : "#ff6b78";
+            const col = up ? "#16a37b" : "#e0525d";
             return (
               <g key={c.t}>
                 <line x1={x(i)} x2={x(i)} y1={y(c.h)} y2={y(c.l)} stroke={col} />
@@ -158,23 +158,23 @@ export function PriceChart({ candles, tf, line, setup, direction, reference, stu
         )}
         {studies.rsi && (
           <g aria-label="RSI 14 panel">
-            <rect x={0} y={rsiTop} width={plotW} height={rsiH} fill="#121d31" stroke="#26344f" />
-            <rect x={0} y={ry(70)} width={plotW} height={ry(30) - ry(70)} fill="#a78bfa0d" />
+            <rect x={0} y={rsiTop} width={plotW} height={rsiH} fill="#fafbfa" stroke="#eef1ef" />
+            <rect x={0} y={ry(70)} width={plotW} height={ry(30) - ry(70)} fill="#7a5cc70d" />
             {[30, 70].map((v) => (
               <g key={v}>
-                <line x1={0} x2={plotW} y1={ry(v)} y2={ry(v)} stroke="#26344f" strokeDasharray="4 4" />
-                <text x={plotW + 6} y={ry(v) + 4} fontSize={10} fill="#7487a3">{v}</text>
+                <line x1={0} x2={plotW} y1={ry(v)} y2={ry(v)} stroke="#c9d1ce" strokeDasharray="4 4" />
+                <text x={plotW + 6} y={ry(v) + 4} fontSize={10} fill="#8a9692">{v}</text>
               </g>
             ))}
             <path d={rsiPath()} fill="none" stroke={BB_COL} strokeWidth={1.4} />
-            <text x={6} y={rsiTop + 13} fontSize={10.5} fill="#93a3bc" fontWeight={600}>RSI 14 {Number.isFinite(ind.rsi[at]) ? ind.rsi[at].toFixed(1) : "—"}</text>
+            <text x={6} y={rsiTop + 13} fontSize={10.5} fill="#5b6865" fontWeight={600}>RSI 14 {Number.isFinite(ind.rsi[at]) ? ind.rsi[at].toFixed(1) : "—"}</text>
           </g>
         )}
-        {setup && within.includes(setup.stop_loss) && tag(setup.stop_loss, "Stop", "#ff6b78")}
-        {setup && setup.targets.filter((t) => within.includes(t.price)).map((t, i) => tag(t.price, t.label ?? `T${i + 1}`, "#2bc48a"))}
-        {setup && !narrow && within.includes(setup.entry_high) && <text x={6} y={y(Math.max(setup.entry_low, setup.entry_high)) + 13} fontSize={10.5} fill={longSide ? "#2bc48a" : "#ff6b78"} fontWeight={650}>Entry band</text>}
-        {reference !== null && tag(reference, "Now", "#7aa7ff", true)}
-        {hc && <line x1={x(hover!)} x2={x(hover!)} y1={padT} y2={studies.rsi ? rsiTop + rsiH : padT + plotH} stroke="#7487a3" strokeDasharray="3 3" />}
+        {setup && within.includes(setup.stop_loss) && tag(setup.stop_loss, "Stop", "#d34550")}
+        {setup && setup.targets.filter((t) => within.includes(t.price)).map((t, i) => tag(t.price, t.label ?? `T${i + 1}`, "#007e60"))}
+        {setup && !narrow && within.includes(setup.entry_high) && <text x={6} y={y(Math.max(setup.entry_low, setup.entry_high)) + 13} fontSize={10.5} fill={longSide ? "#007e60" : "#d34550"} fontWeight={650}>Entry band</text>}
+        {reference !== null && tag(reference, "Now", "#2f5b9a", true)}
+        {hc && <line x1={x(hover!)} x2={x(hover!)} y1={padT} y2={studies.rsi ? rsiTop + rsiH : padT + plotH} stroke="#9aa7a3" strokeDasharray="3 3" />}
       </svg>
       {hc && (
         <div className="readout">
@@ -183,10 +183,10 @@ export function PriceChart({ candles, tf, line, setup, direction, reference, stu
       )}
       {narrow && (setup || reference !== null) && (
         <div className="levels-legend" aria-label="Chart lines">
-          {reference !== null && <span><i style={{ background: "#7aa7ff" }} />Now</span>}
-          {setup && <span><i style={{ background: longSide ? "#2bc48a40" : "#ff6b7840" }} />Entry band</span>}
-          {setup && <span><i style={{ background: "#ff6b78" }} />Stop</span>}
-          {setup && <span><i style={{ background: "#2bc48a" }} />Target</span>}
+          {reference !== null && <span><i style={{ background: "#2f5b9a" }} />Now</span>}
+          {setup && <span><i style={{ background: longSide ? "#007e6040" : "#d3455040" }} />Entry band</span>}
+          {setup && <span><i style={{ background: "#d34550" }} />Stop</span>}
+          {setup && <span><i style={{ background: "#007e60" }} />Target</span>}
         </div>
       )}
       {(studies.ma || studies.bb) && (

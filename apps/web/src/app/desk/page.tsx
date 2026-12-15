@@ -18,7 +18,8 @@ export default async function Desk({ searchParams }: { searchParams: Promise<{ s
   const sp = await searchParams;
   const [research, logos] = await Promise.all([getAllResearch().catch(() => []), marketLogos()]);
   const now = Math.floor(Date.now() / 1000);
-  const rows: WatchRow[] = MARKETS.map((m) => {
+  // The desk is for tokenized stocks: the screener and the pitch are about their fair value.
+  const rows: WatchRow[] = MARKETS.filter((m) => m.kind === "stock").map((m) => {
     const r = research.find((x) => x.symbol === m.symbol);
     return {
       symbol: m.symbol, name: m.name, kind: m.kind, logo: logos[m.symbol] ?? null,
@@ -31,7 +32,7 @@ export default async function Desk({ searchParams }: { searchParams: Promise<{ s
   });
   // With no ?symbol=, open on a market the desk can actually quote: a long that is
   // ready, else a long waiting for its entry band, else the first market.
-  const asked = MARKETS.find((m) => m.symbol.toLowerCase() === (sp.symbol ?? "").toLowerCase())?.symbol;
+  const asked = MARKETS.filter((m) => m.kind === "stock").find((m) => m.symbol.toLowerCase() === (sp.symbol ?? "").toLowerCase())?.symbol;
   const quotable = rows.find((r) => r.direction === "long" && r.state === "ready") ?? rows.find((r) => r.direction === "long" && r.state === "wait");
   const initial = asked ?? quotable?.symbol ?? "NVDAx";
   const size = Number(sp.size) > 0 ? Number(sp.size) : 500;

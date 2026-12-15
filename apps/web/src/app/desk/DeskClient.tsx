@@ -196,13 +196,7 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
             <div className="search">
               <input aria-label="Search markets" placeholder="Search markets" value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
-            <div className="filters" role="group" aria-label="Filter">
-              {(["all", "stock", "crypto"] as const).map((f) => (
-                <button key={f} className={filter === f ? "on" : ""} aria-pressed={filter === f} onClick={() => setFilter(f)}>
-                  {f === "all" ? "All" : f === "stock" ? "Stocks" : "Crypto"}
-                </button>
-              ))}
-            </div>
+
           </div>
           <div className="list">
             {shown.map((r) => (

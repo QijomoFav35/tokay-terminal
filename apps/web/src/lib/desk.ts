@@ -6,6 +6,7 @@
  *     carries no transaction. (User-signed buys are built separately, in swap.ts.)
  */
 import { fallbackFetch, PUBLIC_MAINNET_RPC, rpcUrls } from "@tokay/arena-client";
+import { HL_MAP, Hyperliquid } from "@tokay/venues";
 import { CoinGeckoEvidence, MARKETS, eligibilityAt, fairValueFrom, type FairValue, directionOf, market, quoteKey, verifyMint, type Candle, type MintCheck, type Research, type RouteQuote } from "@tokay/research";
 import { getResearch } from "./research";
 import { loadArena } from "./arena";
@@ -164,6 +165,7 @@ export interface SealedRecord {
 }
 
 export interface MarketStats {
+  price: number | null; change24hPct: number | null;
   marketCap: number | null; volume24h: number | null; high24h: number | null; low24h: number | null;
   change7dPct: number | null; change30dPct: number | null; ath: number | null; athChangePct: number | null;
   endpoint: string; fetchedAt: number;
@@ -172,7 +174,7 @@ export interface MarketStats {
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
 /** CoinGecko /coins/markets for every market in one call, cached five minutes. */
-async function allStats(): Promise<Record<string, MarketStats>> {
+export async function allStats(): Promise<Record<string, MarketStats>> {
   return cached("stats", 300, async () => {
     const path = `/coins/markets?vs_currency=usd&ids=${MARKETS.map((x) => x.coingeckoId).join(",")}&price_change_percentage=7d,30d&per_page=50`;
     const r = await fetch(CG + path, { headers: { "x-cg-pro-api-key": process.env.COINGECKO_PRO_API_KEY ?? "" }, cache: "no-store", signal: AbortSignal.timeout(8000) });
@@ -184,6 +186,7 @@ async function allStats(): Promise<Record<string, MarketStats>> {
       const c = list.find((y) => y.id === x.coingeckoId);
       if (!c) continue;
       out[x.symbol] = {
+        price: num(c.current_price), change24hPct: num(c.price_change_percentage_24h),
         marketCap: num(c.market_cap), volume24h: num(c.total_volume), high24h: num(c.high_24h), low24h: num(c.low_24h),
         change7dPct: num(c.price_change_percentage_7d_in_currency), change30dPct: num(c.price_change_percentage_30d_in_currency),
         ath: num(c.ath), athChangePct: num(c.ath_change_percentage), endpoint: "/coins/markets", fetchedAt,
@@ -193,17 +196,33 @@ async function allStats(): Promise<Record<string, MarketStats>> {
   });
 }
 
-/** Live fair value for a tokenized stock: the median price of the perps that track its share (CoinGecko /derivatives, 60 s cache). */
-async function liveFairValue(underlying: string | undefined): Promise<(FairValue & { fetchedAt: number }) | null> {
-  if (!underlying) return null;
-  const rows = await cached("derivatives", 60, async () => {
-    const r = await fetch(`${CG}/derivatives`, { headers: { "x-cg-pro-api-key": process.env.COINGECKO_PRO_API_KEY ?? "" }, cache: "no-store", signal: AbortSignal.timeout(10_000) });
-    if (!r.ok) throw new Error(`CoinGecko ${r.status}`);
-    return { at: Math.floor(Date.now() / 1000), rows: (await r.json()) as { market: string; symbol: string; price: string }[] };
-  });
-  const re = new RegExp(`(^|[^A-Z])${underlying}([^A-Z]|$)`);
-  const fv = fairValueFrom(rows.rows.filter((x) => re.test((x.symbol ?? "").toUpperCase())).map((x) => ({ venue: x.market, usd: Number(x.price) })).slice(0, 5));
-  return fv ? { ...fv, fetchedAt: rows.at } : null;
+/**
+ * Live fair value for a tokenized stock: the median price of the perps that track
+ * its share. Hyperliquid's own mark for the mapped perp (30 s cache), plus any perp
+ * CoinGecko /derivatives lists for the same share (60 s cache). GLDx, SPYx and QQQx
+ * have no exact perp, so they have no fair value.
+ */
+export async function liveFairValue(symbol: string): Promise<(FairValue & { fetchedAt: number }) | null> {
+  const m = market(symbol);
+  if (!m || m.kind !== "stock") return null;
+  const venues: { venue: string; usd: number }[] = [];
+  const map = HL_MAP[m.symbol];
+  if (map) {
+    const marks = await cached("hl-marks", 30, async () => ({ at: Math.floor(Date.now() / 1000), list: await new Hyperliquid().instruments() })).catch(() => null);
+    const i = marks?.list.find((x) => x.coin === map.coin);
+    if (i && i.markPx > 0) venues.push({ venue: `Hyperliquid ${map.coin}`, usd: i.markPx });
+  }
+  if (m.underlying) {
+    const cg = await cached("derivatives", 60, async () => {
+      const r = await fetch(`${CG}/derivatives`, { headers: { "x-cg-pro-api-key": process.env.COINGECKO_PRO_API_KEY ?? "" }, cache: "no-store", signal: AbortSignal.timeout(10_000) });
+      if (!r.ok) throw new Error(`CoinGecko ${r.status}`);
+      return (await r.json()) as { market: string; symbol: string; price: string }[];
+    }).catch(() => []);
+    const re = new RegExp(`(^|[^A-Z])${m.underlying}([^A-Z]|$)`);
+    for (const x of cg) if (re.test((x.symbol ?? "").toUpperCase()) && !/hyperliquid/i.test(x.market)) venues.push({ venue: `${x.market} (CoinGecko)`, usd: Number(x.price) });
+  }
+  const fv = fairValueFrom(venues.slice(0, 5));
+  return fv ? { ...fv, fetchedAt: Math.floor(Date.now() / 1000) } : null;
 }
 
 export async function deskView(symbol: string) {
@@ -214,7 +233,7 @@ export async function deskView(symbol: string) {
     ev().evidence(m).catch(() => null),
     loadArena().catch(() => null),
     allStats().then((x) => x[m.symbol] ?? null).catch(() => null),
-    m.kind === "stock" ? liveFairValue(m.underlying).catch(() => null) : Promise.resolve(null),
+    liveFairValue(m.symbol).catch(() => null),
   ]);
   const now = Math.floor(Date.now() / 1000);
   const reference = e?.quote?.data ? { usd: e.quote.data.usd, time: e.quote.data.time } : null;

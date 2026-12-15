@@ -1,0 +1,223 @@
+{
+ "kind": "tokay.fair-value-test",
+ "generatedAt": "2026-12-15T02:59:10.178Z",
+ "method": "Premium = xStock CoinGecko hourly close / Hyperliquid perp hourly close - 1, matched by close time. Measured again 24 hours later. Hours with the two prices more than 15% apart are excluded as data breaks. Hourly observations overlap, so they are not independent samples.",
+ "thresholdPct": 0.5,
+ "horizonHours": 24,
+ "overpriced": {
+  "hours": 975,
+  "avgPremiumPct": 1.3909,
+  "avgPremiumAfterPct": 0.4814,
+  "avgPremiumClosedPct": 0.9094,
+  "avgTokenReturnPct": -0.2963,
+  "avgTokenMinusPerpPct": -0.8955,
+  "shareWherePremiumShrankPct": 88.3077
+ },
+ "overpricedWithoutAMDx": {
+  "hours": 315,
+  "avgPremiumPct": 0.6443,
+  "avgPremiumAfterPct": 0.2153,
+  "avgPremiumClosedPct": 0.429,
+  "avgTokenReturnPct": 0.0004,
+  "avgTokenMinusPerpPct": -0.4326,
+  "shareWherePremiumShrankPct": 95.5556
+ },
+ "overpricedBySymbol": {
+  "NVDAx": {
+   "hours": 8,
+   "avgPremiumPct": 0.7329,
+   "avgPremiumAfterPct": 0.0575,
+   "avgPremiumClosedPct": 0.6754,
+   "avgTokenReturnPct": -0.0192,
+   "avgTokenMinusPerpPct": -0.6718,
+   "shareWherePremiumShrankPct": 100
+  },
+  "TSLAx": {
+   "hours": 1,
+   "avgPremiumPct": 0.5057,
+   "avgPremiumAfterPct": -0.2145,
+   "avgPremiumClosedPct": 0.7203,
+   "avgTokenReturnPct": -0.2304,
+   "avgTokenMinusPerpPct": -0.7201,
+   "shareWherePremiumShrankPct": 100
+  },
+  "AAPLx": {
+   "hours": 91,
+   "avgPremiumPct": 0.5718,
+   "avgPremiumAfterPct": 0.3148,
+   "avgPremiumClosedPct": 0.2569,
+   "avgTokenReturnPct": -0.2756,
+   "avgTokenMinusPerpPct": -0.2557,
+   "shareWherePremiumShrankPct": 95.6044
+  },
+  "AMZNx": {
+   "hours": 4,
+   "avgPremiumPct": 0.6504,
+   "avgPremiumAfterPct": -0.0483,
+   "avgPremiumClosedPct": 0.6987,
+   "avgTokenReturnPct": 2.2557,
+   "avgTokenMinusPerpPct": -0.7143,
+   "shareWherePremiumShrankPct": 100
+  },
+  "METAx": {
+   "hours": 61,
+   "avgPremiumPct": 0.6179,
+   "avgPremiumAfterPct": 0.1817,
+   "avgPremiumClosedPct": 0.4363,
+   "avgTokenReturnPct": 0.1845,
+   "avgTokenMinusPerpPct": -0.4367,
+   "shareWherePremiumShrankPct": 100
+  },
+  "GOOGLx": {
+   "hours": 10,
+   "avgPremiumPct": 0.6556,
+   "avgPremiumAfterPct": 0.1392,
+   "avgPremiumClosedPct": 0.5164,
+   "avgTokenReturnPct": -1.0788,
+   "avgTokenMinusPerpPct": -0.5081,
+   "shareWherePremiumShrankPct": 100
+  },
+  "AMDx": {
+   "hours": 660,
+   "avgPremiumPct": 1.7472,
+   "avgPremiumAfterPct": 0.6085,
+   "avgPremiumClosedPct": 1.1387,
+   "avgTokenReturnPct": -0.4379,
+   "avgTokenMinusPerpPct": -1.1164,
+   "shareWherePremiumShrankPct": 84.8485
+  },
+  "COINx": {
+   "hours": 8,
+   "avgPremiumPct": 0.5861,
+   "avgPremiumAfterPct": 0.0647,
+   "avgPremiumClosedPct": 0.5214,
+   "avgTokenReturnPct": -4.0371,
+   "avgTokenMinusPerpPct": -0.5024,
+   "shareWherePremiumShrankPct": 100
+  },
+  "HOODx": {
+   "hours": 2,
+   "avgPremiumPct": 0.5357,
+   "avgPremiumAfterPct": -0.1248,
+   "avgPremiumClosedPct": 0.6605,
+   "avgTokenReturnPct": 0.8428,
+   "avgTokenMinusPerpPct": -0.6683,
+   "shareWherePremiumShrankPct": 100
+  },
+  "CRCLx": {
+   "hours": 22,
+   "avgPremiumPct": 0.8211,
+   "avgPremiumAfterPct": 0.0245,
+   "avgPremiumClosedPct": 0.7966,
+   "avgTokenReturnPct": 4.1405,
+   "avgTokenMinusPerpPct": -0.8295,
+   "shareWherePremiumShrankPct": 100
+  },
+  "MSTRx": {
+   "hours": 108,
+   "avgPremiumPct": 0.6841,
+   "avgPremiumAfterPct": 0.2391,
+   "avgPremiumClosedPct": 0.445,
+   "avgTokenReturnPct": -0.4108,
+   "avgTokenMinusPerpPct": -0.4513,
+   "shareWherePremiumShrankPct": 90.7407
+  }
+ },
+ "fair": {
+  "hours": 53063,
+  "avgPremiumPct": 0.0475,
+  "avgPremiumAfterPct": 0.0489,
+  "avgPremiumClosedPct": -0.0013,
+  "avgTokenReturnPct": -0.1242,
+  "avgTokenMinusPerpPct": 0.0007,
+  "shareWherePremiumShrankPct": 49.5317
+ },
+ "discount": {
+  "hours": 683,
+  "avgPremiumPct": -1.3675,
+  "avgPremiumAfterPct": -0.1515,
+  "avgPremiumClosedPct": -1.216,
+  "avgTokenReturnPct": 1.3897,
+  "avgTokenMinusPerpPct": 1.2462,
+  "shareWherePremiumShrankPct": 12.1523
+ },
+ "perSymbol": {
+  "NVDAx": {
+   "hours": 4975,
+   "dataBreaksExcluded": 0,
+   "firstHour": "2026-05-20T20:00:00.000Z",
+   "overpricedHours": 8,
+   "avgAbsPremiumPct": 0.1045
+  },
+  "TSLAx": {
+   "hours": 4975,
+   "dataBreaksExcluded": 0,
+   "firstHour": "2026-05-20T20:00:00.000Z",
+   "overpricedHours": 1,
+   "avgAbsPremiumPct": 0.0704
+  },
+  "AAPLx": {
+   "hours": 4975,
+   "dataBreaksExcluded": 0,
+   "firstHour": "2026-05-20T20:00:00.000Z",
+   "overpricedHours": 91,
+   "avgAbsPremiumPct": 0.2918
+  },
+  "AMZNx": {
+   "hours": 4975,
+   "dataBreaksExcluded": 0,
+   "firstHour": "2026-05-20T20:00:00.000Z",
+   "overpricedHours": 4,
+   "avgAbsPremiumPct": 0.0765
+  },
+  "METAx": {
+   "hours": 4975,
+   "dataBreaksExcluded": 0,
+   "firstHour": "2026-05-20T20:00:00.000Z",
+   "overpricedHours": 61,
+   "avgAbsPremiumPct": 0.1827
+  },
+  "GOOGLx": {
+   "hours": 4975,
+   "dataBreaksExcluded": 0,
+   "firstHour": "2026-05-20T20:00:00.000Z",
+   "overpricedHours": 10,
+   "avgAbsPremiumPct": 0.1586
+  },
+  "AMDx": {
+   "hours": 4971,
+   "dataBreaksExcluded": 0,
+   "firstHour": "2026-05-20T20:00:00.000Z",
+   "overpricedHours": 660,
+   "avgAbsPremiumPct": 0.5212
+  },
+  "COINx": {
+   "hours": 4975,
+   "dataBreaksExcluded": 0,
+   "firstHour": "2026-05-20T20:00:00.000Z",
+   "overpricedHours": 8,
+   "avgAbsPremiumPct": 0.0982
+  },
+  "HOODx": {
+   "hours": 4975,
+   "dataBreaksExcluded": 0,
+   "firstHour": "2026-05-20T20:00:00.000Z",
+   "overpricedHours": 2,
+   "avgAbsPremiumPct": 0.0906
+  },
+  "CRCLx": {
+   "hours": 4975,
+   "dataBreaksExcluded": 0,
+   "firstHour": "2026-05-20T20:00:00.000Z",
+   "overpricedHours": 22,
+   "avgAbsPremiumPct": 0.0973
+  },
+  "MSTRx": {
+   "hours": 4975,
+   "dataBreaksExcluded": 0,
+   "firstHour": "2026-05-20T20:00:00.000Z",
+   "overpricedHours": 108,
+   "avgAbsPremiumPct": 0.1293
+  }
+ }
+}

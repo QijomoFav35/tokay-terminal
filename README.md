@@ -1,21 +1,32 @@
 # Tokay Terminal
 
-**Research on tokenized stocks and major coins, a trade check sized to your own risk, and every published setup sealed on Solana before the outcome.**
+**Are you overpaying for that tokenized stock?**
+
+Tokenized stocks (xStocks) trade 24/7 on Solana, but nothing tells you whether the token is priced above the real share. Tokay compares every xStock with the live price of the perp that tracks its share, sizes your trade to what you can afford to lose, shows the cost to get out, and lets you buy with your stop and target set, signed by your own wallet.
 
 Built for **Long Tail: A CoinGecko API Hackathon** (Superteam Earn, December 2026), track **Trading & Financial Markets with CoinGecko Data**. Price data by [CoinGecko](https://www.coingecko.com/en/api).
 
 Live app: https://tokay-terminal.onrender.com · Solana program (devnet): `7HdBHzeRpE1s2RH9AGXXwdHHGnjpvH37obYUZuwhB3Gd`
 
-## What it does
+## Why it matters, measured
 
-Tokay answers one question before a trader acts: **does this setup still fit my loss budget at my size, after real costs?**
+Every hour from May 20 to December 15, 2026, for the 11 xStocks with an exact Hyperliquid perp (CoinGecko hourly closes against Hyperliquid hourly closes, matched by close time):
 
-1. **CoinGecko evidence.** For 17 markets (14 xStocks tokenized stocks, plus SOL, BTC and ETH), a deterministic engine computes trend, RSI, ATR and support and resistance from CoinGecko daily and hourly OHLC. It proposes an entry band, a stop and targets, or says there is no trade.
-2. **Your size and loss budget.** The trade desk (the home page; also at `/desk`) takes an order size and a loss budget. It gets a live Jupiter route quote to buy that size and a quote to sell the same quantity back, then models the loss at the stop and the gain at the nearest target.
-3. **Verdict and the reason.** One state per market and per trader: **Fits budget**, **Wait**, **Skip** or **Unavailable**. Every independent blocker is listed with what would change it: when the modeled loss is over budget, the desk names the excess and the largest size that would fit at the current quote, marked provisional until requoted.
-4. **Verify the original Solana record.** Every Ready setup the research desk publishes is committed on Solana: a SHA-256 of the full research snapshot, with a CoinGecko entry price signed by the arena's price signer. The receipt page downloads the stored snapshot and hashes it **in your browser** against the on-chain hash, and `/replay/<agent>/<seq>` steps through the sealed evidence, the commitment and the outcome, marking anything that was never recorded as unavailable.
+| Bought at | Hours | Avg premium paid | Premium 24 h later | Token vs the real share, next 24 h | Gap shrank |
+| :-- | --: | --: | --: | --: | --: |
+| More than 0.5% above fair value | 975 | +1.39% | +0.48% | **−0.90%** | 88.3% |
+| Same, without AMDx | 315 | +0.64% | +0.22% | **−0.43%** | 95.6% |
+| Within 0.5% of fair value | 53,063 | +0.05% | +0.05% | +0.00% | 49.5% |
+| More than 0.5% below fair value | 683 | −1.37% | −0.15% | **+1.25%** | 12.2% |
 
-The research board is at `/markets`. A fixed-input [sizing example](https://tokay-terminal.onrender.com/desk/example), labeled educational, shows the desk's arithmetic when no live market qualifies; it is excluded from every live verdict, proof and ranking.
+All 11 stocks underperformed their share after trading above fair value. Hourly observations overlap, so they are not independent samples. Rerun with `npx tsx scripts/backtest-fair-value.ts`; the output is `proofs/backtest/fair-value.json`.
+
+## How it works
+
+1. **Screener** (`/`). All 14 xStocks with CoinGecko price, 24 h change, volume and market cap, the fair value from the perp, and the premium or discount. Sort by most overpriced, biggest discount, top gainers or most traded.
+2. **Trade check** (`/desk`). Pick a stock, enter what you want to spend and the most you can lose. Tokay gets a live Jupiter quote to buy that size and to sell it back, checks the token's Token-2022 mint, and answers **Fits budget**, **Wait**, **Skip** or **Unavailable** with the reason. A buy whose all-in price is more than 0.5% above fair value waits. Simple view by default, Pro view for every number.
+3. **Buy with your stop and target.** Your wallet signs a Jupiter swap that Tokay built only after its own check passed, then one Jupiter Trigger OCO order sells at the target or the stop, whichever comes first. Tokay never holds keys or funds.
+4. **Proof.** Setups from the research engine are sealed on Solana with a CoinGecko entry price before the outcome, and the [track record](https://tokay-terminal.onrender.com/track-record) shows every backtest, losses included.
 
 ![Trade desk](docs/screenshots/trade-desk.png)
 
@@ -47,7 +58,7 @@ Every data source is shown with its endpoint and fetch time on the desk's *Sourc
 
 ## Fair value
 
-Market makers price an ETF against what it holds. Tokay does the same for a tokenized stock: its fair value is the median price of the perpetual futures that track the share, from CoinGecko `/derivatives` (60-second cache). The desk shows the token's premium or discount, and a buy whose all-in quoted price is more than 0.5% above fair value waits, because it overpays for the same exposure. This rule is live but not backtested: CoinGecko keeps no history of perp prices.
+Market makers price an ETF against what it holds. Tokay does the same for a tokenized stock: its fair value is the median live price of the perps that track the share: the mapped Hyperliquid perp (its own API, 30 s cache) and any perp CoinGecko `/derivatives` lists for the same share (60 s cache). GLDx, SPYx and QQQx have no exact perp, so they show none. The screener shows each token's premium or discount, and the desk holds a buy whose all-in quoted price is more than 0.5% above fair value. The test above is why.
 
 ## Trading with your own wallet
 
