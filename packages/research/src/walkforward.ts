@@ -25,6 +25,7 @@ import { analyze, type Research } from "./engine.js";
 import type { Candle } from "./indicators.js";
 import type { Evidence } from "./data.js";
 import type { Market } from "./universe.js";
+import { signal4h, to4h, type V2Params } from "./strategy4h.js";
 
 export interface ReplayOptions {
   /** Seconds between decisions; on the hour. Default 4 hours. */
@@ -221,4 +222,32 @@ function bootstrapCI(rs: number[], n = 2000): [number, number] {
   }
   means.sort((a, b) => a - b);
   return [means[Math.floor(0.025 * n)], means[Math.floor(0.975 * n)]];
+}
+
+// ---------------------------------------------------------------- strategy v2
+
+/** Replay strategy v2 on one market: a decision at each 4-hour close, same fill and exit rules as v1. */
+export function replayMarketV2(market: Market, daily: Candle[], hourly: Candle[], o: ReplayOptions & { params: V2Params }): ReplayResult {
+  const cost = o.roundTripCostPct ?? 0.2;
+  const bars4 = to4h(hourly);
+  const out: ReplayResult = { symbol: market.symbol, decisions: 0, noTrade: 0, unavailable: 0, trades: [] };
+  let busyUntil = 0;
+  for (let i = 60; i < bars4.length; i++) {
+    const t = bars4[i].t;
+    if (t < o.start || t > o.end || t < busyUntil) continue;
+    out.decisions++;
+    const d = upTo(daily, t).filter((x) => x.t > t - 180 * DAY);
+    const s = signal4h(d, bars4.slice(Math.max(0, i - 199), i + 1), o.params);
+    if (!s) { out.noTrade++; continue; }
+    const risk = Math.abs(s.entry - s.stop);
+    const setup = {
+      entry_low: s.entry, entry_high: s.entry, trigger: "", stop_loss: s.stop,
+      targets: [{ price: s.target, basis: "", netRR: (Math.abs(s.target - s.entry) - (cost / 100) * s.entry) / risk }],
+      invalidation: "", expires_at: "", expires_unix: s.expires,
+    };
+    const p = playSetup(s.side, false, setup as NonNullable<Research["setup"]>, s.entry, t, hourly, cost);
+    out.trades.push({ symbol: market.symbol, kind: market.kind, side: s.side, conditional: false, decidedAt: t, stop: s.stop, plannedRR: o.params.rr, ...p });
+    busyUntil = Math.max(t + 1, p.exitedAt ?? s.expires);
+  }
+  return out;
 }

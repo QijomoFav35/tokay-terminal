@@ -9,9 +9,8 @@
  * of the candles used for every market, so anyone can rerun and compare.
  */
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
-import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { execSync } from "node:child_process";
 import { MARKETS, SCHEMA_VERSION, replayMarket, summarize, type Candle, type ReplayTrade } from "../packages/research/src/index.js";
 
@@ -19,47 +18,13 @@ const arg = (k: string, d: string) => {
   const i = process.argv.indexOf(`--${k}`);
   return i > 0 ? process.argv[i + 1] : d;
 };
-const KEY = process.env.COINGECKO_PRO_API_KEY;
-if (!KEY) throw new Error("COINGECKO_PRO_API_KEY is not set");
-const CACHE = process.env.TOKAY_CACHE_DIR ?? join(homedir(), ".tokay", "cache", "ohlc");
-mkdirSync(CACHE, { recursive: true });
-
-const DAY = 86_400;
-const toUnix = (s: string) => (s === "now" ? Math.floor(Date.now() / 1000 / 3600) * 3600 : Math.floor(Date.parse(s) / 1000));
+import { history, toUnix } from "./lib/history.js";
 const START = toUnix(arg("from", "2025-07-01"));
 const END = toUnix(arg("to", "now"));
 const STEP_H = Number(arg("step-hours", "4"));
 const OUT = arg("out", "proofs/backtest/research-replay.json");
 const OOS_SHARE = 0.4;
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-async function chunk(id: string, interval: "daily" | "hourly", from: number, to: number): Promise<Candle[]> {
-  const file = join(CACHE, `${id}-${interval}-${from}-${to}.json`);
-  // A chunk that ends in the past never changes; the newest one is refetched.
-  if (existsSync(file) && to < Date.now() / 1000 - 2 * 3600) return JSON.parse(readFileSync(file, "utf8"));
-  for (let attempt = 0; ; attempt++) {
-    const r = await fetch(`https://pro-api.coingecko.com/api/v3/coins/${id}/ohlc/range?vs_currency=usd&from=${from}&to=${to}&interval=${interval}`, {
-      headers: { "x-cg-pro-api-key": KEY! }, signal: AbortSignal.timeout(30_000),
-    });
-    if (r.status === 429 && attempt < 5) { await sleep(2000 * (attempt + 1)); continue; }
-    if (!r.ok) throw new Error(`CoinGecko ${r.status} for ${id} ${interval} ${from}`);
-    const rows = (await r.json()) as [number, number, number, number, number][];
-    const c = (Array.isArray(rows) ? rows : [])
-      .map(([ms, o, h, l, cl]) => ({ t: Math.floor(ms / 1000), o, h, l, c: cl }))
-      .filter((x) => [x.o, x.h, x.l, x.c].every((v) => Number.isFinite(v) && v > 0));
-    writeFileSync(file, JSON.stringify(c));
-    return c;
-  }
-}
-
-async function history(id: string, interval: "daily" | "hourly", from: number, to: number): Promise<Candle[]> {
-  const span = (interval === "daily" ? 180 : 31) * DAY;
-  const all = new Map<number, Candle>();
-  to = Math.min(to, Math.floor(Date.now() / 1000 / 3600) * 3600);
-  for (let a = from; a < to; a += span) for (const c of await chunk(id, interval, a, Math.min(to, a + span))) all.set(c.t, c);
-  return [...all.values()].sort((x, y) => x.t - y.t);
-}
+const DAY = 86_400;
 
 const sha = (v: unknown) => createHash("sha256").update(JSON.stringify(v)).digest("hex");
 const round = (v: number | null, d = 3) => (v === null ? null : Math.round(v * 10 ** d) / 10 ** d);

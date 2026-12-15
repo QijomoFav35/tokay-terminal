@@ -1,0 +1,1827 @@
+{
+ "kind": "tokay.strategy-v2-tuning",
+ "generatedAt": "2026-12-15T02:23:04.565Z",
+ "commit": "349b560",
+ "window": {
+  "from": "2025-07-01T00:00:00.000Z",
+  "to": "2026-12-15T02:00:00.000Z",
+  "outOfSampleFrom": "2026-05-16T06:00:00.000Z"
+ },
+ "selection": "Among variants with at least 150 in-sample trades, the highest in-sample average R. Out-of-sample numbers played no part in the choice.",
+ "v1": {
+  "inSample": {
+   "trades": 919,
+   "winRate": 0.433,
+   "avgR": -0.095,
+   "totalR": -87.4,
+   "profitFactor": 0.77,
+   "maxDrawdownR": 113.1,
+   "avgRCI95": [
+    -0.152,
+    -0.038
+   ],
+   "outcomes": {
+    "target": 94,
+    "stop": 287,
+    "time": 538,
+    "unfilled": 175
+   }
+  },
+  "outOfSample": {
+   "trades": 732,
+   "winRate": 0.486,
+   "avgR": 0.019,
+   "totalR": 14,
+   "profitFactor": 1.05,
+   "maxDrawdownR": 41.8,
+   "avgRCI95": [
+    -0.044,
+    0.082
+   ],
+   "outcomes": {
+    "target": 93,
+    "stop": 174,
+    "time": 465,
+    "unfilled": 152
+   }
+  }
+ },
+ "chosen": {
+  "params": {
+   "patterns": [
+    "break"
+   ],
+   "rr": 2.5,
+   "horizonDays": 5,
+   "trendFilter": true
+  },
+  "label": "break rr2.5 h5d trend",
+  "inSample": {
+   "trades": 676,
+   "winRate": 0.373,
+   "avgR": -0.012,
+   "totalR": -8.2,
+   "profitFactor": 0.98,
+   "maxDrawdownR": 67.2,
+   "avgRCI95": [
+    -0.128,
+    0.104
+   ],
+   "outcomes": {
+    "target": 193,
+    "stop": 402,
+    "time": 81,
+    "unfilled": 0
+   }
+  },
+  "outOfSample": {
+   "trades": 525,
+   "winRate": 0.331,
+   "avgR": -0.188,
+   "totalR": -98.9,
+   "profitFactor": 0.75,
+   "maxDrawdownR": 148.7,
+   "avgRCI95": [
+    -0.308,
+    -0.06
+   ],
+   "outcomes": {
+    "target": 110,
+    "stop": 324,
+    "time": 91,
+    "unfilled": 0
+   }
+  }
+ },
+ "variantsPositiveOutOfSample": "0/36",
+ "grid": [
+  {
+   "label": "engulf+pin rr1.5 h3d trend",
+   "params": {
+    "patterns": [
+     "engulf",
+     "pin"
+    ],
+    "rr": 1.5,
+    "horizonDays": 3,
+    "trendFilter": true
+   },
+   "inSample": {
+    "trades": 1007,
+    "winRate": 0.432,
+    "avgR": -0.183,
+    "totalR": -184.1,
+    "profitFactor": 0.73,
+    "maxDrawdownR": 187.5,
+    "avgRCI95": [
+     -0.254,
+     -0.109
+    ],
+    "outcomes": {
+     "target": 388,
+     "stop": 528,
+     "time": 91,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 884,
+    "winRate": 0.417,
+    "avgR": -0.213,
+    "totalR": -187.9,
+    "profitFactor": 0.69,
+    "maxDrawdownR": 215.6,
+    "avgRCI95": [
+     -0.292,
+     -0.132
+    ],
+    "outcomes": {
+     "target": 317,
+     "stop": 480,
+     "time": 87,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "engulf+pin rr1.5 h3d any",
+   "params": {
+    "patterns": [
+     "engulf",
+     "pin"
+    ],
+    "rr": 1.5,
+    "horizonDays": 3,
+    "trendFilter": false
+   },
+   "inSample": {
+    "trades": 1750,
+    "winRate": 0.419,
+    "avgR": -0.215,
+    "totalR": -376.5,
+    "profitFactor": 0.69,
+    "maxDrawdownR": 395,
+    "avgRCI95": [
+     -0.275,
+     -0.159
+    ],
+    "outcomes": {
+     "target": 640,
+     "stop": 912,
+     "time": 198,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 1420,
+    "winRate": 0.417,
+    "avgR": -0.191,
+    "totalR": -271.8,
+    "profitFactor": 0.71,
+    "maxDrawdownR": 291.4,
+    "avgRCI95": [
+     -0.254,
+     -0.13
+    ],
+    "outcomes": {
+     "target": 485,
+     "stop": 740,
+     "time": 195,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "engulf+pin rr1.5 h5d trend",
+   "params": {
+    "patterns": [
+     "engulf",
+     "pin"
+    ],
+    "rr": 1.5,
+    "horizonDays": 5,
+    "trendFilter": true
+   },
+   "inSample": {
+    "trades": 966,
+    "winRate": 0.44,
+    "avgR": -0.164,
+    "totalR": -158.9,
+    "profitFactor": 0.76,
+    "maxDrawdownR": 167.3,
+    "avgRCI95": [
+     -0.241,
+     -0.084
+    ],
+    "outcomes": {
+     "target": 406,
+     "stop": 530,
+     "time": 30,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 825,
+    "winRate": 0.405,
+    "avgR": -0.222,
+    "totalR": -182.9,
+    "profitFactor": 0.69,
+    "maxDrawdownR": 211.7,
+    "avgRCI95": [
+     -0.306,
+     -0.142
+    ],
+    "outcomes": {
+     "target": 308,
+     "stop": 472,
+     "time": 45,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "engulf+pin rr1.5 h5d any",
+   "params": {
+    "patterns": [
+     "engulf",
+     "pin"
+    ],
+    "rr": 1.5,
+    "horizonDays": 5,
+    "trendFilter": false
+   },
+   "inSample": {
+    "trades": 1614,
+    "winRate": 0.423,
+    "avgR": -0.199,
+    "totalR": -321.9,
+    "profitFactor": 0.72,
+    "maxDrawdownR": 346.3,
+    "avgRCI95": [
+     -0.259,
+     -0.132
+    ],
+    "outcomes": {
+     "target": 636,
+     "stop": 891,
+     "time": 87,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 1267,
+    "winRate": 0.416,
+    "avgR": -0.185,
+    "totalR": -234.7,
+    "profitFactor": 0.73,
+    "maxDrawdownR": 270.1,
+    "avgRCI95": [
+     -0.247,
+     -0.118
+    ],
+    "outcomes": {
+     "target": 467,
+     "stop": 699,
+     "time": 101,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "engulf+pin rr2 h3d trend",
+   "params": {
+    "patterns": [
+     "engulf",
+     "pin"
+    ],
+    "rr": 2,
+    "horizonDays": 3,
+    "trendFilter": true
+   },
+   "inSample": {
+    "trades": 970,
+    "winRate": 0.39,
+    "avgR": -0.155,
+    "totalR": -150,
+    "profitFactor": 0.79,
+    "maxDrawdownR": 157.4,
+    "avgRCI95": [
+     -0.244,
+     -0.062
+    ],
+    "outcomes": {
+     "target": 304,
+     "stop": 547,
+     "time": 119,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 849,
+    "winRate": 0.37,
+    "avgR": -0.198,
+    "totalR": -167.8,
+    "profitFactor": 0.74,
+    "maxDrawdownR": 206.4,
+    "avgRCI95": [
+     -0.283,
+     -0.103
+    ],
+    "outcomes": {
+     "target": 242,
+     "stop": 496,
+     "time": 111,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "engulf+pin rr2 h3d any",
+   "params": {
+    "patterns": [
+     "engulf",
+     "pin"
+    ],
+    "rr": 2,
+    "horizonDays": 3,
+    "trendFilter": false
+   },
+   "inSample": {
+    "trades": 1669,
+    "winRate": 0.384,
+    "avgR": -0.173,
+    "totalR": -288.8,
+    "profitFactor": 0.77,
+    "maxDrawdownR": 315,
+    "avgRCI95": [
+     -0.236,
+     -0.106
+    ],
+    "outcomes": {
+     "target": 496,
+     "stop": 923,
+     "time": 250,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 1354,
+    "winRate": 0.371,
+    "avgR": -0.178,
+    "totalR": -241.4,
+    "profitFactor": 0.75,
+    "maxDrawdownR": 270.6,
+    "avgRCI95": [
+     -0.248,
+     -0.111
+    ],
+    "outcomes": {
+     "target": 367,
+     "stop": 759,
+     "time": 228,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "engulf+pin rr2 h5d trend",
+   "params": {
+    "patterns": [
+     "engulf",
+     "pin"
+    ],
+    "rr": 2,
+    "horizonDays": 5,
+    "trendFilter": true
+   },
+   "inSample": {
+    "trades": 915,
+    "winRate": 0.386,
+    "avgR": -0.128,
+    "totalR": -117,
+    "profitFactor": 0.83,
+    "maxDrawdownR": 137.4,
+    "avgRCI95": [
+     -0.222,
+     -0.04
+    ],
+    "outcomes": {
+     "target": 321,
+     "stop": 548,
+     "time": 46,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 771,
+    "winRate": 0.35,
+    "avgR": -0.22,
+    "totalR": -169.8,
+    "profitFactor": 0.72,
+    "maxDrawdownR": 221.3,
+    "avgRCI95": [
+     -0.32,
+     -0.127
+    ],
+    "outcomes": {
+     "target": 226,
+     "stop": 479,
+     "time": 66,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "engulf+pin rr2 h5d any",
+   "params": {
+    "patterns": [
+     "engulf",
+     "pin"
+    ],
+    "rr": 2,
+    "horizonDays": 5,
+    "trendFilter": false
+   },
+   "inSample": {
+    "trades": 1511,
+    "winRate": 0.379,
+    "avgR": -0.155,
+    "totalR": -234.2,
+    "profitFactor": 0.8,
+    "maxDrawdownR": 261.7,
+    "avgRCI95": [
+     -0.225,
+     -0.083
+    ],
+    "outcomes": {
+     "target": 498,
+     "stop": 894,
+     "time": 119,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 1186,
+    "winRate": 0.367,
+    "avgR": -0.168,
+    "totalR": -199.4,
+    "profitFactor": 0.77,
+    "maxDrawdownR": 252.5,
+    "avgRCI95": [
+     -0.245,
+     -0.086
+    ],
+    "outcomes": {
+     "target": 351,
+     "stop": 707,
+     "time": 128,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "engulf+pin rr2.5 h3d trend",
+   "params": {
+    "patterns": [
+     "engulf",
+     "pin"
+    ],
+    "rr": 2.5,
+    "horizonDays": 3,
+    "trendFilter": true
+   },
+   "inSample": {
+    "trades": 930,
+    "winRate": 0.36,
+    "avgR": -0.135,
+    "totalR": -125.5,
+    "profitFactor": 0.83,
+    "maxDrawdownR": 140.6,
+    "avgRCI95": [
+     -0.227,
+     -0.035
+    ],
+    "outcomes": {
+     "target": 236,
+     "stop": 545,
+     "time": 149,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 820,
+    "winRate": 0.339,
+    "avgR": -0.201,
+    "totalR": -164.8,
+    "profitFactor": 0.74,
+    "maxDrawdownR": 211.2,
+    "avgRCI95": [
+     -0.299,
+     -0.099
+    ],
+    "outcomes": {
+     "target": 185,
+     "stop": 502,
+     "time": 133,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "engulf+pin rr2.5 h3d any",
+   "params": {
+    "patterns": [
+     "engulf",
+     "pin"
+    ],
+    "rr": 2.5,
+    "horizonDays": 3,
+    "trendFilter": false
+   },
+   "inSample": {
+    "trades": 1609,
+    "winRate": 0.359,
+    "avgR": -0.153,
+    "totalR": -245.8,
+    "profitFactor": 0.8,
+    "maxDrawdownR": 271.9,
+    "avgRCI95": [
+     -0.226,
+     -0.08
+    ],
+    "outcomes": {
+     "target": 388,
+     "stop": 921,
+     "time": 300,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 1310,
+    "winRate": 0.332,
+    "avgR": -0.208,
+    "totalR": -272.4,
+    "profitFactor": 0.73,
+    "maxDrawdownR": 298.6,
+    "avgRCI95": [
+     -0.283,
+     -0.123
+    ],
+    "outcomes": {
+     "target": 270,
+     "stop": 784,
+     "time": 256,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "engulf+pin rr2.5 h5d trend",
+   "params": {
+    "patterns": [
+     "engulf",
+     "pin"
+    ],
+    "rr": 2.5,
+    "horizonDays": 5,
+    "trendFilter": true
+   },
+   "inSample": {
+    "trades": 865,
+    "winRate": 0.353,
+    "avgR": -0.095,
+    "totalR": -82.4,
+    "profitFactor": 0.88,
+    "maxDrawdownR": 107,
+    "avgRCI95": [
+     -0.2,
+     0.015
+    ],
+    "outcomes": {
+     "target": 254,
+     "stop": 543,
+     "time": 68,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 738,
+    "winRate": 0.317,
+    "avgR": -0.197,
+    "totalR": -145.2,
+    "profitFactor": 0.76,
+    "maxDrawdownR": 206.9,
+    "avgRCI95": [
+     -0.309,
+     -0.086
+    ],
+    "outcomes": {
+     "target": 183,
+     "stop": 479,
+     "time": 76,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "engulf+pin rr2.5 h5d any",
+   "params": {
+    "patterns": [
+     "engulf",
+     "pin"
+    ],
+    "rr": 2.5,
+    "horizonDays": 5,
+    "trendFilter": false
+   },
+   "inSample": {
+    "trades": 1434,
+    "winRate": 0.344,
+    "avgR": -0.147,
+    "totalR": -210.1,
+    "profitFactor": 0.82,
+    "maxDrawdownR": 234,
+    "avgRCI95": [
+     -0.229,
+     -0.066
+    ],
+    "outcomes": {
+     "target": 382,
+     "stop": 894,
+     "time": 158,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 1124,
+    "winRate": 0.323,
+    "avgR": -0.19,
+    "totalR": -214,
+    "profitFactor": 0.76,
+    "maxDrawdownR": 259.3,
+    "avgRCI95": [
+     -0.275,
+     -0.102
+    ],
+    "outcomes": {
+     "target": 266,
+     "stop": 714,
+     "time": 144,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "break rr1.5 h3d trend",
+   "params": {
+    "patterns": [
+     "break"
+    ],
+    "rr": 1.5,
+    "horizonDays": 3,
+    "trendFilter": true
+   },
+   "inSample": {
+    "trades": 811,
+    "winRate": 0.449,
+    "avgR": -0.087,
+    "totalR": -70.6,
+    "profitFactor": 0.86,
+    "maxDrawdownR": 85.9,
+    "avgRCI95": [
+     -0.168,
+     -0.007
+    ],
+    "outcomes": {
+     "target": 308,
+     "stop": 395,
+     "time": 108,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 624,
+    "winRate": 0.412,
+    "avgR": -0.181,
+    "totalR": -112.7,
+    "profitFactor": 0.71,
+    "maxDrawdownR": 138.8,
+    "avgRCI95": [
+     -0.278,
+     -0.089
+    ],
+    "outcomes": {
+     "target": 197,
+     "stop": 315,
+     "time": 112,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "break rr1.5 h3d any",
+   "params": {
+    "patterns": [
+     "break"
+    ],
+    "rr": 1.5,
+    "horizonDays": 3,
+    "trendFilter": false
+   },
+   "inSample": {
+    "trades": 1880,
+    "winRate": 0.43,
+    "avgR": -0.15,
+    "totalR": -281.3,
+    "profitFactor": 0.76,
+    "maxDrawdownR": 287.6,
+    "avgRCI95": [
+     -0.202,
+     -0.097
+    ],
+    "outcomes": {
+     "target": 636,
+     "stop": 912,
+     "time": 332,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 1439,
+    "winRate": 0.398,
+    "avgR": -0.198,
+    "totalR": -285.3,
+    "profitFactor": 0.69,
+    "maxDrawdownR": 295.7,
+    "avgRCI95": [
+     -0.257,
+     -0.14
+    ],
+    "outcomes": {
+     "target": 433,
+     "stop": 731,
+     "time": 275,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "break rr1.5 h5d trend",
+   "params": {
+    "patterns": [
+     "break"
+    ],
+    "rr": 1.5,
+    "horizonDays": 5,
+    "trendFilter": true
+   },
+   "inSample": {
+    "trades": 764,
+    "winRate": 0.454,
+    "avgR": -0.086,
+    "totalR": -65.8,
+    "profitFactor": 0.87,
+    "maxDrawdownR": 85.7,
+    "avgRCI95": [
+     -0.169,
+     -0.004
+    ],
+    "outcomes": {
+     "target": 315,
+     "stop": 402,
+     "time": 47,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 582,
+    "winRate": 0.416,
+    "avgR": -0.166,
+    "totalR": -96.8,
+    "profitFactor": 0.75,
+    "maxDrawdownR": 134.6,
+    "avgRCI95": [
+     -0.263,
+     -0.069
+    ],
+    "outcomes": {
+     "target": 200,
+     "stop": 315,
+     "time": 67,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "break rr1.5 h5d any",
+   "params": {
+    "patterns": [
+     "break"
+    ],
+    "rr": 1.5,
+    "horizonDays": 5,
+    "trendFilter": false
+   },
+   "inSample": {
+    "trades": 1669,
+    "winRate": 0.428,
+    "avgR": -0.144,
+    "totalR": -239.6,
+    "profitFactor": 0.78,
+    "maxDrawdownR": 246.9,
+    "avgRCI95": [
+     -0.199,
+     -0.087
+    ],
+    "outcomes": {
+     "target": 623,
+     "stop": 883,
+     "time": 163,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 1247,
+    "winRate": 0.395,
+    "avgR": -0.203,
+    "totalR": -253.6,
+    "profitFactor": 0.7,
+    "maxDrawdownR": 262.8,
+    "avgRCI95": [
+     -0.269,
+     -0.139
+    ],
+    "outcomes": {
+     "target": 405,
+     "stop": 696,
+     "time": 146,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "break rr2 h3d trend",
+   "params": {
+    "patterns": [
+     "break"
+    ],
+    "rr": 2,
+    "horizonDays": 3,
+    "trendFilter": true
+   },
+   "inSample": {
+    "trades": 768,
+    "winRate": 0.409,
+    "avgR": -0.049,
+    "totalR": -37.7,
+    "profitFactor": 0.93,
+    "maxDrawdownR": 70.4,
+    "avgRCI95": [
+     -0.141,
+     0.049
+    ],
+    "outcomes": {
+     "target": 233,
+     "stop": 399,
+     "time": 136,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 591,
+    "winRate": 0.374,
+    "avgR": -0.163,
+    "totalR": -96.5,
+    "profitFactor": 0.76,
+    "maxDrawdownR": 135.8,
+    "avgRCI95": [
+     -0.271,
+     -0.054
+    ],
+    "outcomes": {
+     "target": 148,
+     "stop": 320,
+     "time": 123,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "break rr2 h3d any",
+   "params": {
+    "patterns": [
+     "break"
+    ],
+    "rr": 2,
+    "horizonDays": 3,
+    "trendFilter": false
+   },
+   "inSample": {
+    "trades": 1769,
+    "winRate": 0.397,
+    "avgR": -0.124,
+    "totalR": -219.5,
+    "profitFactor": 0.81,
+    "maxDrawdownR": 234.7,
+    "avgRCI95": [
+     -0.183,
+     -0.066
+    ],
+    "outcomes": {
+     "target": 452,
+     "stop": 901,
+     "time": 416,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 1359,
+    "winRate": 0.362,
+    "avgR": -0.19,
+    "totalR": -258.1,
+    "profitFactor": 0.72,
+    "maxDrawdownR": 269.9,
+    "avgRCI95": [
+     -0.252,
+     -0.122
+    ],
+    "outcomes": {
+     "target": 313,
+     "stop": 735,
+     "time": 311,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "break rr2 h5d trend",
+   "params": {
+    "patterns": [
+     "break"
+    ],
+    "rr": 2,
+    "horizonDays": 5,
+    "trendFilter": true
+   },
+   "inSample": {
+    "trades": 717,
+    "winRate": 0.403,
+    "avgR": -0.051,
+    "totalR": -36.2,
+    "profitFactor": 0.93,
+    "maxDrawdownR": 67.2,
+    "avgRCI95": [
+     -0.15,
+     0.052
+    ],
+    "outcomes": {
+     "target": 239,
+     "stop": 407,
+     "time": 71,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 544,
+    "winRate": 0.369,
+    "avgR": -0.165,
+    "totalR": -89.7,
+    "profitFactor": 0.77,
+    "maxDrawdownR": 142.2,
+    "avgRCI95": [
+     -0.274,
+     -0.05
+    ],
+    "outcomes": {
+     "target": 147,
+     "stop": 318,
+     "time": 79,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "break rr2 h5d any",
+   "params": {
+    "patterns": [
+     "break"
+    ],
+    "rr": 2,
+    "horizonDays": 5,
+    "trendFilter": false
+   },
+   "inSample": {
+    "trades": 1550,
+    "winRate": 0.375,
+    "avgR": -0.142,
+    "totalR": -219.8,
+    "profitFactor": 0.8,
+    "maxDrawdownR": 233.3,
+    "avgRCI95": [
+     -0.208,
+     -0.074
+    ],
+    "outcomes": {
+     "target": 447,
+     "stop": 890,
+     "time": 213,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 1152,
+    "winRate": 0.358,
+    "avgR": -0.181,
+    "totalR": -208.5,
+    "profitFactor": 0.75,
+    "maxDrawdownR": 220.4,
+    "avgRCI95": [
+     -0.257,
+     -0.106
+    ],
+    "outcomes": {
+     "target": 298,
+     "stop": 686,
+     "time": 168,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "break rr2.5 h3d trend",
+   "params": {
+    "patterns": [
+     "break"
+    ],
+    "rr": 2.5,
+    "horizonDays": 3,
+    "trendFilter": true
+   },
+   "inSample": {
+    "trades": 727,
+    "winRate": 0.387,
+    "avgR": -0.013,
+    "totalR": -9.6,
+    "profitFactor": 0.98,
+    "maxDrawdownR": 69.8,
+    "avgRCI95": [
+     -0.116,
+     0.093
+    ],
+    "outcomes": {
+     "target": 180,
+     "stop": 392,
+     "time": 155,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 573,
+    "winRate": 0.339,
+    "avgR": -0.195,
+    "totalR": -111.8,
+    "profitFactor": 0.73,
+    "maxDrawdownR": 146.3,
+    "avgRCI95": [
+     -0.313,
+     -0.082
+    ],
+    "outcomes": {
+     "target": 105,
+     "stop": 327,
+     "time": 141,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "break rr2.5 h3d any",
+   "params": {
+    "patterns": [
+     "break"
+    ],
+    "rr": 2.5,
+    "horizonDays": 3,
+    "trendFilter": false
+   },
+   "inSample": {
+    "trades": 1694,
+    "winRate": 0.377,
+    "avgR": -0.109,
+    "totalR": -184.7,
+    "profitFactor": 0.84,
+    "maxDrawdownR": 202.7,
+    "avgRCI95": [
+     -0.176,
+     -0.041
+    ],
+    "outcomes": {
+     "target": 329,
+     "stop": 888,
+     "time": 477,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 1315,
+    "winRate": 0.338,
+    "avgR": -0.19,
+    "totalR": -249.6,
+    "profitFactor": 0.73,
+    "maxDrawdownR": 262.8,
+    "avgRCI95": [
+     -0.259,
+     -0.113
+    ],
+    "outcomes": {
+     "target": 234,
+     "stop": 736,
+     "time": 345,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "break rr2.5 h5d trend",
+   "params": {
+    "patterns": [
+     "break"
+    ],
+    "rr": 2.5,
+    "horizonDays": 5,
+    "trendFilter": true
+   },
+   "inSample": {
+    "trades": 676,
+    "winRate": 0.373,
+    "avgR": -0.012,
+    "totalR": -8.2,
+    "profitFactor": 0.98,
+    "maxDrawdownR": 67.2,
+    "avgRCI95": [
+     -0.128,
+     0.104
+    ],
+    "outcomes": {
+     "target": 193,
+     "stop": 402,
+     "time": 81,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 525,
+    "winRate": 0.331,
+    "avgR": -0.188,
+    "totalR": -98.9,
+    "profitFactor": 0.75,
+    "maxDrawdownR": 148.7,
+    "avgRCI95": [
+     -0.308,
+     -0.06
+    ],
+    "outcomes": {
+     "target": 110,
+     "stop": 324,
+     "time": 91,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "break rr2.5 h5d any",
+   "params": {
+    "patterns": [
+     "break"
+    ],
+    "rr": 2.5,
+    "horizonDays": 5,
+    "trendFilter": false
+   },
+   "inSample": {
+    "trades": 1460,
+    "winRate": 0.35,
+    "avgR": -0.12,
+    "totalR": -175.7,
+    "profitFactor": 0.84,
+    "maxDrawdownR": 182.7,
+    "avgRCI95": [
+     -0.196,
+     -0.048
+    ],
+    "outcomes": {
+     "target": 332,
+     "stop": 863,
+     "time": 265,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 1090,
+    "winRate": 0.327,
+    "avgR": -0.198,
+    "totalR": -216.3,
+    "profitFactor": 0.73,
+    "maxDrawdownR": 230,
+    "avgRCI95": [
+     -0.283,
+     -0.113
+    ],
+    "outcomes": {
+     "target": 217,
+     "stop": 677,
+     "time": 196,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "engulf+pin+break rr1.5 h3d trend",
+   "params": {
+    "patterns": [
+     "engulf",
+     "pin",
+     "break"
+    ],
+    "rr": 1.5,
+    "horizonDays": 3,
+    "trendFilter": true
+   },
+   "inSample": {
+    "trades": 1481,
+    "winRate": 0.431,
+    "avgR": -0.162,
+    "totalR": -239.5,
+    "profitFactor": 0.76,
+    "maxDrawdownR": 246.5,
+    "avgRCI95": [
+     -0.225,
+     -0.1
+    ],
+    "outcomes": {
+     "target": 558,
+     "stop": 768,
+     "time": 155,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 1213,
+    "winRate": 0.411,
+    "avgR": -0.212,
+    "totalR": -257.7,
+    "profitFactor": 0.69,
+    "maxDrawdownR": 290.2,
+    "avgRCI95": [
+     -0.281,
+     -0.148
+    ],
+    "outcomes": {
+     "target": 412,
+     "stop": 649,
+     "time": 152,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "engulf+pin+break rr1.5 h3d any",
+   "params": {
+    "patterns": [
+     "engulf",
+     "pin",
+     "break"
+    ],
+    "rr": 1.5,
+    "horizonDays": 3,
+    "trendFilter": false
+   },
+   "inSample": {
+    "trades": 2574,
+    "winRate": 0.422,
+    "avgR": -0.177,
+    "totalR": -456.2,
+    "profitFactor": 0.73,
+    "maxDrawdownR": 467.5,
+    "avgRCI95": [
+     -0.224,
+     -0.131
+    ],
+    "outcomes": {
+     "target": 892,
+     "stop": 1291,
+     "time": 391,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 2035,
+    "winRate": 0.399,
+    "avgR": -0.219,
+    "totalR": -445.8,
+    "profitFactor": 0.67,
+    "maxDrawdownR": 460.7,
+    "avgRCI95": [
+     -0.269,
+     -0.17
+    ],
+    "outcomes": {
+     "target": 632,
+     "stop": 1064,
+     "time": 339,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "engulf+pin+break rr1.5 h5d trend",
+   "params": {
+    "patterns": [
+     "engulf",
+     "pin",
+     "break"
+    ],
+    "rr": 1.5,
+    "horizonDays": 5,
+    "trendFilter": true
+   },
+   "inSample": {
+    "trades": 1363,
+    "winRate": 0.43,
+    "avgR": -0.168,
+    "totalR": -229.4,
+    "profitFactor": 0.76,
+    "maxDrawdownR": 241.2,
+    "avgRCI95": [
+     -0.234,
+     -0.101
+    ],
+    "outcomes": {
+     "target": 548,
+     "stop": 758,
+     "time": 57,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 1091,
+    "winRate": 0.407,
+    "avgR": -0.202,
+    "totalR": -220.8,
+    "profitFactor": 0.71,
+    "maxDrawdownR": 268.8,
+    "avgRCI95": [
+     -0.275,
+     -0.132
+    ],
+    "outcomes": {
+     "target": 399,
+     "stop": 616,
+     "time": 76,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "engulf+pin+break rr1.5 h5d any",
+   "params": {
+    "patterns": [
+     "engulf",
+     "pin",
+     "break"
+    ],
+    "rr": 1.5,
+    "horizonDays": 5,
+    "trendFilter": false
+   },
+   "inSample": {
+    "trades": 2219,
+    "winRate": 0.416,
+    "avgR": -0.182,
+    "totalR": -403.3,
+    "profitFactor": 0.73,
+    "maxDrawdownR": 414.4,
+    "avgRCI95": [
+     -0.232,
+     -0.131
+    ],
+    "outcomes": {
+     "target": 821,
+     "stop": 1212,
+     "time": 186,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 1672,
+    "winRate": 0.4,
+    "avgR": -0.205,
+    "totalR": -342.8,
+    "profitFactor": 0.7,
+    "maxDrawdownR": 355.9,
+    "avgRCI95": [
+     -0.266,
+     -0.152
+    ],
+    "outcomes": {
+     "target": 567,
+     "stop": 935,
+     "time": 170,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "engulf+pin+break rr2 h3d trend",
+   "params": {
+    "patterns": [
+     "engulf",
+     "pin",
+     "break"
+    ],
+    "rr": 2,
+    "horizonDays": 3,
+    "trendFilter": true
+   },
+   "inSample": {
+    "trades": 1379,
+    "winRate": 0.391,
+    "avgR": -0.13,
+    "totalR": -179.1,
+    "profitFactor": 0.82,
+    "maxDrawdownR": 192.5,
+    "avgRCI95": [
+     -0.204,
+     -0.057
+    ],
+    "outcomes": {
+     "target": 415,
+     "stop": 767,
+     "time": 197,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 1141,
+    "winRate": 0.37,
+    "avgR": -0.19,
+    "totalR": -216.3,
+    "profitFactor": 0.74,
+    "maxDrawdownR": 272.6,
+    "avgRCI95": [
+     -0.269,
+     -0.114
+    ],
+    "outcomes": {
+     "target": 313,
+     "stop": 653,
+     "time": 175,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "engulf+pin+break rr2 h3d any",
+   "params": {
+    "patterns": [
+     "engulf",
+     "pin",
+     "break"
+    ],
+    "rr": 2,
+    "horizonDays": 3,
+    "trendFilter": false
+   },
+   "inSample": {
+    "trades": 2378,
+    "winRate": 0.394,
+    "avgR": -0.132,
+    "totalR": -313,
+    "profitFactor": 0.81,
+    "maxDrawdownR": 336.2,
+    "avgRCI95": [
+     -0.183,
+     -0.076
+    ],
+    "outcomes": {
+     "target": 647,
+     "stop": 1252,
+     "time": 479,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 1894,
+    "winRate": 0.361,
+    "avgR": -0.203,
+    "totalR": -384.4,
+    "profitFactor": 0.71,
+    "maxDrawdownR": 411.6,
+    "avgRCI95": [
+     -0.259,
+     -0.146
+    ],
+    "outcomes": {
+     "target": 461,
+     "stop": 1050,
+     "time": 383,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "engulf+pin+break rr2 h5d trend",
+   "params": {
+    "patterns": [
+     "engulf",
+     "pin",
+     "break"
+    ],
+    "rr": 2,
+    "horizonDays": 5,
+    "trendFilter": true
+   },
+   "inSample": {
+    "trades": 1246,
+    "winRate": 0.378,
+    "avgR": -0.136,
+    "totalR": -168.9,
+    "profitFactor": 0.82,
+    "maxDrawdownR": 193.8,
+    "avgRCI95": [
+     -0.218,
+     -0.052
+    ],
+    "outcomes": {
+     "target": 413,
+     "stop": 751,
+     "time": 82,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 998,
+    "winRate": 0.357,
+    "avgR": -0.201,
+    "totalR": -200.8,
+    "profitFactor": 0.74,
+    "maxDrawdownR": 276.3,
+    "avgRCI95": [
+     -0.286,
+     -0.113
+    ],
+    "outcomes": {
+     "target": 286,
+     "stop": 608,
+     "time": 104,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "engulf+pin+break rr2 h5d any",
+   "params": {
+    "patterns": [
+     "engulf",
+     "pin",
+     "break"
+    ],
+    "rr": 2,
+    "horizonDays": 5,
+    "trendFilter": false
+   },
+   "inSample": {
+    "trades": 2013,
+    "winRate": 0.373,
+    "avgR": -0.149,
+    "totalR": -299.1,
+    "profitFactor": 0.8,
+    "maxDrawdownR": 311.7,
+    "avgRCI95": [
+     -0.208,
+     -0.088
+    ],
+    "outcomes": {
+     "target": 600,
+     "stop": 1173,
+     "time": 240,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 1540,
+    "winRate": 0.351,
+    "avgR": -0.197,
+    "totalR": -303.5,
+    "profitFactor": 0.73,
+    "maxDrawdownR": 322.2,
+    "avgRCI95": [
+     -0.261,
+     -0.132
+    ],
+    "outcomes": {
+     "target": 411,
+     "stop": 928,
+     "time": 201,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "engulf+pin+break rr2.5 h3d trend",
+   "params": {
+    "patterns": [
+     "engulf",
+     "pin",
+     "break"
+    ],
+    "rr": 2.5,
+    "horizonDays": 3,
+    "trendFilter": true
+   },
+   "inSample": {
+    "trades": 1303,
+    "winRate": 0.365,
+    "avgR": -0.107,
+    "totalR": -139.6,
+    "profitFactor": 0.86,
+    "maxDrawdownR": 163.1,
+    "avgRCI95": [
+     -0.185,
+     -0.025
+    ],
+    "outcomes": {
+     "target": 315,
+     "stop": 752,
+     "time": 236,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 1073,
+    "winRate": 0.338,
+    "avgR": -0.203,
+    "totalR": -217.5,
+    "profitFactor": 0.73,
+    "maxDrawdownR": 269,
+    "avgRCI95": [
+     -0.291,
+     -0.115
+    ],
+    "outcomes": {
+     "target": 226,
+     "stop": 643,
+     "time": 204,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "engulf+pin+break rr2.5 h3d any",
+   "params": {
+    "patterns": [
+     "engulf",
+     "pin",
+     "break"
+    ],
+    "rr": 2.5,
+    "horizonDays": 3,
+    "trendFilter": false
+   },
+   "inSample": {
+    "trades": 2269,
+    "winRate": 0.375,
+    "avgR": -0.105,
+    "totalR": -238.5,
+    "profitFactor": 0.85,
+    "maxDrawdownR": 262.6,
+    "avgRCI95": [
+     -0.166,
+     -0.047
+    ],
+    "outcomes": {
+     "target": 493,
+     "stop": 1226,
+     "time": 550,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 1813,
+    "winRate": 0.338,
+    "avgR": -0.19,
+    "totalR": -343.9,
+    "profitFactor": 0.74,
+    "maxDrawdownR": 374,
+    "avgRCI95": [
+     -0.25,
+     -0.126
+    ],
+    "outcomes": {
+     "target": 356,
+     "stop": 1037,
+     "time": 420,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "engulf+pin+break rr2.5 h5d trend",
+   "params": {
+    "patterns": [
+     "engulf",
+     "pin",
+     "break"
+    ],
+    "rr": 2.5,
+    "horizonDays": 5,
+    "trendFilter": true
+   },
+   "inSample": {
+    "trades": 1154,
+    "winRate": 0.347,
+    "avgR": -0.103,
+    "totalR": -118.6,
+    "profitFactor": 0.87,
+    "maxDrawdownR": 149,
+    "avgRCI95": [
+     -0.196,
+     -0.007
+    ],
+    "outcomes": {
+     "target": 322,
+     "stop": 724,
+     "time": 108,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 931,
+    "winRate": 0.32,
+    "avgR": -0.201,
+    "totalR": -187.2,
+    "profitFactor": 0.75,
+    "maxDrawdownR": 252.6,
+    "avgRCI95": [
+     -0.297,
+     -0.101
+    ],
+    "outcomes": {
+     "target": 217,
+     "stop": 596,
+     "time": 118,
+     "unfilled": 0
+    }
+   }
+  },
+  {
+   "label": "engulf+pin+break rr2.5 h5d any",
+   "params": {
+    "patterns": [
+     "engulf",
+     "pin",
+     "break"
+    ],
+    "rr": 2.5,
+    "horizonDays": 5,
+    "trendFilter": false
+   },
+   "inSample": {
+    "trades": 1900,
+    "winRate": 0.347,
+    "avgR": -0.117,
+    "totalR": -221.8,
+    "profitFactor": 0.85,
+    "maxDrawdownR": 233.8,
+    "avgRCI95": [
+     -0.184,
+     -0.049
+    ],
+    "outcomes": {
+     "target": 463,
+     "stop": 1147,
+     "time": 290,
+     "unfilled": 0
+    }
+   },
+   "outOfSample": {
+    "trades": 1448,
+    "winRate": 0.326,
+    "avgR": -0.183,
+    "totalR": -264.9,
+    "profitFactor": 0.76,
+    "maxDrawdownR": 290.2,
+    "avgRCI95": [
+     -0.257,
+     -0.105
+    ],
+    "outcomes": {
+     "target": 311,
+     "stop": 901,
+     "time": 236,
+     "unfilled": 0
+    }
+   }
+  }
+ ]
+}

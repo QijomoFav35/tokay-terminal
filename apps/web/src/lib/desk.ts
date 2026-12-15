@@ -14,7 +14,7 @@ export const USDC = { mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", deci
 export const JUP = process.env.JUPITER_BASE_URL ?? "https://api.jup.ag/swap/v2";
 const RPCS = rpcUrls(process.env.SOLANA_MAINNET_RPC_URL, process.env.SOLANA_MAINNET_RPC_FALLBACK_URLS, PUBLIC_MAINNET_RPC);
 const rpcFetch = fallbackFetch(RPCS, (u, i) => fetch(u, { ...i, cache: "no-store", signal: AbortSignal.timeout(12_000) }));
-const CG = "https://pro-api.coingecko.com/api/v3";
+export const CG = "https://pro-api.coingecko.com/api/v3";
 
 /** Which CoinGecko-listed Solana token a spot buy of each crypto market uses. Stocks use their own xStock id. */
 const SPOT_TOKEN_ID: Record<string, string> = { SOL: "wrapped-solana", BTC: "coinbase-wrapped-btc", ETH: "ethereum-wormhole" };
@@ -23,7 +23,7 @@ let evidence: CoinGeckoEvidence | null = null;
 const ev = () => (evidence ??= new CoinGeckoEvidence(process.env.COINGECKO_PRO_API_KEY ?? ""));
 
 const cache = new Map<string, { at: number; v: unknown }>();
-async function cached<T>(key: string, ttlSecs: number, f: () => Promise<T>): Promise<T> {
+export async function cached<T>(key: string, ttlSecs: number, f: () => Promise<T>): Promise<T> {
   const hit = cache.get(key);
   const now = Date.now() / 1000;
   if (hit && now - hit.at < ttlSecs) return hit.v as T;

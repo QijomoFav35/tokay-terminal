@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/SiteHeader";
-import { Inter, JetBrains_Mono, Archivo } from "next/font/google";
+import { Geist, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const body = Inter({ subsets: ["latin"], variable: "--font-body" });
-const display = Archivo({ subsets: ["latin"], weight: ["700", "800", "900"], variable: "--font-display" });
+const body = Geist({ subsets: ["latin"], variable: "--font-body" });
+const display = Geist({ subsets: ["latin"], variable: "--font-display" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
