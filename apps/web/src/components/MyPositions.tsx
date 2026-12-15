@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useWallet } from "@solana/wallet-adapter-react";
-import { explorer } from "./DevnetWallet";
+import { explorer } from "@/lib/explorer";
 
 interface Pos { address: string; asset: string; side: "call" | "put"; strikeUsd: number; expiry: number; costUsdc: number; maxPayoutUsdc: number; status: string; payoutUsdc: number }
 const usd = (v: number) => `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

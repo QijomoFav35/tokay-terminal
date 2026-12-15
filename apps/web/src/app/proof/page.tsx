@@ -7,7 +7,7 @@ import "../options.css";
 // Rendered on every request and sent as no-store, so no shared cache (ISP, proxy, CDN) can serve an old version.
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Tokay · how the prices were tested" };
+export const metadata = { title: "Proof", description: "How Tokay's option prices were tested: 554,540 contracts replayed on months the pricing never saw, with calibration and pool results.", alternates: { canonical: "/proof" }, openGraph: { title: "Proof · Tokay", description: "How Tokay's option prices were tested: 554,540 contracts replayed on months the pricing never saw, with calibration and pool results.", url: "/proof" } };
 
 type Sum = { contracts: number; poolResultPerContractUsd: number; ci95: [number, number]; poolMarginPctOfPremium: number | null };
 type Split = { training: Sum; after: Sum };

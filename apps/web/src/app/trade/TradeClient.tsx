@@ -3,12 +3,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
-import { PublicKey, Transaction } from "@solana/web3.js";
-import { Buffer } from "buffer";
-import { ata, buyIx, createAtaIx, ed25519Ix } from "@tokay/options/chain";
 import { PayoffChart } from "@/components/PayoffChart";
 import { TokenIcon } from "@/components/TokenIcon";
-import { explorer } from "@/components/DevnetWallet";
+import { explorer } from "@/lib/explorer";
 import { LiveFeed } from "@/components/LiveFeed";
 import { PoolStrip } from "@/components/PoolStrip";
 import { PriceChart } from "@/components/PriceChart";
@@ -27,7 +24,7 @@ interface Contract {
 interface Chain { symbol: string; spot: { usd: number; sources: { venue: string; usd: number }[] }; strikes: number[]; contracts: Contract[] }
 
 const usd = (v: number, dp = 2) => `$${v.toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp })}`;
-const MINT = new PublicKey("2Hr3RiBMnEpbQQWxJFEkTxoF3jSLda6bYHBhyYHMFm3V");
+const MINT_ADDRESS = "2Hr3RiBMnEpbQQWxJFEkTxoF3jSLda6bYHBhyYHMFm3V";
 
 function untilText(t: number, now: number) {
   const s = Math.max(0, t - now);
@@ -101,8 +98,10 @@ export function TradeClient() {
 
   const loadBalance = useCallback(async () => {
     if (!publicKey) { setBalance(null); return; }
-    const b = await connection.getTokenAccountBalance(ata(publicKey, MINT)).catch(() => null);
-    setBalance(b ? Number(b.value.uiAmount ?? 0) : 0);
+    // Balance by owner and mint: no account-address maths, so the transaction code loads only when buying.
+    const { PublicKey } = await import("@solana/web3.js");
+    const r = await connection.getParsedTokenAccountsByOwner(publicKey, { mint: new PublicKey(MINT_ADDRESS) }).catch(() => null);
+    setBalance(r ? r.value.reduce((a, x) => a + Number(x.account.data.parsed?.info?.tokenAmount?.uiAmount ?? 0), 0) : 0);
   }, [publicKey, connection]);
   useEffect(() => { loadBalance(); }, [loadBalance]);
 
@@ -133,6 +132,8 @@ export function TradeClient() {
       const r = await fetch("/api/options/quote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ symbol, side, strike, expiry, size, buyer: publicKey.toBase58() }) });
       const q = await r.json();
       if (!r.ok) throw new Error(q.error);
+      const [{ Transaction, PublicKey }, { Buffer }, { ata, buyIx, createAtaIx, ed25519Ix }] = await Promise.all([import("@solana/web3.js"), import("buffer"), import("@tokay/options/chain")]);
+      const MINT = new PublicKey(MINT_ADDRESS);
       const signed = { message: Buffer.from(q.signed.message, "base64"), signature: Buffer.from(q.signed.signature, "base64"), signer: Buffer.from(q.signed.signer, "base64") };
       const tx = new Transaction().add(createAtaIx(publicKey, publicKey, MINT), ed25519Ix(signed), buyIx({ buyer: publicKey, buyerToken: ata(publicKey, MINT), quoteId: BigInt(q.quoteId) }));
       const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash();

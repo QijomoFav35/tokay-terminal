@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import Link from "next/link";
+import Image from "next/image";
 import { LiveFeed } from "@/components/LiveFeed";
 import { Reveal } from "@/components/Reveal";
 import { UNDERLYINGS } from "@/lib/options-server";
@@ -11,10 +12,7 @@ import "./landing.css";
 // Rendered on every request and sent as no-store, so no shared cache (ISP, proxy, CDN) can serve an old version.
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Tokay · options on the real share price",
-  description: "Calls and puts on NVIDIA, Tesla and nine more stocks, 24/7 on Solana devnet. The most you can lose is what you pay. Every contract settles on the real share price, never on the token.",
-};
+export const metadata = { alternates: { canonical: "/" } };
 
 function load<T>(dir: string, name: string): T | null {
   for (const base of [join(process.cwd(), "proofs", dir), join(process.cwd(), "..", "..", "proofs", dir)]) {
@@ -31,6 +29,7 @@ export default function Landing() {
   const a = replay?.overall.after;
   return (
     <div className="ld">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebApplication", name: "Tokay", url: "https://tokay-terminal.onrender.com", applicationCategory: "FinanceApplication", operatingSystem: "Web", description: "Capped calls and puts on 11 US stocks, 24/7 on Solana devnet, priced with CoinGecko and Hyperliquid data and settled on the real share price.", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } }) }} />
       <section className="ld-hero">
         <div className="ld-hero-copy">
           <h1>US stock options, 24/7 on Solana.</h1>
@@ -43,8 +42,7 @@ export default function Landing() {
           <p className="ld-note"><Wallet aria-hidden size={15} /> Any Solana wallet on devnet · free test USDC</p>
         </div>
         <Link href="/trade" className="ld-shot" aria-label="Open the trade ticket">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/ticket.png" alt="The trade ticket: a list of stocks, a payoff chart, and what you pay, can win and break even at" width={1112} height={575} />
+          <Image src="/ticket.png" alt="The trade ticket: a list of stocks, a payoff chart, and what you pay, can win and break even at" width={1112} height={575} priority sizes="(max-width: 900px) 100vw, 640px" />
         </Link>
       </section>
 

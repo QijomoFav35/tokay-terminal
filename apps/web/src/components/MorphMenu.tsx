@@ -1,5 +1,5 @@
 "use client";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, LazyMotion, domAnimation, m as motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 const spring = { type: "spring", stiffness: 420, damping: 32, mass: 0.8 } as const;
@@ -35,6 +35,7 @@ export function MorphMenu({ label, align, className = "", active = false, childr
   const t = reduce ? { duration: 0 } : spring;
   const closedW = align === "left" ? 98 : 104;
   return (
+    <LazyMotion features={domAnimation} strict>
     <div ref={box} className={`mm mm-${align} ${className}`}>
       <motion.div className={`mm-shell ${open ? "open" : ""} ${active && !open ? "on" : ""}`} initial={false} animate={{ width: open ? 232 : closedW, height: open ? "auto" : 38 }} transition={t}>
         <button className="mm-pill" aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((o) => !o)}>
@@ -50,5 +51,6 @@ export function MorphMenu({ label, align, className = "", active = false, childr
         </AnimatePresence>
       </motion.div>
     </div>
+    </LazyMotion>
   );
 }

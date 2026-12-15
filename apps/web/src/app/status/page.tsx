@@ -2,7 +2,7 @@ import { status } from "@/lib/status";
 import "../options.css";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Status · Tokay" };
+export const metadata = { title: "Status", description: "Live health of Tokay: Solana devnet, the pool vault, price feeds, the CoinGecko API, settlement, agents and insights.", alternates: { canonical: "/status" }, openGraph: { title: "Status · Tokay", description: "Live health of Tokay: Solana devnet, the pool vault, price feeds, the CoinGecko API, settlement, agents and insights.", url: "/status" } };
 
 const LABEL = { ok: "All systems working", warn: "Working, with a warning", down: "Something is down" } as const;
 

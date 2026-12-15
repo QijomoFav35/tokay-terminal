@@ -11,7 +11,7 @@ import "@solana/wallet-adapter-react-ui/styles.css";
 import "../app/wallet-modal.css";
 
 export const DEVNET_RPC = process.env.NEXT_PUBLIC_SOLANA_DEVNET_RPC_URL ?? "https://api.devnet.solana.com";
-export const explorer = (sig: string, kind: "tx" | "address" = "tx") => `https://explorer.solana.com/${kind}/${sig}?cluster=devnet`;
+export { explorer } from "@/lib/explorer";
 
 export function DevnetWallet({ children }: { children: ReactNode }) {
   const wallets = useMemo(() => [], []);

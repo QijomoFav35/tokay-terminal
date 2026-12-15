@@ -11,7 +11,7 @@ const usd = (v: number) => `$${v.toLocaleString("en-US", { minimumFractionDigits
 export async function generateMetadata({ params }: { params: Promise<{ address: string }> }): Promise<Metadata> {
   const p = await onePosition((await params).address).catch(() => null);
   if (!p) return { title: "Tokay" };
-  const t = `${p.asset.replace(/x$/, "")} ${p.strikeUsd} ${p.side} on Tokay`;
+  const t = `${p.asset.replace(/x$/, "")} ${p.strikeUsd} ${p.side}`;
   const d = p.status === "open" ? `Paid ${usd(p.costUsdc)}, can pay up to ${usd(p.maxPayoutUsdc)}.` : `Paid ${usd(p.costUsdc)}, got ${usd(p.payoutUsdc)}.`;
   return { title: t, description: d, openGraph: { title: t, description: d }, twitter: { card: "summary_large_image", title: t, description: d } };
 }

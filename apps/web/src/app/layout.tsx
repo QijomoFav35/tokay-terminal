@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/SiteHeader";
-import { DevnetWallet } from "@/components/DevnetWallet";
+import { WalletShell } from "@/components/WalletShell";
 import { Geist, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import "./header.css";
@@ -11,21 +11,24 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://tokay-terminal.onrender.com"),
-  openGraph: { siteName: "Tokay", type: "website" },
+  title: { default: "Tokay · US stock options, 24/7 on Solana", template: "%s · Tokay" },
+  description: "Capped calls and puts on NVIDIA, Tesla, Apple and eight more US stocks, any hour, on Solana devnet. The most you can lose is what you pay; every contract settles on the real share price.",
+  applicationName: "Tokay",
+  keywords: ["Solana options", "stock options on Solana", "xStocks", "tokenized stocks", "CoinGecko API", "call option", "put option", "NVIDIA options", "Tesla options"],
+  alternates: { canonical: "/" },
+  openGraph: { siteName: "Tokay", type: "website", url: "/" },
   twitter: { card: "summary_large_image" },
-  title: "Tokay · options on the real share price",
-  description:
-    "Calls and puts on NVIDIA, Tesla and nine more stocks, 24/7 on Solana devnet. The most you can lose is what you pay. Every contract settles on the real share price.",
+  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${body.variable} ${display.variable} ${mono.variable}`}>
       <body className="min-h-screen">
-        <DevnetWallet>
+        <WalletShell>
           <SiteHeader />
         <main className="mx-auto max-w-6xl px-5 py-8">{children}</main>
-        </DevnetWallet>
+        </WalletShell>
         <footer className="mx-auto max-w-6xl px-5">
           <div className="tk-footer">
             <span className="flex">

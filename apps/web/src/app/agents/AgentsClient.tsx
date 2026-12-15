@@ -1,7 +1,7 @@
 "use client";
 import { LoadingFacts } from "@/components/LoadingFacts";
 import { useCallback, useEffect, useState } from "react";
-import { explorer } from "@/components/DevnetWallet";
+import { explorer } from "@/lib/explorer";
 import { LiveFeed } from "@/components/LiveFeed";
 
 type Direction = "calls" | "puts" | "momentum" | "contrarian" | "value";

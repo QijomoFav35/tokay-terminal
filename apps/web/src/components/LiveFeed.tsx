@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { explorer } from "./DevnetWallet";
+import { explorer } from "@/lib/explorer";
 
 interface Live {
   at: number;

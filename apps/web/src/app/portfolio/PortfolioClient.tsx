@@ -3,7 +3,7 @@ import { LoadingFacts } from "@/components/LoadingFacts";
 import { useEffect, useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
-import { explorer } from "@/components/DevnetWallet";
+import { explorer } from "@/lib/explorer";
 import { TokenIcon } from "@/components/TokenIcon";
 
 interface Pos {

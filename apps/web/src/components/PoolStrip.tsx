@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { DEVNET } from "@tokay/options/devnet";
-import { explorer } from "./DevnetWallet";
+import { explorer } from "@/lib/explorer";
 import { Gauge, HandCoins, Landmark, Lock, PieChart, Receipt, TrendingUp } from "lucide-react";
 
 interface Totals { open: number; settled: number; lockedUsdc: number; premiumsUsdc: number; premiumsOpenUsdc?: number; paidOutUsdc: number; vaultUsdc?: number | null }

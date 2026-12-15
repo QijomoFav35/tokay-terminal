@@ -252,3 +252,14 @@ main [class*="border-2"] { border-width: 1px !important; border-color: var(--lin
 @media (max-width: 380px) { .tk-nav a { padding: 0 4px; font-size: 12.5px; } }
 /* Keyboard focus is always visible. */
 :where(a, button, input, select, summary, [tabindex]):focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; border-radius: 6px; }
+/* Page transitions and the instant loading placeholder. */
+.pg-loading { display: grid; gap: 14px; }
+.pg-loading i { display: block; height: 16px; border-radius: 8px; background: #dde2e7; }
+.pg-loading-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.pg-loading-row i { height: 90px; border-radius: 16px; }
+@media (prefers-reduced-motion: no-preference) {
+  .pg-enter { animation: pg-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .pg-loading i { background: linear-gradient(90deg, #dde2e7 0, #eef1f4 40%, #dde2e7 80%); background-size: 300% 100%; animation: pg-shine 1.2s linear infinite; }
+}
+@keyframes pg-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes pg-shine { from { background-position: 100% 0; } to { background-position: -50% 0; } }

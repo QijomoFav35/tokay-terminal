@@ -2,11 +2,8 @@
 import { useEffect, useState } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
-import { PublicKey } from "@solana/web3.js";
-import { ata } from "@tokay/options/chain";
 import { DEVNET } from "@tokay/options/devnet";
 
-const MINT = new PublicKey(DEVNET.testUsdcMint);
 
 /** Top-right wallet: Connect, or the connected wallet with its test USDC balance (refreshed every 20 s). */
 export function HeaderWallet() {
@@ -16,7 +13,7 @@ export function HeaderWallet() {
   const [bal, setBal] = useState<number | null>(null);
   useEffect(() => {
     if (!publicKey) { setBal(null); return; }
-    const load = () => connection.getTokenAccountBalance(ata(publicKey, MINT)).then((b) => setBal(Number(b.value.uiAmount ?? 0))).catch(() => setBal(0));
+    const load = () => import("@solana/web3.js").then(({ PublicKey }) => connection.getParsedTokenAccountsByOwner(publicKey, { mint: new PublicKey(DEVNET.testUsdcMint) })).then((r) => setBal(r.value.reduce((a, x) => a + Number(x.account.data.parsed?.info?.tokenAmount?.uiAmount ?? 0), 0))).catch(() => setBal(0));
     load();
     const t = setInterval(load, 20_000);
     return () => clearInterval(t);

@@ -3,7 +3,7 @@ import { DEVNET } from "@tokay/options/devnet";
 import "../options.css";
 import "./docs.css";
 
-export const metadata = { title: "Docs · Tokay", description: "How Tokay works: contract terms, pricing, settlement, risk limits, agents, insights and the HTTP API." };
+export const metadata = { title: "Docs", alternates: { canonical: "/docs" }, description: "How Tokay works: contract terms, pricing, settlement, risk limits, agents, insights and the HTTP API." };
 
 const BASE = "https://tokay-terminal.onrender.com";
 const ex = (a: string) => `https://explorer.solana.com/address/${a}?cluster=devnet`;
