@@ -1,5 +1,7 @@
 import { agentKey, allAgents, decisionLog } from "@/lib/agents-server";
-import { positions } from "@/lib/options-server";
+import { connection, positions } from "@/lib/options-server";
+import { PublicKey } from "@solana/web3.js";
+import { DEVNET } from "@tokay/options/devnet";
 import { respond } from "../respond";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +16,7 @@ export async function GET() {
     const all = await positions();
     const done = all.filter((p) => p.status !== "open");
     const open = all.filter((p) => p.status === "open");
+    const vault = await connection().getTokenAccountBalance(new PublicKey(DEVNET.vault)).then((b) => Number(b.value.uiAmount ?? 0)).catch(() => null);
     const v = {
       at: Math.floor(Date.now() / 1000),
       totals: {
@@ -24,6 +27,7 @@ export async function GET() {
         lockedUsdc: Math.round(open.reduce((a, p) => a + p.maxPayoutUsdc, 0) * 100) / 100,
         settled: done.length,
         agents: names.size,
+        vaultUsdc: vault === null ? null : Math.round(vault * 100) / 100,
       },
       decisions: decisionLog(30),
       contracts: all.slice(0, 30).map((p) => {

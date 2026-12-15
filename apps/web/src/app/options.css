@@ -148,3 +148,20 @@
 .op-out.bought { background: #e8f3ef; color: var(--long); }
 .op-out.failed { background: #fbecee; color: var(--short); }
 @media (max-width: 860px) { .op-live-cols { grid-template-columns: 1fr; } }
+
+.op-dim { opacity: 0.55; transition: opacity 0.15s; }
+.op-pool { display: grid; gap: 12px; padding: 16px 18px; }
+.op-pool-nums { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.op-pool-nums div { display: grid; }
+.op-pool-nums b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.op-pool-nums span { font-size: 12.5px; color: var(--muted); }
+.op-addrs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+.op-addr { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 6px 6px 6px 10px; font-size: 13px; min-width: 0; }
+.op-addr span { color: var(--muted); flex: none; }
+.op-addr code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.op-addr a, .op-addr button { flex: none; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--ink); text-decoration: none; min-height: 30px; display: inline-flex; align-items: center; }
+.op-live-head > span { padding-left: 18px; margin-bottom: 6px; }
+@media (max-width: 760px) {
+  .op-seg button, .op-chips button, .op-strikes button { min-height: 42px; }
+  .op-addr a, .op-addr button { min-height: 38px; }
+}

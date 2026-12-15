@@ -100,7 +100,7 @@ body {
 .tk-trade { flex: none; display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 12px; background: #007e60; color: #fff; font-weight: 700; font-size: 14.5px; text-decoration: none; }
 .tk-trade:hover, .tk-trade.active { background: #00684f; }
 .tk-header a:focus-visible { outline: 2px solid #007e60; outline-offset: 2px; }
-@media (max-width: 640px) { .tk-bar { gap: 10px; padding: 0 14px; } .tk-nav a { padding: 0 9px; font-size: 14px; } .tk-brand { font-size: 22px; } }
+@media (max-width: 640px) { .tk-bar { gap: 10px; padding: 0 16px; } .tk-nav a { padding: 0 9px; font-size: 14px; } .tk-brand { font-size: 22px; } }
 .tk-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 16px 0; color: #697573; font-size: 11px; font-family: var(--font-body), Inter, Arial, sans-serif; }
 .tk-footer .flex { display: inline-flex; align-items: center; gap: 6px; }
 .tk-hash { overflow-wrap: anywhere; word-break: break-all; }

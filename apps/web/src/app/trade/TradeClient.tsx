@@ -10,6 +10,7 @@ import { PayoffChart } from "@/components/PayoffChart";
 import { TokenIcon } from "@/components/TokenIcon";
 import { explorer } from "@/components/DevnetWallet";
 import { LiveFeed } from "@/components/LiveFeed";
+import { PoolStrip } from "@/components/PoolStrip";
 
 type Side = "call" | "put";
 type Expiry = "1h" | "1d";
@@ -41,6 +42,7 @@ export function TradeClient() {
   const [strike, setStrike] = useState<number | null>(null);
   const [chain, setChain] = useState<Chain | null>(null);
   const [chainError, setChainError] = useState<string | null>(null);
+  const [reloading, setReloading] = useState(false);
   const [balance, setBalance] = useState<number | null>(null);
   const [busy, setBusy] = useState<null | "faucet" | "buy">(null);
   const [notice, setNotice] = useState<{ kind: "ok" | "err"; text: string; tx?: string } | null>(null);
@@ -49,20 +51,25 @@ export function TradeClient() {
   useEffect(() => { const t = setInterval(() => setNow(Math.floor(Date.now() / 1000)), 15_000); return () => clearInterval(t); }, []);
 
   useEffect(() => {
-    fetch("/api/options/markets").then((r) => r.json()).then((j) => setMarkets(j.markets ?? [])).catch(() => {});
+    const load = () => fetch("/api/options/markets").then((r) => r.json()).then((j) => { if (j.markets) setMarkets(j.markets); }).catch(() => {});
+    load();
+    const t = setInterval(load, 20_000);
+    return () => clearInterval(t);
   }, []);
 
   const loadChain = useCallback(() => {
+    setReloading(true);
     fetch(`/api/options/chain?symbol=${symbol}&size=${size}`).then(async (r) => {
       const j = await r.json();
       if (!r.ok) { setChainError(j.error ?? "Prices are unavailable right now."); return; }
       setChainError(null);
       setChain(j);
       setStrike((k) => (k !== null && j.strikes.includes(k) ? k : j.strikes[Math.floor(j.strikes.length / 2)]));
-    }).catch(() => setChainError("Prices are unavailable right now."));
+    }).catch(() => setChainError("Prices are unavailable right now.")).finally(() => setReloading(false));
   }, [symbol, size]);
 
-  useEffect(() => { setChain(null); loadChain(); const t = setInterval(loadChain, 20_000); return () => clearInterval(t); }, [loadChain]);
+  // Clear the chain only when the stock changes; a size change keeps the old rows (dimmed) until new ones arrive.
+  useEffect(() => { setChain((c) => (c && c.symbol === symbol ? c : null)); loadChain(); const t = setInterval(loadChain, 20_000); return () => clearInterval(t); }, [loadChain]);
 
   const loadBalance = useCallback(async () => {
     if (!publicKey) { setBalance(null); return; }
@@ -129,7 +136,7 @@ export function TradeClient() {
             <button key={m.symbol} className={`op-mkt ${m.symbol === symbol ? "on" : ""}`} onClick={() => { setSymbol(m.symbol); setStrike(null); }} aria-pressed={m.symbol === symbol}>
               <TokenIcon symbol={m.symbol} src={`/logos/${m.symbol}.png`} size={28} />
               <span className="op-mkt-name"><b>{m.underlying}</b><small>{m.name}</small></span>
-              <span className="op-mkt-px tabular-nums">{m.spot ? usd(m.spot.usd) : "–"}</span>
+              <span className="op-mkt-px tabular-nums">{m.symbol === symbol && chain?.symbol === symbol ? usd(chain.spot.usd) : m.spot ? usd(m.spot.usd) : "–"}</span>
             </button>
           ))}
         </aside>
@@ -141,6 +148,7 @@ export function TradeClient() {
               <div className="op-muted op-small">
                 Real-share price {chain ? <b className="tabular-nums">{usd(chain.spot.usd)}</b> : "…"} from {chain?.spot.sources.map((s) => s.venue).join(" and ") ?? "…"}
               </div>
+              <div className="op-muted op-small">Volatility and venue prices: <a className="underline" href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko API</a></div>
             </div>
             <div className="op-seg" role="group" aria-label="Expiry">
               {(["1h", "1d"] as Expiry[]).map((e) => (
@@ -151,7 +159,7 @@ export function TradeClient() {
 
           {chainError && <div className="op-alert">{chainError}</div>}
           {contract && chain ? (
-            <PayoffChart side={side} strike={contract.strike} width={contract.width} cost={contract.totalCost} maxPayout={contract.maxPayout} spot={chain.spot.usd} size={size} />
+            <div className={reloading ? "op-dim" : ""}><PayoffChart side={side} strike={contract.strike} width={contract.width} cost={contract.totalCost} maxPayout={contract.maxPayout} spot={chain.spot.usd} size={size} /></div>
           ) : !chainError && <div className="op-chart op-skeleton" />}
 
           <div className="op-strikes" role="group" aria-label="Strike">
@@ -181,7 +189,7 @@ export function TradeClient() {
           </label>
 
           {contract ? (
-            <dl className="op-facts">
+            <dl className={`op-facts ${reloading ? "op-dim" : ""}`}>
               <div className="op-fact-lead"><dt>You pay, and the most you can lose</dt><dd className="tabular-nums">{usd(contract.totalCost)}</dd></div>
               <div><dt>Most you can win</dt><dd className="tabular-nums pos">{usd(contract.maxPayout - contract.totalCost)}</dd></div>
               <div><dt>Breakeven at expiry</dt><dd className="tabular-nums">{usd(contract.breakeven)}</dd></div>
@@ -192,7 +200,10 @@ export function TradeClient() {
           ) : <div className="op-facts op-skeleton" style={{ height: 210 }} />}
 
           {!connected ? (
-            <button className="op-buy" onClick={() => setVisible(true)}>Connect a devnet wallet</button>
+            <>
+              <button className="op-buy" onClick={() => setVisible(true)}>Connect a devnet wallet</button>
+              <div className="op-wallet op-small op-muted">Connect to claim 1,000 free test USDC, then buy.</div>
+            </>
           ) : cantAfford || balance === 0 ? (
             <button className="op-buy" onClick={getTestUsdc} disabled={busy !== null}>{busy === "faucet" ? "Sending…" : "Get 1,000 test USDC"}</button>
           ) : (
@@ -218,6 +229,7 @@ export function TradeClient() {
           </p>
         </section>
       </div>
+      <PoolStrip />
       <LiveFeed compact />
       <p className="op-muted op-small"><Link href="/agents">See all agents and their decisions</Link></p>
     </div>

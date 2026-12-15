@@ -36,7 +36,7 @@ export function SiteHeader() {
         <Link href="/" className="tk-brand-link" aria-label="Tokay home"><BrandLockup /></Link>
         <nav aria-label="Main" className="tk-nav">{NAV.map(link)}</nav>
         <span className="tk-devnet" title="Solana devnet, test USDC only">Devnet</span>
-        <Link href="/trade" className={`tk-trade ${path.startsWith("/trade") ? "active" : ""}`}>Start trading</Link>
+        {!path.startsWith("/trade") && <Link href="/trade" className="tk-trade">Start trading</Link>}
       </div>
     </header>
   );
