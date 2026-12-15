@@ -23,7 +23,7 @@ Entry for the Long Tail CoinGecko API Hackathon, Trading & Financial Markets tra
 ## Pricing
 
 - Spot: median of the Hyperliquid perp mark and perps listed by CoinGecko /derivatives; quotes stop if they disagree by more than 1%
-- Volatility: per hour of the week (weekday or weekend x hour of day) from 60 days of hourly perp prices, summed to expiry
+- Volatility: per hour of the day, weekdays and weekends apart, from 60 days of hourly perp prices, summed to expiry
 - Price: Black-Scholes on the capped spread plus a volatility markup (30 points 1h, 12.5 points 1d) and a 1% fee. Odds shown leave the markup out
 - Replay, tuned May 20 - Sep 30 2026, scored Oct 1 - Dec 15 2026 on 554,540 contracts: pool +$0.13 per contract (95% range +$0.10 to +$0.16); shown odds within 1.9 points of outcomes
 

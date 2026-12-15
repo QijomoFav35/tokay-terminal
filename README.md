@@ -3,11 +3,11 @@
 **Options on NVIDIA, Tesla and nine more stocks, 24/7 on Solana. The most you can lose is what you pay. Every contract settles on the real share price, never on the token.**
 
 > **Try it in a minute:** open https://tokay-terminal.onrender.com/trade, connect a wallet set to Solana devnet, press **Get 1,000 test USDC**, buy a 1-day call. No sign-up; test tokens only.
-> **Check the numbers:** [How it's tested](https://tokay-terminal.onrender.com/proof) · [every position on chain](https://tokay-terminal.onrender.com/portfolio) · [demo cases below](#demo-cases-real-runs-on-devnet)
+> **Check the numbers:** [Proof](https://tokay-terminal.onrender.com/proof) · [every position on chain](https://tokay-terminal.onrender.com/portfolio) · [demo cases below](#demo-cases-real-runs-on-devnet)
 
 ![The trade ticket: stocks, payoff chart, and what you pay, can win and break even at](docs/screenshots/trade.png)
 
-| How it's tested | Agents trading live on devnet | Phone |
+| Proof | Agents trading live on devnet | Phone |
 |---|---|---|
 | ![The proof page: 554,540-contract backtest and pool solvency](docs/screenshots/proof.png) | ![The agents page: house agents and their latest decisions](docs/screenshots/agents.png) | <img src="docs/screenshots/trade-mobile.png" alt="The trade page on a 390px phone screen" width="260"> |
 
