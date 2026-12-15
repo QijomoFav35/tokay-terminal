@@ -43,6 +43,7 @@ export function TradeClient() {
   const [chain, setChain] = useState<Chain | null>(null);
   const [chainError, setChainError] = useState<string | null>(null);
   const [reloading, setReloading] = useState(false);
+  const [spotMint, setSpotMint] = useState<{ symbol: string; mint: string } | null>(null);
   const [balance, setBalance] = useState<number | null>(null);
   const [busy, setBusy] = useState<null | "faucet" | "buy">(null);
   const [notice, setNotice] = useState<{ kind: "ok" | "err"; text: string; tx?: string } | null>(null);
@@ -70,6 +71,12 @@ export function TradeClient() {
 
   // Clear the chain only when the stock changes; a size change keeps the old rows (dimmed) until new ones arrive.
   useEffect(() => { setChain((c) => (c && c.symbol === symbol ? c : null)); loadChain(); const t = setInterval(loadChain, 20_000); return () => clearInterval(t); }, [loadChain]);
+
+  useEffect(() => {
+    let live = true;
+    fetch(`/api/options/spot?symbol=${symbol}`).then((r) => r.json()).then((j) => { if (live) setSpotMint(j.mint ? { symbol, mint: j.mint } : null); }).catch(() => {});
+    return () => { live = false; };
+  }, [symbol]);
 
   const loadBalance = useCallback(async () => {
     if (!publicKey) { setBalance(null); return; }
@@ -222,6 +229,9 @@ export function TradeClient() {
               {notice.text} {notice.tx && <a href={explorer(notice.tx)} target="_blank" rel="noreferrer">View transaction</a>}
               {notice.kind === "ok" && notice.tx && notice.text.startsWith("Bought") && <> · <Link href="/portfolio">Your positions</Link></>}
             </div>
+          )}
+          {spotMint?.symbol === symbol && (
+            <p className="op-small op-muted">Want the token itself? <a className="underline" href={`https://jup.ag/swap/USDC-${spotMint.mint}`} target="_blank" rel="noreferrer">Buy {symbol} on Jupiter</a> (mainnet, real money).</p>
           )}
           <p className="op-fine">
             The price uses this stock&apos;s volatility for each hour until expiry, plus a markup that keeps the pool solvent; the chance shown leaves the markup out.{" "}

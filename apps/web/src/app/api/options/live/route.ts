@@ -27,6 +27,7 @@ export async function GET() {
         lockedUsdc: Math.round(open.reduce((a, p) => a + p.maxPayoutUsdc, 0) * 100) / 100,
         settled: done.length,
         agents: names.size,
+        premiumsOpenUsdc: Math.round(open.reduce((a, p) => a + p.costUsdc, 0) * 100) / 100,
         vaultUsdc: vault === null ? null : Math.round(vault * 100) / 100,
       },
       decisions: decisionLog(30),
