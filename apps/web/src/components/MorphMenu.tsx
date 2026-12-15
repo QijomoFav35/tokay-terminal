@@ -35,7 +35,7 @@ export function MorphMenu({ label, align, className = "", active = false, childr
   const t = reduce ? { duration: 0 } : spring;
   return (
     <div ref={box} className={`mm mm-${align} ${className}`}>
-      <motion.div layout transition={t} className={`mm-shell ${open ? "open" : ""} ${active && !open ? "on" : ""}`} style={{ borderRadius: open ? 20 : 999 }}>
+      <motion.div layout transition={t} className={`mm-shell ${open ? "open" : ""} ${active && !open ? "on" : ""}`} style={{ borderRadius: 19 }}>
         <motion.button layout="position" transition={t} className="mm-pill" aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((o) => !o)}>
           <BurgerIcon open={open} />
           {label}

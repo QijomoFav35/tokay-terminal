@@ -98,3 +98,48 @@
 @media (prefers-reduced-motion: no-preference) { .ld-jgrid a, .ld-chip { transition: border-color 0.15s; } .ld-chip:hover { border-color: #7c3aed; } }
 .ld a.ld-chip, .ld a.ld-jgrid-a { text-decoration: none; color: var(--ink); }
 .ld .ld-jgrid a, .ld .ld-jgrid a * { text-decoration: none; }
+/* Solana palette for the home page, and scroll reveals. */
+.ld { --sol-purple: #9945FF; --sol-mint: #14F195; --sol-obsidian: #0B0D12; }
+.ld-dark-live .op-live { background: #0b0d12; border: 1px solid #1e2433; color: #e7eaee; position: relative; box-shadow: 0 20px 50px rgba(11, 13, 18, 0.18); }
+.ld-dark-live .op-live::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, #9945FF, #14F195); }
+.ld-dark-live .op-live h2 { color: #fff; }
+.ld-dark-live .op-live .op-muted, .ld-dark-live .op-live h3, .ld-dark-live .op-feed-time { color: #94a3b8; }
+.ld-dark-live .op-totals div { background: #131722; border: 1px solid #22293b; }
+.ld-dark-live .op-totals b { color: #fff; }
+.ld-dark-live .op-totals span { color: #94a3b8; }
+.ld-dark-live .op-dot { background: #14F195; }
+.ld-dark-live .op-feed li { border-color: #1e2433; }
+.ld-dark-live .op-feed a { color: #14F195; }
+.ld-dark-live .op-chip { background: #1e2433; color: #c9d1dc; }
+.ld-dark-live .pos { color: #14F195; } .ld-dark-live .neg { color: #ff7a88; }
+.ld-steps li { border-color: #e6e9ef; }
+.ld-steps li i { font-style: normal; font-family: var(--font-mono), ui-monospace, monospace; font-weight: 700; font-size: 15px; color: #9945FF; letter-spacing: 0.04em; margin-bottom: 4px; }
+.ld-cards > div { background: #f4f0ff; border-color: #e2d6ff; }
+.ld-cards svg { background: #eae1ff; color: #9945FF; }
+.ld-cards a, .ld-steps a { color: #7c3aed; }
+.ld-agents { background: linear-gradient(135deg, #160f29 0%, #0b0d12 60%, #091e18 100%); border: 1px solid rgba(153, 69, 255, 0.35); color: #fff; }
+.ld-agents h2 { color: #fff; }
+.ld-agents p { color: #b4bcd0; }
+.ld-agents-icon { background: rgba(20, 241, 149, 0.12); }
+.ld-agents .ld-btn.ghost { background: #14F195; color: #06120c; border: 0; }
+.ld-agents .ld-btn.ghost:hover { background: #3ff5ab; }
+.ld .ld-jgrid a { background: #eef1f5; border-color: #dfe4ec; }
+.ld .ld-jgrid a:hover { border-color: #9945FF; }
+.ld-jgrid svg { color: #9945FF; }
+.ld-shot { position: relative; box-shadow: 0 30px 80px rgba(153, 69, 255, 0.18), 0 10px 40px rgba(20, 241, 149, 0.12), 0 2px 4px rgba(11, 13, 18, 0.08); }
+@media (prefers-reduced-motion: no-preference) {
+  .rv { opacity: 0; transform: translateY(14px); transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+  .rv.rv-in { opacity: 1; transform: none; }
+  .rv li, .rv .ld-cards > div, .rv .ld-jgrid > a { opacity: 0; transform: translateY(10px); transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s; }
+  .rv-in li, .rv-in .ld-cards > div, .rv-in .ld-jgrid > a { opacity: 1; transform: none; }
+  .rv-in :is(li, .ld-cards > div, .ld-jgrid > a):nth-child(2) { transition-delay: 60ms; }
+  .rv-in :is(li, .ld-cards > div, .ld-jgrid > a):nth-child(3) { transition-delay: 120ms; }
+  .rv-in :is(li, .ld-cards > div, .ld-jgrid > a):nth-child(4) { transition-delay: 180ms; }
+  .rv-in :is(.ld-jgrid > a):nth-child(5) { transition-delay: 240ms; } .rv-in :is(.ld-jgrid > a):nth-child(6) { transition-delay: 300ms; }
+  .ld-cards > div:hover, .ld-steps li:hover, .ld .ld-jgrid a:hover { transform: translateY(-2px); transition-delay: 0s; }
+  .ld-hero-copy > *, .ld-shot { animation: ld-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .ld-hero-copy > :nth-child(2) { animation-delay: 60ms; } .ld-hero-copy > :nth-child(3) { animation-delay: 120ms; } .ld-hero-copy > :nth-child(4) { animation-delay: 180ms; } .ld-hero-copy > :nth-child(5) { animation-delay: 240ms; }
+  .ld-shot { animation-delay: 200ms; }
+}
+@keyframes ld-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.ld a:not(.ld-btn):not(.ld-chip) { color: #7c3aed; }

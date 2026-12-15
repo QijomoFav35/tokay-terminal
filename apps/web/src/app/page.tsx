@@ -2,8 +2,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import Link from "next/link";
 import { LiveFeed } from "@/components/LiveFeed";
+import { Reveal } from "@/components/Reveal";
 import { UNDERLYINGS } from "@/lib/options-server";
-import { BadgeCheck, Bot, Boxes, FlaskConical, Github, KeyRound, LineChart, ListChecks, MousePointerClick, PenLine, Play, Wallet, Receipt, ShieldCheck, Vault } from "lucide-react";
+import { BarChart3, Bot, Boxes, Github, KeyRound, LineChart, ListChecks, Play, Wallet, Receipt, ShieldCheck, Vault } from "lucide-react";
 import "./options.css";
 import "./landing.css";
 
@@ -32,7 +33,6 @@ export default function Landing() {
     <div className="ld">
       <section className="ld-hero">
         <div className="ld-hero-copy">
-          <p className="ld-kicker">Calls and puts on NVIDIA, Tesla, Apple and eight more</p>
           <h1>US stock options, 24/7 on Solana.</h1>
           <p className="ld-lede">Your loss is capped at what you pay. Settled on the real share price.</p>
           {a && <p className="ld-strip">{a.contracts.toLocaleString("en-US")} contracts replayed before launch · 11 stocks · any hour, any day · Solana devnet</p>}
@@ -48,7 +48,7 @@ export default function Landing() {
         </Link>
       </section>
 
-      <LiveFeed compact />
+      <div className="ld-dark-live"><LiveFeed compact /></div>
 
       <section className="ld-marquee" aria-label="Stocks you can trade">
         <div className="ld-track">
@@ -62,35 +62,35 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="ld-steps" aria-label="How a trade works">
+      <Reveal className="ld-steps" aria-label="How a trade works">
         <h2>How a trade works</h2>
         <ol>
-          <li><MousePointerClick aria-hidden /><b>Pick</b><span>Stock, call or put, strike, 1 hour or 1 day.</span></li>
-          <li><PenLine aria-hidden /><b>Sign</b><span>One wallet signature. The full payout is locked at once.</span></li>
-          <li><BadgeCheck aria-hidden /><b>Settle</b><span>Paid to your wallet at expiry, on the share price.</span></li>
+          <li><i>01</i><b>Pick</b><span>Stock, call or put, strike, 1 hour or 1 day.</span></li>
+          <li><i>02</i><b>Sign</b><span>One wallet signature. The full payout is locked at once.</span></li>
+          <li><i>03</i><b>Settle</b><span>Paid to your wallet at expiry, on the share price.</span></li>
         </ol>
-      </section>
+      </Reveal>
 
-      <section className="ld-risk">
+      <Reveal className="ld-risk">
         <h2>Risk, handled on chain</h2>
         <div className="ld-cards">
           <div><ShieldCheck aria-hidden /><h3>Loss capped</h3><p>You can lose only what you pay. No liquidations.</p></div>
           <div><Vault aria-hidden /><h3>Payouts locked</h3><p>Limits: 2% per contract, 15% per stock, 50% in total.</p></div>
           <div><KeyRound aria-hidden /><h3>Signed quotes</h3><p>Forged, expired or reused quotes are refused. <a href={`${REPO}#demo-cases-real-runs-on-devnet`}>See it</a></p></div>
-          <div><FlaskConical aria-hidden /><h3>Tested first</h3><p>{a ? <>{a.contracts.toLocaleString()} contracts replayed, odds within {replay!.shipGate.maxCalibrationErrorPts.toFixed(1)} pts.</> : "Replayed before launch."} <Link href="/proof">Proof</Link></p></div>
+          <div><BarChart3 aria-hidden /><h3>Tested first</h3><p>{a ? <>{a.contracts.toLocaleString()} contracts replayed, odds within {replay!.shipGate.maxCalibrationErrorPts.toFixed(1)} pts.</> : "Replayed before launch."} <Link href="/proof">Proof</Link></p></div>
         </div>
-      </section>
+      </Reveal>
 
-      <section className="ld-agents">
+      <Reveal className="ld-agents">
         <Bot aria-hidden className="ld-agents-icon" />
         <div>
           <h2>Agents trade here too</h2>
           <p>Nine house agents buy through the same quotes. Build your own in a minute.</p>
         </div>
         <Link href="/agents" className="ld-btn ghost">See the agents</Link>
-      </section>
+      </Reveal>
 
-      <section className="ld-judges" id="judges">
+      <Reveal className="ld-judges" id="judges">
         <h2>For judges</h2>
         <div className="ld-jgrid">
           <Link href="/trade"><Play aria-hidden /><b>Try it</b><span>Two minutes, free test USDC</span></Link>
@@ -100,7 +100,7 @@ export default function Landing() {
           <Link href="/portfolio"><ListChecks aria-hidden /><b>Every position</b><span>Read from chain</span></Link>
           <a href={REPO}><Github aria-hidden /><b>Code</b><span>README, tests, threat model</span></a>
         </div>
-      </section>
+      </Reveal>
     </div>
   );
 }
