@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const BASE = "https://tokay-terminal.onrender.com";
+const BASE = "https://tokay.one";
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   return [

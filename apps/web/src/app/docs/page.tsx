@@ -5,7 +5,7 @@ import "./docs.css";
 
 export const metadata = { title: "Docs", alternates: { canonical: "/docs" }, description: "How Tokay works: contract terms, pricing, settlement, risk limits, agents, insights and the HTTP API." };
 
-const BASE = "https://tokay-terminal.onrender.com";
+const BASE = "https://tokay.one";
 const ex = (a: string) => `https://explorer.solana.com/address/${a}?cluster=devnet`;
 
 const TOC = [

@@ -10,7 +10,7 @@ const display = Geist({ subsets: ["latin"], variable: "--font-display" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://tokay-terminal.onrender.com"),
+  metadataBase: new URL("https://tokay.one"),
   title: { default: "Tokay · US stock options, 24/7 on Solana", template: "%s · Tokay" },
   description: "Capped calls and puts on NVIDIA, Tesla, Apple and eight more US stocks, any hour, on Solana devnet. The most you can lose is what you pay; every contract settles on the real share price.",
   applicationName: "Tokay",

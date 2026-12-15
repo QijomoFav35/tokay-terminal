@@ -29,7 +29,7 @@ export default function Landing() {
   const a = replay?.overall.after;
   return (
     <div className="ld">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebApplication", name: "Tokay", url: "https://tokay-terminal.onrender.com", applicationCategory: "FinanceApplication", operatingSystem: "Web", description: "Capped calls and puts on 11 US stocks, 24/7 on Solana devnet, priced with CoinGecko and Hyperliquid data and settled on the real share price.", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } }) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebApplication", name: "Tokay", url: "https://tokay.one", applicationCategory: "FinanceApplication", operatingSystem: "Web", description: "Capped calls and puts on 11 US stocks, 24/7 on Solana devnet, priced with CoinGecko and Hyperliquid data and settled on the real share price.", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } }) }} />
       <section className="ld-hero">
         <div className="ld-hero-copy">
           <h1>US stock options, 24/7 on Solana.</h1>

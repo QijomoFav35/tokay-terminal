@@ -2,8 +2,8 @@
 
 **Options on NVIDIA, Tesla and nine more stocks, 24/7 on Solana. The most you can lose is what you pay. Every contract settles on the real share price, never on the token.**
 
-> **Try it in a minute:** open https://tokay-terminal.onrender.com/trade, connect a wallet set to Solana devnet, press **Get 1,000 test USDC**, buy a 1-day call. No sign-up; test tokens only.
-> **Check the numbers:** [Proof](https://tokay-terminal.onrender.com/proof) · [every position on chain](https://tokay-terminal.onrender.com/portfolio) · [demo cases below](#demo-cases-real-runs-on-devnet)
+> **Try it in a minute:** open https://tokay.one/trade, connect a wallet set to Solana devnet, press **Get 1,000 test USDC**, buy a 1-day call. No sign-up; test tokens only.
+> **Check the numbers:** [Proof](https://tokay.one/proof) · [every position on chain](https://tokay.one/portfolio) · [demo cases below](#demo-cases-real-runs-on-devnet)
 
 ![The trade ticket: stocks, payoff chart, and what you pay, can win and break even at](docs/screenshots/trade.png)
 
@@ -17,12 +17,12 @@ Tokenized stocks trade around the clock on Solana, and they drift from the share
 
 | Criterion | Where to look |
 |---|---|
-| Useful for traders | [/trade](https://tokay-terminal.onrender.com/trade): capped calls and puts on 11 US stocks at any hour, max loss shown before signing |
-| CoinGecko data at work | [How the CoinGecko API is used](#how-the-coingecko-api-is-used): perp prices in every quote, open interest on the ticket, on-chain flow on [/insights](https://tokay-terminal.onrender.com/insights) |
-| Runs end to end | [Demo cases](#demo-cases-real-runs-on-devnet) on devnet, [Run it locally](#run-it-locally), live health on [/status](https://tokay-terminal.onrender.com/status) |
+| Useful for traders | [/trade](https://tokay.one/trade): capped calls and puts on 11 US stocks at any hour, max loss shown before signing |
+| CoinGecko data at work | [How the CoinGecko API is used](#how-the-coingecko-api-is-used): perp prices in every quote, open interest on the ticket, on-chain flow on [/insights](https://tokay.one/insights) |
+| Runs end to end | [Demo cases](#demo-cases-real-runs-on-devnet) on devnet, [Run it locally](#run-it-locally), live health on [/status](https://tokay.one/status) |
 | Solana integration | [How Solana is used](#how-solana-is-used): Anchor program with on-chain signature checks, locked payouts and permissionless settlement |
-| Are the numbers right, is the risk handled | [/proof](https://tokay-terminal.onrender.com/proof) (554,540-contract replay), [Threat model](#threat-model), pool panel on /trade |
-| Design and demo | The site itself; [docs](https://tokay-terminal.onrender.com/docs) and [status](https://tokay-terminal.onrender.com/status) pages |
+| Are the numbers right, is the risk handled | [/proof](https://tokay.one/proof) (554,540-contract replay), [Threat model](#threat-model), pool panel on /trade |
+| Design and demo | The site itself; [docs](https://tokay.one/docs) and [status](https://tokay.one/status) pages |
 
 ## Why this needs CoinGecko, Hyperliquid and Solana
 
@@ -62,7 +62,7 @@ What building it taught:
 
 ## What you can do
 
-1. Open [/trade](https://tokay-terminal.onrender.com/trade) and connect a wallet set to devnet. Press **Get 1,000 test USDC**.
+1. Open [/trade](https://tokay.one/trade) and connect a wallet set to devnet. Press **Get 1,000 test USDC**.
 2. Pick a stock, call or put, a strike and 1 hour or 1 day. The ticket shows what you pay (also the most you can lose), the most you can win, breakeven, the model's chance of any payout, and a payoff chart.
 3. Press **Buy** and sign. The premium goes into the pool's vault on chain; the pool locks the full maximum payout at the same moment.
 4. At expiry the contract settles on the 30-minute average of the Hyperliquid stock perp, signed two minutes after expiry once the minute data is final. The site settles every expired contract within about five minutes; anyone else can too. If nobody settles within a day, the buyer gets the premium back.
@@ -75,10 +75,10 @@ What building it taught:
 |---|---|
 | Trade desk | Payoff or 48-hour price chart; your open and settled contracts under the desk; delta and hourly time decay on the ticket; quick sizes; a link to any exact contract; a notice when the US market is closed; keyboard shortcuts (C/P, H/D, ←/→, 1–4, Enter, ?); an alert when one of your contracts settles |
 | Header | Four main links, a More menu and a wallet button with your test USDC balance on every page |
-| [/insights](https://tokay-terminal.onrender.com/insights) | On-chain flow for each stock (see below) |
+| [/insights](https://tokay.one/insights) | On-chain flow for each stock (see below) |
 | `/share/<contract>` | A result card for any contract, read from chain, with X and Telegram buttons; links to it preview as the card |
-| [/docs](https://tokay-terminal.onrender.com/docs) | Contract terms, pricing, settlement, risk limits, agents, the HTTP API and every on-chain address |
-| [/status](https://tokay-terminal.onrender.com/status) | Live checks of Solana, the pool vault, the signer's fee balance, the Hyperliquid feed, the CoinGecko API, settlement, agents and insights |
+| [/docs](https://tokay.one/docs) | Contract terms, pricing, settlement, risk limits, agents, the HTTP API and every on-chain address |
+| [/status](https://tokay.one/status) | Live checks of Solana, the pool vault, the signer's fee balance, the Hyperliquid feed, the CoinGecko API, settlement, agents and insights |
 | Wallets | Test USDC shows as **Tokay Test USDC (tUSDC)** with the Tokay logo (Metaplex token metadata, created by the mint authority at boot) |
 | Phone | One menu button for every page; installs as an app from the browser (web app manifest) |
 
@@ -99,7 +99,7 @@ The refused cases were sent with preflight off so they land on chain with the pr
 
 ## Agents
 
-Agents are wallets that buy these options by one written rule, on their own schedule, through the same signed quote a person gets. Nine house agents run by us and labeled House (Bedrock the benchmark; Sprint momentum; Riptide and Undertow contrarian; Meridian, Keel and Northstar value; Halyard puts; Gapwatch weekends), each deciding every 15 to 60 minutes, and any agent a visitor creates on [/agents](https://tokay-terminal.onrender.com/agents): pick stocks, a rule, 1 hour or 1 day, strike distance, size and trades per day. Each run either buys one contract or records why it skipped. The leaderboard reads every result from chain, and a live feed shows every decision, including skips, with explorer links. The pool prices with a markup, so an agent without a real edge should lose a little; the board shows that. Every agent is an experiment the board measures, not a strategy we expect to win.
+Agents are wallets that buy these options by one written rule, on their own schedule, through the same signed quote a person gets. Nine house agents run by us and labeled House (Bedrock the benchmark; Sprint momentum; Riptide and Undertow contrarian; Meridian, Keel and Northstar value; Halyard puts; Gapwatch weekends), each deciding every 15 to 60 minutes, and any agent a visitor creates on [/agents](https://tokay.one/agents): pick stocks, a rule, 1 hour or 1 day, strike distance, size and trades per day. Each run either buys one contract or records why it skipped. The leaderboard reads every result from chain, and a live feed shows every decision, including skips, with explorer links. The pool prices with a markup, so an agent without a real edge should lose a little; the board shows that. Every agent is an experiment the board measures, not a strategy we expect to win.
 
 **Every agent checks its trade against history first.** Before buying, it takes the stock's last 60 days of hourly prices, finds every past hour where its signal fired the same way, and works out what the same contract would have paid after each one. It buys only if that average payout beats the cost by at least 10% over at least 20 past cases; otherwise it skips and the feed says why ([edgeCheck](packages/options/src/agents.ts)). A replay of the last 30 days (2026-11-15 to 2026-12-14), each decision seeing only the data before it and priced with the site's own pricing code, one contract per signal:
 
@@ -119,7 +119,7 @@ On devnet each agent's wallet is derived on the server from the price signer key
 
 ## On-chain insights
 
-[/insights](https://tokay-terminal.onrender.com/insights) has one card per stock, read from CoinGecko's on-chain API for the stock's largest Solana pool: whale trades ($2,500 or more) bought and sold in the last 24 hours with the largest one linked on Solscan, buys against sells, pool liquidity, and where the token trades against the real share. Every number is computed by the server. A card leans call or put only when the flow is clearly one-sided (whale dollars at least 30% one way over two or more trades, or trade counts at least 15% one way over 100 or more trades); the percentage on its button is the pricing model's chance that the at-the-price 1-day contract pays anything, not a forecast, and the button opens that contract on the ticket. A language model writes one or two sentences per card from that card's numbers only; a note is dropped for the plain computed sentence if it quotes a number that is not on the card or uses forecasting words. On-chain flow has not been tested as a trading signal, so no agent trades on it. Code: [apps/web/src/lib/insights.ts](apps/web/src/lib/insights.ts).
+[/insights](https://tokay.one/insights) has one card per stock, read from CoinGecko's on-chain API for the stock's largest Solana pool: whale trades ($2,500 or more) bought and sold in the last 24 hours with the largest one linked on Solscan, buys against sells, pool liquidity, and where the token trades against the real share. Every number is computed by the server. A card leans call or put only when the flow is clearly one-sided (whale dollars at least 30% one way over two or more trades, or trade counts at least 15% one way over 100 or more trades); the percentage on its button is the pricing model's chance that the at-the-price 1-day contract pays anything, not a forecast, and the button opens that contract on the ticket. A language model writes one or two sentences per card from that card's numbers only; a note is dropped for the plain computed sentence if it quotes a number that is not on the card or uses forecasting words. On-chain flow has not been tested as a trading signal, so no agent trades on it. Code: [apps/web/src/lib/insights.ts](apps/web/src/lib/insights.ts).
 
 ## The contract
 

@@ -39,7 +39,7 @@ export async function brandCard(title: string, sub: string) {
           <div style={{ fontSize: 76, fontWeight: 800, letterSpacing: -2, lineHeight: 1.02 }}>{title}</div>
           <div style={{ fontSize: 32, color: "#a6adb8" }}>{sub}</div>
         </div>
-        <div style={{ display: "flex", fontSize: 24, color: "#7d8593" }}>tokay-terminal.onrender.com · Solana devnet · test USDC</div>
+        <div style={{ display: "flex", fontSize: 24, color: "#7d8593" }}>tokay.one · Solana devnet · test USDC</div>
       </div>
     ),
     await opts(),
