@@ -1,0 +1,20 @@
+.dc { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 40px; align-items: start; }
+.dc-toc { position: sticky; top: 84px; display: grid; gap: 2px; font-size: 14px; }
+.dc-toc b { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
+.dc-toc a { color: var(--muted); text-decoration: none; padding: 5px 8px; border-radius: 8px; }
+.dc-toc a:hover { color: var(--ink); background: #eef2f0; }
+.dc-body { max-width: 760px; line-height: 1.65; font-size: 15.5px; }
+.dc-body h1 { font-size: clamp(30px, 4vw, 42px); letter-spacing: -0.03em; margin: 0 0 10px; }
+.dc-lede { font-size: 17px; color: var(--muted); margin: 0 0 8px; }
+.dc-body h2 { font-size: 22px; letter-spacing: -0.015em; margin: 38px 0 10px; scroll-margin-top: 84px; }
+.dc-body ul, .dc-body ol { padding-left: 20px; display: grid; gap: 6px; }
+.dc-body a { color: var(--acc); }
+.dc-body code { font-family: var(--font-mono), monospace; font-size: 0.88em; background: #eef2f0; padding: 1px 5px; border-radius: 5px; }
+.dc-code { background: #0d0f14; color: #e7ecea; border-radius: 12px; padding: 14px 16px; overflow-x: auto; font-size: 13px; line-height: 1.55; }
+.dc-code code { background: none; padding: 0; color: inherit; }
+.dc-table { margin: 8px 0; }
+.dc-table td { vertical-align: top; }
+.dc-mono { font-family: var(--font-mono), monospace; font-size: 13px; word-break: break-all; }
+.dc-faq dt { font-weight: 700; margin-top: 14px; }
+.dc-faq dd { margin: 2px 0 0; color: var(--muted); }
+@media (max-width: 860px) { .dc { grid-template-columns: 1fr; } .dc-toc { position: static; grid-template-columns: repeat(2, 1fr); } }

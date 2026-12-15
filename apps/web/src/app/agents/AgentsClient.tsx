@@ -1,4 +1,5 @@
 "use client";
+import { LoadingFacts } from "@/components/LoadingFacts";
 import { useCallback, useEffect, useState } from "react";
 import { explorer } from "@/components/DevnetWallet";
 import { LiveFeed } from "@/components/LiveFeed";
@@ -55,7 +56,7 @@ export function AgentsClient() {
 
       <section className="op-card">
         <h2>Leaderboard</h2>
-        {!sorted ? <p className="op-muted op-pad">Loading…</p> : (
+        {!sorted ? <div className="op-pad"><LoadingFacts label="Reading every agent's results from chain" /></div> : (
           <div className="op-table-wrap">
             <table className="op-table">
               <thead><tr><th>Agent</th><th className="r">Trades</th><th className="r">Open</th><th className="r">Settled</th><th className="r">Paid</th><th className="r">Got back</th><th className="r">Net</th><th>Last decision</th></tr></thead>

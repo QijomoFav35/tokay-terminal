@@ -180,7 +180,7 @@ export function TradeClient() {
       <h1 className="sr-only">Trade</h1>
       <div className="op-grid">
         <aside className="op-markets" aria-label="Stocks">
-          {markets.length === 0 && <div className="op-muted op-pad">Loading prices…</div>}
+          {markets.length === 0 && <div className="op-pad lf-sk" aria-label="Loading prices">{Array.from({ length: 8 }, (_, k) => <i key={k} style={{ width: "100%", height: 34, borderRadius: 10 }} />)}</div>}
           {markets.map((m) => (
             <button key={m.symbol} className={`op-mkt ${m.symbol === symbol ? "on" : ""}`} onClick={() => { setSymbol(m.symbol); setStrike(null); }} aria-pressed={m.symbol === symbol}>
               <TokenIcon symbol={m.symbol} src={`/logos/${m.symbol}.png`} size={28} />
@@ -215,7 +215,7 @@ export function TradeClient() {
           <div className="op-view" role="group" aria-label="Chart">
             {(["payoff", "price"] as const).map((v) => <button key={v} className={view === v ? "on" : ""} onClick={() => setView(v)} aria-pressed={view === v}>{v === "payoff" ? "Payoff" : "Price, 48 h"}</button>)}
           </div>
-          {!session && <div className="op-session">US stock market closed. The real share isn&apos;t trading; prices follow the stock perps, using volatility measured for this hour of the week.</div>}
+          {!session && <div className="op-session">US stock market closed. The real share isn&apos;t trading; prices follow the stock perps, using volatility measured for this hour on past weekdays or weekends.</div>}
           {chainError && <div className="op-alert">{chainError}</div>}
           {view === "price" ? (chain ? <PriceChart symbol={symbol} spot={chain.spot.usd} /> : <div className="op-chart op-skeleton" />) : contract && chain ? (
             <div className={reloading ? "op-dim" : ""}><PayoffChart side={side} strike={contract.strike} width={contract.width} cost={contract.totalCost} maxPayout={contract.maxPayout} spot={chain.spot.usd} size={size} /></div>

@@ -56,7 +56,7 @@ export default function Landing() {
         <p>
           Tokenized stocks trade around the clock and drift from the share they track.
           {drift && <> Since May, xStocks bought more than 0.5% above the share&apos;s price did <b>{Math.abs(drift.overpriced.avgTokenMinusPerpPct).toFixed(2)}% worse</b> than the share over the next day, and the gap closed <b>{drift.overpriced.shareWherePremiumShrankPct.toFixed(0)}% of the time</b>.</>}
-          {" "}An option settled on the token carries that drift into your payout. Tokay prices and settles on the share: the median of the Hyperliquid stock perp and the perps CoinGecko lists, averaged over the last 30 minutes before expiry.
+          {" "}An option settled on the token carries that drift into your payout. Tokay prices on the share (the median of the Hyperliquid stock perp and the perps CoinGecko lists) and settles on the Hyperliquid stock perp, averaged minute by minute over the last 30 minutes before expiry.
         </p>
       </section>
 

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { TokenIcon } from "@/components/TokenIcon";
+import { LoadingFacts, SkeletonCards } from "@/components/LoadingFacts";
 
 interface Card {
   symbol: string; underlying: string; name: string;
@@ -30,7 +31,7 @@ export function InsightsClient() {
         <h1>On-chain insights</h1>
         <p>What is happening to each stock&apos;s token on Solana right now: whale trades, buying against selling, and where the token trades against the real share. Read from CoinGecko&apos;s on-chain data, refreshed every 10 minutes. A card leans call or put only when the flow is clearly one-sided; that is a description of the flow, not a forecast.</p>
       </section>
-      {!d && !err && <div className="op-muted">Reading the chain…</div>}
+      {!d && !err && <LoadingFacts label="Pulling whale trades and pool flow for 11 stocks"><SkeletonCards /></LoadingFacts>}
       {err && !d && <div className="op-alert">On-chain data is unavailable right now. Try again in a minute.</div>}
       {d && (
         <div className="in-grid">

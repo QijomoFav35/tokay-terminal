@@ -1,0 +1,29 @@
+/* Wallet picker in the site's light style: one card, rounded wallet rows with their icons,
+   "Detected" as a small badge, a plain close button. Overrides the adapter's dark default. */
+body .wallet-adapter-modal-overlay { background: rgba(13, 15, 20, 0.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+body .wallet-adapter-modal-container { margin: 3rem 16px; }
+body .wallet-adapter-modal-wrapper {
+  background: #fff; color: #13201d; max-width: 400px; border-radius: 20px; border: 1px solid #e3e8e4;
+  box-shadow: 0 24px 60px rgba(13, 15, 20, 0.22); font-family: var(--font-body), system-ui, sans-serif; padding: 8px 8px 12px;
+}
+body .wallet-adapter-modal-title { color: #13201d; font-size: 19px; font-weight: 700; line-height: 1.3; padding: 28px 28px 18px; letter-spacing: -0.01em; }
+body .wallet-adapter-modal-button-close { background: #f1f4f3; top: 16px; right: 16px; padding: 10px; }
+body .wallet-adapter-modal-button-close svg { fill: #5d6b67; }
+body .wallet-adapter-modal-button-close:hover svg { fill: #13201d; }
+body .wallet-adapter-modal-list { margin: 0 0 4px; padding: 0 12px; display: grid; gap: 6px; }
+body .wallet-adapter-modal-list li { list-style: none; }
+body .wallet-adapter-modal-list .wallet-adapter-button {
+  width: 100%; height: 56px; padding: 0 14px; border-radius: 14px; border: 1px solid #e3e8e4; background: #fff;
+  color: #13201d; font-family: inherit; font-size: 15.5px; font-weight: 650; gap: 12px;
+}
+body .wallet-adapter-modal-list .wallet-adapter-button:not([disabled]):hover { background: #f6f4fe; border-color: #7c3aed; }
+body .wallet-adapter-modal-list .wallet-adapter-button-start-icon,
+body .wallet-adapter-modal-list .wallet-adapter-button-start-icon img { width: 32px; height: 32px; border-radius: 9px; margin-right: 0; }
+body .wallet-adapter-modal-list .wallet-adapter-button span {
+  opacity: 1; font-size: 12px; font-weight: 700; color: #0f8a5f; background: #e3f4ec; padding: 3px 8px; border-radius: 999px;
+}
+body .wallet-adapter-modal-list-more { color: #5d6b67; font-family: inherit; font-size: 14px; font-weight: 600; padding: 12px 24px; }
+body .wallet-adapter-modal-list-more svg { fill: #5d6b67; }
+body .wallet-adapter-modal-middle { padding: 0 28px 20px; color: #5d6b67; }
+body .wallet-adapter-modal-middle h1 { color: #13201d; font-size: 17px; }
+body .wallet-adapter-modal-middle-button { background: #0d0f14; color: #fff; border-radius: 12px; font-family: inherit; font-weight: 700; }

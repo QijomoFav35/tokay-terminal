@@ -11,7 +11,7 @@ const NAV: Item[] = [
   { href: "/agents", label: "Agents" },
   { href: "/portfolio", label: "Positions", short: "Yours" },
   { href: "/proof", label: "Proof" },
-  { href: "https://github.com/QijomoFav35/tokay-terminal", label: "Code", external: true },
+  { href: "/docs", label: "Docs" },
 ];
 
 function isActive(href: string, path: string) {

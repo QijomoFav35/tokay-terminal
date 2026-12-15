@@ -145,9 +145,30 @@ function ruleText(c: Insight): string {
   return parts.join(" ");
 }
 
-/** All cards, rebuilt at most every 10 minutes. */
-export function insights() {
-  return cached("insights", 600, async () => {
+type Result = { at: number; whaleUsd: number; notes: { tried: number; failed: number; rejected: number }; cards: Insight[] };
+let last: Result | null = null;
+let building: Promise<Result> | null = null;
+
+/** All cards. Returns the last build at once and rebuilds in the background once it is 10 minutes old. */
+export async function insights(): Promise<Result> {
+  const stale = !last || Date.now() / 1000 - last.at > 600;
+  if (stale && !building) building = build().then((r) => (last = r)).finally(() => { building = null; });
+  if (last) return last;
+  return building!;
+}
+
+/** Builds once at boot and every 10 minutes, so no visitor waits for the chain. */
+export function startInsights() {
+  const g = globalThis as unknown as { __tokayInsights?: boolean };
+  if (g.__tokayInsights) return;
+  g.__tokayInsights = true;
+  const run = () => insights().catch((e) => console.error("[insights]", e instanceof Error ? e.message : e));
+  setTimeout(run, 5_000);
+  setInterval(run, 600_000);
+}
+
+function build(): Promise<Result> {
+  return (async () => {
     const cards: Insight[] = [];
     for (const u of UNDERLYINGS) cards.push(await one(u).catch(() => ({ ...u, pool: null, flow: { buys24h: 0, sells24h: 0, buys1h: 0, sells1h: 0, traders24h: null }, whales: { buys: 0, sells: 0, buyUsd: 0, sellUsd: 0, largest: null }, tokenUsd: null, shareUsd: null, premiumPct: null, lean: null, leanWhy: "Data unavailable right now.", contract: null, meaning: "", writtenBy: "rule" as const })));
     const notes = await explain(cards);
@@ -155,5 +176,5 @@ export function insights() {
     const activity = (c: Insight) => c.whales.buyUsd + c.whales.sellUsd + (c.pool?.volume24hUsd ?? 0) / 10;
     cards.sort((a, b) => activity(b) - activity(a));
     return { at: Math.floor(Date.now() / 1000), whaleUsd: WHALE_USD, notes: { tried: notesStatus.tried, failed: notesStatus.errors.length, rejected: notesStatus.rejected.length }, cards };
-  });
+  })();
 }

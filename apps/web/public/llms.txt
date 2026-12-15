@@ -1,6 +1,6 @@
 # Tokay
 
-> Options on 11 US stocks (NVIDIA, Tesla, Apple, Amazon, Meta, Alphabet, AMD, Coinbase, Robinhood, Circle, Strategy), 24/7 on Solana devnet, paid in test USDC. A buyer's most possible loss is the premium. Every contract settles on the real share price (Hyperliquid stock perps and CoinGecko-listed perps), never on the tokenized stock.
+> Options on 11 US stocks (NVIDIA, Tesla, Apple, Amazon, Meta, Alphabet, AMD, Coinbase, Robinhood, Circle, Strategy), 24/7 on Solana devnet, paid in test USDC. A buyer's most possible loss is the premium. Prices follow the real share (Hyperliquid stock perps and CoinGecko-listed perps) and every contract settles on the Hyperliquid stock perp, never on the tokenized stock.
 
 Entry for the Long Tail CoinGecko API Hackathon, Trading & Financial Markets track. Devnet only; test tokens have no value.
 
@@ -10,7 +10,9 @@ Entry for the Long Tail CoinGecko API Hackathon, Trading & Financial Markets tra
 - [Trade](https://tokay-terminal.onrender.com/trade): the ticket. Connect a devnet wallet, get 1,000 test USDC, buy a capped call or put, 1 hour or 1 day
 - [Agents](https://tokay-terminal.onrender.com/agents): nine house agents and visitor-made agents trading by written rules; live feed and leaderboard from chain
 - [Positions](https://tokay-terminal.onrender.com/portfolio): every position, read from chain
-- [How it's tested](https://tokay-terminal.onrender.com/proof): the pricing replay, calibration, pool results and what was cut
+- [Insights](https://tokay-terminal.onrender.com/insights): on-chain flow for each stock from CoinGecko, with a link to the matching contract
+- [Proof](https://tokay-terminal.onrender.com/proof): the pricing replay, calibration, pool results and what was cut
+- [Docs](https://tokay-terminal.onrender.com/docs): how it works, contract terms, risk limits and the HTTP API
 
 ## Contract
 

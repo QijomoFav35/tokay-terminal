@@ -1,4 +1,5 @@
 "use client";
+import { LoadingFacts } from "@/components/LoadingFacts";
 import { useEffect, useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
@@ -71,12 +72,12 @@ export function PortfolioClient() {
       </section>
       <section className="op-card">
         <h2>Yours</h2>
-        {!connected ? <p className="op-pad"><button className="op-buy" style={{ maxWidth: 280 }} onClick={() => setVisible(true)}>Connect a devnet wallet</button></p> : mine === null ? <p className="op-muted op-pad">Loading…</p> : <Table rows={mine} />}
+        {!connected ? <p className="op-pad"><button className="op-buy" style={{ maxWidth: 280 }} onClick={() => setVisible(true)}>Connect a devnet wallet</button></p> : mine === null ? <div className="op-pad"><LoadingFacts label="Reading your contracts from chain" /></div> : <Table rows={mine} />}
       </section>
       <section className="op-card">
         <h2>Everyone&apos;s latest</h2>
         {all && <p className="op-muted op-small op-pad-x">{all.total} positions opened. Of the {settled.length} settled shown here, buyers paid {usd(paidIn)} and were paid {usd(paidOut)}.</p>}
-        {all ? <Table rows={all.positions} showBuyer /> : <p className="op-muted op-pad">Loading…</p>}
+        {all ? <Table rows={all.positions} showBuyer /> : <div className="op-pad"><LoadingFacts label="Reading the latest contracts from chain" /></div>}
       </section>
     </div>
   );
