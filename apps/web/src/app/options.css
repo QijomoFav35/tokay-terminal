@@ -14,7 +14,7 @@
 .op-markets { padding: 6px; display: grid; gap: 2px; max-height: 640px; overflow: auto; }
 .op-mkt { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 11px; text-align: left; background: none; border: 0; cursor: pointer; color: var(--ink); }
 .op-mkt:hover { background: #f1f4f3; }
-.op-mkt.on { background: #e8f3ef; }
+.op-mkt.on { background: #f3eefe; }
 .op-mkt-name { display: grid; line-height: 1.2; min-width: 0; }
 .op-mkt-name b { font-size: 14px; }
 .op-mkt-name small { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -267,3 +267,6 @@
 .op-pool-nums svg { grid-row: span 2; width: 30px; height: 30px; padding: 6px; border-radius: 9px; background: #f3eefe; color: #7c3aed; }
 .in-stats dt { display: inline-flex; align-items: center; gap: 5px; }
 .in-stats dt svg { width: 13px; height: 13px; color: #7c3aed; }
+.op-stat { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; }
+.op-stat svg { grid-row: span 2; width: 38px; height: 38px; padding: 9px; border-radius: 11px; background: #f3eefe; color: #7c3aed; }
+.op-h-ic { width: 18px; height: 18px; color: #7c3aed; vertical-align: -3px; margin-right: 8px; }
