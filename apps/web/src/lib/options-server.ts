@@ -199,6 +199,15 @@ async function faucetOnce(key: Keypair, owner: PublicKey) {
 
 // ---------------- positions and settlement ----------------
 
+/** One position by its account address, or null if it is not a Tokay position. */
+export async function onePosition(address: string): Promise<PositionAccount | null> {
+  let key: PublicKey;
+  try { key = new PublicKey(address); } catch { return null; }
+  const a = await connection().getAccountInfo(key);
+  if (!a || !a.owner.equals(OPTIONS_PROGRAM_ID) || a.data.length !== POSITION_SIZE) return null;
+  return decodePosition(key, a.data as Buffer);
+}
+
 export async function positions(buyer?: string): Promise<PositionAccount[]> {
   const filters: ({ dataSize: number } | { memcmp: { offset: number; bytes: string } })[] = [{ dataSize: POSITION_SIZE }];
   if (buyer) filters.push({ memcmp: { offset: 8 + 32, bytes: new PublicKey(buyer).toBase58() } });

@@ -37,7 +37,7 @@ export function MyPositions({ refreshKey }: { refreshKey: number }) {
                   <td className="r tabular-nums">{usd(p.costUsdc)}</td>
                   <td className="r tabular-nums">{usd(p.maxPayoutUsdc)}</td>
                   <td>{p.status === "open" ? <span className="op-muted">open</span> : <span className={p.payoutUsdc > p.costUsdc ? "pos" : "neg"}>{p.status === "refunded" ? "refunded" : `paid ${usd(p.payoutUsdc)}`}</span>}</td>
-                  <td><a className="underline" href={explorer(p.address, "address")} target="_blank" rel="noreferrer">chain</a></td>
+                  <td><Link className="underline" href={`/share/${p.address}`}>share</Link> · <a className="underline" href={explorer(p.address, "address")} target="_blank" rel="noreferrer">chain</a></td>
                 </tr>
               ))}
             </tbody>

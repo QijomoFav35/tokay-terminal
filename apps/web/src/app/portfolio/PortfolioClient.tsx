@@ -35,7 +35,7 @@ function Table({ rows, showBuyer }: { rows: Pos[]; showBuyer?: boolean }) {
                   {p.status === "refunded" && <span className="op-chip">Refunded {usd(p.payoutUsdc)}</span>}
                 </td>
                 {showBuyer && <td className="op-muted">{p.buyer.slice(0, 4)}…{p.buyer.slice(-4)}</td>}
-                <td><a href={explorer(p.address, "address")} target="_blank" rel="noreferrer">On chain</a></td>
+                <td><a href={`/share/${p.address}`}>Share</a> · <a href={explorer(p.address, "address")} target="_blank" rel="noreferrer">On chain</a></td>
               </tr>
             );
           })}

@@ -229,3 +229,13 @@
 }
 @keyframes lf-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @keyframes lf-shine { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+.st-banner { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-radius: 14px; font-weight: 700; border: 1px solid var(--line); background: #fff; }
+.st-banner.st-ok { background: #eef8f3; border-color: #cfe9dc; }
+.st-banner.st-warn { background: #fdf4e3; border-color: #f2dcae; }
+.st-banner.st-down { background: #fcf0f1; border-color: #f3cdd2; }
+.st-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--long); flex: none; }
+.st-warn .st-dot, .st-dot.st-warn { background: #d08a12; }
+.st-down .st-dot, .st-dot.st-down { background: var(--short); }
+.st-row { display: grid; grid-template-columns: 10px 190px 1fr auto; gap: 12px; align-items: center; padding: 13px 18px; border-top: 1px solid var(--line); font-size: 14.5px; }
+.st-row:first-child { border-top: 0; }
+@media (max-width: 640px) { .st-row { grid-template-columns: 10px 1fr; } .st-row > :nth-child(3), .st-row > :nth-child(4) { grid-column: 2; } }
