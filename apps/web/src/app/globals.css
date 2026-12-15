@@ -228,3 +228,7 @@ main [class*="border-2"] { border-width: 1px !important; border-color: var(--lin
 .tr-card dt { color: var(--muted); font-size: 14px; } .tr-card dd { margin: 0; text-align: right; font-weight: 600; }
 .tr-verdict { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-weight: 600; font-size: 14px; }
 @media (max-width: 640px) { .tk-nav a[href="/enter"], .tk-nav a[href^="https://github.com"] { display: none; } }
+.tk-devnet { flex: none; display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; background: #fdf4e7; color: #8a4b12; font-weight: 650; font-size: 13px; }
+@media (max-width: 640px) { .tk-nav a[href^="http"], .tk-devnet { display: none; } .tk-nav { overflow: visible; } }
+.tk-short { display: none; }
+@media (max-width: 640px) { .tk-long { display: none; } .tk-short { display: inline; } }

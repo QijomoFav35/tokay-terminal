@@ -1,0 +1,226 @@
+"use client";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useConnection, useWallet } from "@solana/wallet-adapter-react";
+import { useWalletModal } from "@solana/wallet-adapter-react-ui";
+import { PublicKey, Transaction } from "@solana/web3.js";
+import { Buffer } from "buffer";
+import { ata, buyIx, createAtaIx, ed25519Ix } from "@tokay/options/chain";
+import { PayoffChart } from "@/components/PayoffChart";
+import { TokenIcon } from "@/components/TokenIcon";
+import { explorer } from "@/components/DevnetWallet";
+
+type Side = "call" | "put";
+type Expiry = "1h" | "1d";
+interface Market { symbol: string; name: string; underlying: string; spot: { usd: number; sources: { venue: string; usd: number }[] } | null }
+interface Contract {
+  side: Side; strike: number; width: number; expiryKind: Expiry; expiry: number; size: number; spot: number; vol: number;
+  quotedVol: number; premium: number; fee: number; totalCost: number; maxPayout: number; breakeven: number; probItm: number; error?: string;
+}
+interface Chain { symbol: string; spot: { usd: number; sources: { venue: string; usd: number }[] }; strikes: number[]; contracts: Contract[] }
+
+const usd = (v: number, dp = 2) => `$${v.toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp })}`;
+const MINT = new PublicKey("2Hr3RiBMnEpbQQWxJFEkTxoF3jSLda6bYHBhyYHMFm3V");
+
+function untilText(t: number, now: number) {
+  const s = Math.max(0, t - now);
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+  return h ? `${h}h ${m}m` : `${m}m`;
+}
+
+export function TradeClient() {
+  const { connection } = useConnection();
+  const { publicKey, signTransaction, connected } = useWallet();
+  const { setVisible } = useWalletModal();
+  const [markets, setMarkets] = useState<Market[]>([]);
+  const [symbol, setSymbol] = useState("NVDAx");
+  const [side, setSide] = useState<Side>("call");
+  const [expiry, setExpiry] = useState<Expiry>("1d");
+  const [size, setSize] = useState(1);
+  const [strike, setStrike] = useState<number | null>(null);
+  const [chain, setChain] = useState<Chain | null>(null);
+  const [chainError, setChainError] = useState<string | null>(null);
+  const [balance, setBalance] = useState<number | null>(null);
+  const [busy, setBusy] = useState<null | "faucet" | "buy">(null);
+  const [notice, setNotice] = useState<{ kind: "ok" | "err"; text: string; tx?: string } | null>(null);
+  const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
+
+  useEffect(() => { const t = setInterval(() => setNow(Math.floor(Date.now() / 1000)), 15_000); return () => clearInterval(t); }, []);
+
+  useEffect(() => {
+    fetch("/api/options/markets").then((r) => r.json()).then((j) => setMarkets(j.markets ?? [])).catch(() => {});
+  }, []);
+
+  const loadChain = useCallback(() => {
+    fetch(`/api/options/chain?symbol=${symbol}&size=${size}`).then(async (r) => {
+      const j = await r.json();
+      if (!r.ok) { setChainError(j.error ?? "Prices are unavailable right now."); return; }
+      setChainError(null);
+      setChain(j);
+      setStrike((k) => (k !== null && j.strikes.includes(k) ? k : j.strikes[Math.floor(j.strikes.length / 2)]));
+    }).catch(() => setChainError("Prices are unavailable right now."));
+  }, [symbol, size]);
+
+  useEffect(() => { setChain(null); loadChain(); const t = setInterval(loadChain, 20_000); return () => clearInterval(t); }, [loadChain]);
+
+  const loadBalance = useCallback(async () => {
+    if (!publicKey) { setBalance(null); return; }
+    const b = await connection.getTokenAccountBalance(ata(publicKey, MINT)).catch(() => null);
+    setBalance(b ? Number(b.value.uiAmount ?? 0) : 0);
+  }, [publicKey, connection]);
+  useEffect(() => { loadBalance(); }, [loadBalance]);
+
+  const contract = useMemo(
+    () => chain?.contracts.find((c) => !c.error && c.side === side && c.expiryKind === expiry && c.strike === strike) ?? null,
+    [chain, side, expiry, strike],
+  );
+  const market = markets.find((m) => m.symbol === symbol);
+
+  async function getTestUsdc() {
+    if (!publicKey) return setVisible(true);
+    setBusy("faucet"); setNotice(null);
+    try {
+      const r = await fetch("/api/options/faucet", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wallet: publicKey.toBase58() }) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error);
+      setNotice({ kind: "ok", text: `${j.usdc.toLocaleString()} test USDC sent to your wallet.`, tx: j.signature });
+      await loadBalance();
+    } catch (e) { setNotice({ kind: "err", text: e instanceof Error ? e.message : "The faucet is unavailable." }); }
+    finally { setBusy(null); }
+  }
+
+  async function buy() {
+    if (!publicKey || !signTransaction) return setVisible(true);
+    if (!contract) return;
+    setBusy("buy"); setNotice(null);
+    try {
+      const r = await fetch("/api/options/quote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ symbol, side, strike, expiry, size, buyer: publicKey.toBase58() }) });
+      const q = await r.json();
+      if (!r.ok) throw new Error(q.error);
+      const signed = { message: Buffer.from(q.signed.message, "base64"), signature: Buffer.from(q.signed.signature, "base64"), signer: Buffer.from(q.signed.signer, "base64") };
+      const tx = new Transaction().add(createAtaIx(publicKey, publicKey, MINT), ed25519Ix(signed), buyIx({ buyer: publicKey, buyerToken: ata(publicKey, MINT), quoteId: BigInt(q.quoteId) }));
+      const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash();
+      tx.feePayer = publicKey; tx.recentBlockhash = blockhash;
+      const signedTx = await signTransaction(tx);
+      const sig = await connection.sendRawTransaction(signedTx.serialize());
+      await connection.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
+      setNotice({ kind: "ok", text: `Bought ${size} ${symbol.replace(/x$/, "")} ${side}${size > 1 ? "s" : ""}. It settles ${new Date(q.quote.expiry * 1000).toUTCString().replace(":00 GMT", " UTC")}.`, tx: sig });
+      await loadBalance();
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      setNotice({ kind: "err", text: /insufficient|0x1\b/i.test(msg) ? "Not enough test USDC or devnet SOL. Get test USDC first." : /rejected|declined/i.test(msg) ? "You declined in your wallet. Nothing was sent." : msg.slice(0, 220) });
+    } finally { setBusy(null); }
+  }
+
+  const cantAfford = contract && balance !== null && balance < contract.totalCost;
+
+  return (
+    <div className="op-wrap">
+      <section className="op-hero">
+        <h1>Options on the real share price, 24/7.</h1>
+        <p>
+          Buy a call or a put on NVIDIA, Tesla and nine more. The most you can lose is what you pay, shown before you sign.
+          Every contract settles on the price of the stock itself, never on the token, because tokens drift from it.
+          Solana devnet, test USDC.
+        </p>
+      </section>
+
+      <div className="op-grid">
+        <aside className="op-markets" aria-label="Stocks">
+          {markets.length === 0 && <div className="op-muted op-pad">Loading prices…</div>}
+          {markets.map((m) => (
+            <button key={m.symbol} className={`op-mkt ${m.symbol === symbol ? "on" : ""}`} onClick={() => { setSymbol(m.symbol); setStrike(null); }} aria-pressed={m.symbol === symbol}>
+              <TokenIcon symbol={m.symbol} src={`/logos/${m.symbol}.png`} size={28} />
+              <span className="op-mkt-name"><b>{m.underlying}</b><small>{m.name}</small></span>
+              <span className="op-mkt-px tabular-nums">{m.spot ? usd(m.spot.usd) : "–"}</span>
+            </button>
+          ))}
+        </aside>
+
+        <section className="op-main">
+          <div className="op-head">
+            <div>
+              <div className="op-title">{market?.name ?? symbol} <span className="op-muted">{market?.underlying}</span></div>
+              <div className="op-muted op-small">
+                Real-share price {chain ? <b className="tabular-nums">{usd(chain.spot.usd)}</b> : "…"} from {chain?.spot.sources.map((s) => s.venue).join(" and ") ?? "…"}
+              </div>
+            </div>
+            <div className="op-seg" role="group" aria-label="Expiry">
+              {(["1h", "1d"] as Expiry[]).map((e) => (
+                <button key={e} className={expiry === e ? "on" : ""} onClick={() => setExpiry(e)} aria-pressed={expiry === e}>{e === "1h" ? "1 hour" : "1 day"}</button>
+              ))}
+            </div>
+          </div>
+
+          {chainError && <div className="op-alert">{chainError}</div>}
+          {contract && chain ? (
+            <PayoffChart side={side} strike={contract.strike} width={contract.width} cost={contract.totalCost} maxPayout={contract.maxPayout} spot={chain.spot.usd} size={size} />
+          ) : !chainError && <div className="op-chart op-skeleton" />}
+
+          <div className="op-strikes" role="group" aria-label="Strike">
+            <span className="op-muted op-small">Strike</span>
+            {chain?.strikes.map((k) => (
+              <button key={k} className={strike === k ? "on" : ""} onClick={() => setStrike(k)} aria-pressed={strike === k}>
+                {k}
+                <small>{Math.abs(k / chain.spot.usd - 1) < 0.0025 ? "at price" : `${k > chain.spot.usd ? "+" : "−"}${Math.abs((k / chain.spot.usd - 1) * 100).toFixed(1)}%`}</small>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="op-ticket" aria-label="Order">
+          <div className="op-seg op-seg-wide" role="group" aria-label="Call or put">
+            <button className={side === "call" ? "on call" : ""} onClick={() => setSide("call")} aria-pressed={side === "call"}>Call: pays if it rises</button>
+            <button className={side === "put" ? "on put" : ""} onClick={() => setSide("put")} aria-pressed={side === "put"}>Put: pays if it falls</button>
+          </div>
+
+          <label className="op-size">
+            <span>Contracts <small className="op-muted">(1 = one share)</small></span>
+            <span className="op-stepper">
+              <button onClick={() => setSize((s) => Math.max(1, s - 1))} aria-label="One fewer">−</button>
+              <input value={size} inputMode="numeric" onChange={(e) => setSize(Math.min(50, Math.max(1, Number(e.target.value.replace(/\D/g, "")) || 1)))} aria-label="Contracts" />
+              <button onClick={() => setSize((s) => Math.min(50, s + 1))} aria-label="One more">+</button>
+            </span>
+          </label>
+
+          {contract ? (
+            <dl className="op-facts">
+              <div className="op-fact-lead"><dt>You pay, and the most you can lose</dt><dd className="tabular-nums">{usd(contract.totalCost)}</dd></div>
+              <div><dt>Most you can win</dt><dd className="tabular-nums pos">{usd(contract.maxPayout - contract.totalCost)}</dd></div>
+              <div><dt>Breakeven at expiry</dt><dd className="tabular-nums">{usd(contract.breakeven)}</dd></div>
+              <div><dt>Model chance it pays anything</dt><dd className="tabular-nums">{Math.round(contract.probItm * 100)}%</dd></div>
+              <div><dt>Full payout if it settles {side === "call" ? "at or above" : "at or below"}</dt><dd className="tabular-nums">{usd(side === "call" ? contract.strike + contract.width : contract.strike - contract.width)}</dd></div>
+              <div><dt>Settles</dt><dd>{new Date(contract.expiry * 1000).toUTCString().slice(5, 22)} UTC, in {untilText(contract.expiry, now)}</dd></div>
+            </dl>
+          ) : <div className="op-facts op-skeleton" style={{ height: 210 }} />}
+
+          {!connected ? (
+            <button className="op-buy" onClick={() => setVisible(true)}>Connect a devnet wallet</button>
+          ) : cantAfford || balance === 0 ? (
+            <button className="op-buy" onClick={getTestUsdc} disabled={busy !== null}>{busy === "faucet" ? "Sending…" : "Get 1,000 test USDC"}</button>
+          ) : (
+            <button className={`op-buy ${side}`} onClick={buy} disabled={!contract || busy !== null}>
+              {busy === "buy" ? "Confirm in your wallet…" : contract ? `Buy for ${usd(contract.totalCost)}` : "Pick a strike"}
+            </button>
+          )}
+          {connected && (
+            <div className="op-wallet op-small op-muted">
+              Wallet {publicKey?.toBase58().slice(0, 4)}…{publicKey?.toBase58().slice(-4)} · {balance === null ? "…" : `${balance.toLocaleString("en-US", { maximumFractionDigits: 2 })} test USDC`}
+              {balance !== null && balance > 0 && <> · <button className="op-link" onClick={getTestUsdc} disabled={busy !== null}>get more</button></>}
+            </div>
+          )}
+          {notice && (
+            <div className={`op-notice ${notice.kind}`} role="status">
+              {notice.text} {notice.tx && <a href={explorer(notice.tx)} target="_blank" rel="noreferrer">View transaction</a>}
+              {notice.kind === "ok" && notice.tx && notice.text.startsWith("Bought") && <> · <Link href="/portfolio">Your positions</Link></>}
+            </div>
+          )}
+          <p className="op-fine">
+            The price uses this stock&apos;s volatility for each hour until expiry, plus a markup that keeps the pool solvent; the chance shown leaves the markup out.{" "}
+            <Link href="/proof">How we tested it</Link>. Set your wallet to devnet. Test tokens have no value.
+          </p>
+        </section>
+      </div>
+    </div>
+  );
+}

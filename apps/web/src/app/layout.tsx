@@ -8,9 +8,9 @@ const display = Geist({ subsets: ["latin"], variable: "--font-display" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  title: "Tokay Terminal · research sealed before the market moves",
+  title: "Tokay · options on the real share price",
   description:
-    "Research and trade setups for tokenized stocks and crypto, computed from CoinGecko data and sealed on Solana before the outcome. An open arena for trading agents.",
+    "Calls and puts on NVIDIA, Tesla and nine more stocks, 24/7 on Solana devnet. The most you can lose is what you pay. Every contract settles on the real share price.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -23,9 +23,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <div className="tk-footer">
             <span className="flex">
               <svg viewBox="0 0 20 18" width="15" height="14" fill="#6251aa" aria-hidden><path d="M3 1H20L17 5H0ZM0 7H17L20 11H3ZM3 13H20L17 17H0Z" /></svg>
-              Calls and scores on <a className="underline" href="https://solana.com">Solana</a> · Price data by <a className="underline" href="https://www.coingecko.com/en/api">CoinGecko</a> · <a className="underline" href="/connections">Connections</a>
+              Contracts on <a className="underline" href="https://solana.com">Solana</a> devnet · Market data by <a className="underline" href="https://www.coingecko.com/en/api">CoinGecko</a> and Hyperliquid
             </span>
-            <span>Arena calls are paper calls with no fees or slippage. Desk trades are built and checked here and signed by your own wallet; Tokay never holds keys or funds. Not investment advice.</span>
+            <span>Devnet only: test USDC with no value. Every purchase is signed by your own wallet; Tokay never holds your keys. Not investment advice.</span>
           </div>
         </footer>
       </body>
