@@ -2,9 +2,47 @@
 
 **Options on NVIDIA, Tesla and nine more stocks, 24/7 on Solana. The most you can lose is what you pay. Every contract settles on the real share price, never on the token.**
 
-Live: https://tokay-terminal.onrender.com (Solana devnet, test USDC; the site hands you 1,000 test USDC)
+> **Try it in a minute:** open https://tokay-terminal.onrender.com, connect a wallet set to Solana devnet, press **Get 1,000 test USDC**, buy a 1-day call. No sign-up; test tokens only.
+> **Check the numbers:** [How it's tested](https://tokay-terminal.onrender.com/proof) · [every position on chain](https://tokay-terminal.onrender.com/portfolio) · [demo cases below](#demo-cases-real-runs-on-devnet)
+
+![The trade ticket: stocks, payoff chart, and what you pay, can win and break even at](docs/screenshots/trade.png)
 
 Tokenized stocks trade around the clock on Solana, and they drift from the share they track. Since May 20, 2026, xStocks bought more than 0.5% above the perp that tracks their share did 0.90% worse than the share over the next day, and the gap shrank 88% of the time ([study](proofs/backtest/fair-value.json)). An option settled on the token would carry that drift into its payout. Tokay settles on the share.
+
+## Why this needs CoinGecko, Hyperliquid and Solana
+
+| Piece | What Tokay uses it for |
+|---|---|
+| CoinGecko `/derivatives` | A second, independent price for the share; quotes stop when it and Hyperliquid disagree by more than 1% |
+| CoinGecko hourly OHLC | Seven months of xStock prices: the study showing tokens drift from the share, the reason contracts settle on the share |
+| Hyperliquid stock perps | The share's price around the clock, including nights and weekends when the exchange is closed, and its minute history for the settlement average |
+| Solana program | Holds the premiums, locks every maximum payout, checks every signed quote and price, and pays out without anyone's permission |
+| Solana Ed25519 precompile | Lets the program verify the price signer's signature on the quote inside the same transaction |
+
+What building it taught:
+
+- **Test the odds, not only the profit.** The first model kept the pool profitable while telling buyers the wrong chance of payout by 7 points. Only a calibration check caught it.
+- **Cut what fails on unseen months.** 1-week contracts looked profitable in the tuning months and lost money after. They are not listed.
+
+## What happens to a trade
+
+```
+ browser                     Tokay server                         Solana devnet (options program)
+ ───────                     ────────────                         ───────────────────────────────
+ pick stock, side, strike ─► spot = median(Hyperliquid perp,
+ expiry, size                CoinGecko-listed perps)
+                             vol  = hour-of-week, 60 days
+                             price capped spread + markup
+                             sign quote (buyer, cost, max payout,
+ ◄── signed quote ────────── expiry, quote id, valid 30 s)
+ wallet signs one tx:  ───────────────────────────────────────►  Ed25519 check: right signer, right pool,
+   [Ed25519 quote] [buy]                                          this buyer, not expired, id unused
+                                                                  premium -> vault, lock max payout,
+                                                                  limits: 50% / 15% stock / 2% contract
+                             every 5 min: expired positions ─►   settle: signed price timed at expiry
+                             30-min average of the perp, signed   pays buyer's own token account
+                                                                  no price in 24 h -> refund_unsettled
+```
 
 ## What you can do
 
@@ -13,6 +51,21 @@ Tokenized stocks trade around the clock on Solana, and they drift from the share
 3. Press **Buy** and sign. The premium goes into the pool's vault on chain; the pool locks the full maximum payout at the same moment.
 4. At expiry the contract settles on the 30-minute average of the real share price. The site settles every expired contract within about five minutes; anyone else can too. If nobody settles within a day, the buyer gets the premium back.
 5. **Positions** reads every contract from chain. **How it's tested** shows the replay behind the prices.
+
+## Demo cases (real runs on devnet)
+
+| Case | What happened | Transaction |
+|---|---|---|
+| Faucet | A fresh wallet received 1,000 test USDC | [view](https://explorer.solana.com/tx/4w1yNUFyhfdwc2hLcMVdyKjH1H7av8XTHWtBXJ6ZphqgFJdMChaDZKUjzGiew1bnkfWKbTzw5mgUwNh1QHXVS1rD?cluster=devnet) |
+| Faucet, second ask | Refused: one drop per wallet per 24 hours | (refused by the server, no transaction) |
+| Buy | 2 TSLA $372 calls, 1 hour, cost $0.05, max payout $74.40 | [view](https://explorer.solana.com/tx/3X4N9MRsKSG1rSrvnAAybzsDhiR6yHACVG4DvjwMjGQjB5UH8SqiagwpV7t3Ni13cf2LgoMnVJ82ZQwMFiTRvqJj?cluster=devnet) |
+| Automatic settle | The site settled it at expiry on the 30-minute average, $364.47: below the strike, paid $0 | [view](https://explorer.solana.com/tx/3HKxqzp6k1n5oFsDvukt8SF6BRAP6YfbPrn3hEz7RDWcryrQhJcLKAK95SnTeN3f6DGa4qrWaZwC6cifeS1Y87wn?cluster=devnet) |
+| Buy and settle by another wallet | 5 NVDA calls bought, then settled by a different wallet on the live perp price; buyer's balance moved by exactly the premium | [buy](https://explorer.solana.com/tx/3KFwqDiRZfGDiMxTJwsNfvdc6c9SuoVs8hqE3FguwgizkZSUc1FXX9tR7X2otZgqcFAZxgmXTtNJKhXJupt16dCK?cluster=devnet) · [settle](https://explorer.solana.com/tx/JNr3wNTNR8NBGk9e3dLEgAKFNQFH3scnzBtGqoWungbNTzQNnazHBgskP79HG7717tkPKw99MzqhtCFT9Yc3JHd?cluster=devnet) |
+| Forged quote | Signed by a stranger's key: refused, `WrongSigner` | [view](https://explorer.solana.com/tx/4xaQ3srRpbJoQGmvJAV1p8VhZ2Rct2kWryAb9tEU6JUCvnuNfkGd77VQT3c6ZJCqArGdLr4rUGivZSruyEXVXXQp?cluster=devnet) |
+| Quote for another wallet | A real quote, used by the wrong wallet: refused, `WrongBuyer` | [view](https://explorer.solana.com/tx/3FH1PzCgYEyRbyaN2Thn5yGZj6Vfrf1TzgGV9UxUK6bNteSNsgic4k8bCJXG7MiXfpfe4Wkqhs3grXZfGAEre82Y?cluster=devnet) |
+| Same quote twice | First use bought the call; the second was refused because that quote's position already exists | [first](https://explorer.solana.com/tx/3ZiSYQMDXEwy49ZCZRxyhNcZNEAmwsMRvEVbBK48EjQG3Biw5ekoXJWB5HK8tNWtoQMbscj2bBSK6caZGKw1DT8b?cluster=devnet) · [second](https://explorer.solana.com/tx/NzfaNuv1y6SGcuFBLcjkNayYvs3rmYHCkFGPQERDxziDdksx9bqNH2fPMYpbcvmYXMkmzfB3GZUipZ2vP6XHUtp?cluster=devnet) |
+
+The refused cases were sent with preflight off so they land on chain with the program's error in the logs.
 
 ## The contract
 
@@ -56,6 +109,20 @@ The options program ([programs/options](programs/options/src/lib.rs)), devnet `8
 - `refund_unsettled` returns the premium if no price was published within a day.
 
 19 tests in LiteSVM with real signature checks and the real token program: `cargo test -p options`. Pool `kQeuL3sphgJkHiCjWYntx1KNbQCkeHEaG18djxy3rvy`, test USDC mint `2Hr3RiBMnEpbQQWxJFEkTxoF3jSLda6bYHBhyYHMFm3V`.
+
+## Threat model
+
+| Someone tries to | What stops it |
+|---|---|
+| Pay less than the quoted price, or claim a bigger payout | The program reads cost and max payout only from the signed quote; any change breaks the signature |
+| Use a quote signed for someone else, or replay one | The buyer's wallet is inside the signature; each quote id can open one position only |
+| Sit on an old quote while the price moves | Quotes expire 30 seconds after signing |
+| Settle with a made-up or badly timed price | Settlement needs the price signer's signature, for this pool, this stock, timed exactly at expiry |
+| Send a payout to their own wallet | Payouts go only to a token account owned by the position's buyer |
+| Drain the pool with one big bet | Each contract's full payout is locked at sale; limits of 2% per contract, 15% per stock, 50% overall |
+| Leave buyers stuck if the server stops | Anyone can settle; with no price after 24 hours, `refund_unsettled` returns the premium |
+
+Not protected against: a compromised price signer key (it could sign bad quotes or prices), wrong prices from both data sources at once, and the operator withdrawing unlocked pool capital (locked payouts cannot be withdrawn). Full plan and change log: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Known limits
 
