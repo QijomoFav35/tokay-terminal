@@ -1,0 +1,121 @@
+# Tokay Options: architecture plan
+
+This is the plan the build follows. Any change to it is written here first, with the reason.
+
+## The product in one line
+
+Options on NVDA, TSLA and the other xStocks, 24/7 on Solana devnet. The most a buyer can lose is the premium they pay. Every contract settles on the price of the real share, taken from the perps that track it, never on the xStock token, because the token drifts (measured: bought more than 0.5% above fair value, it did 0.90% worse within a day, and the gap closed 88% of the time).
+
+## What a judge does, start to finish
+
+1. Opens the site. No sign-in. The trade ticket is the home page.
+2. Connects a Solana wallet on devnet and presses "Get test USDC": 1,000 test USDC and a little devnet SOL arrive.
+3. Picks a stock, call or put, a strike and an expiry (1 hour, 1 day or 1 week). Sees price, most they can lose, most they can win, breakeven and a payoff chart.
+4. Presses Buy and signs. The premium moves into the pool vault; a position account records the contract.
+5. At expiry anyone can settle it. The program checks a signed settlement price and pays the buyer from the vault.
+6. Portfolio shows open and settled positions, each linked to its devnet transaction. Proof shows how the prices were tested.
+
+## Contract design
+
+- **European, cash settled in test USDC, no delivery.**
+- **Every contract is a capped spread, not a naked option.** A call pays `min(max(S - K, 0), W)`; a put pays `min(max(K - S, 0), W)`, where `W` is the cap width (default 10% of strike). Reason: the pool locks the full maximum payout when the contract opens, so the pool can never owe more than it holds. Both sides have defined risk. The ticket says "capped call" and shows the cap.
+- **Underlyings:** the 11 xStocks with a Hyperliquid perp. The 3 without one are not listed, because there is no real-share price to settle on.
+- **Expiries:** 1h, 1d, 1w, on fixed grid times (top of the hour, 20:00 UTC daily, Friday 20:00 UTC weekly) so contracts share settlement prices.
+- **Strikes:** a grid around fair value (±2%, ±5%, ±10%, at the money), rounded.
+- **Settlement price:** time-weighted average of fair value over the 30 minutes before expiry. Fair value = median of the Hyperliquid perp mark and any CoinGecko-listed perp, as today.
+
+## System layout
+
+```
+apps/web (Next.js on Render)
+  /              trade ticket + payoff chart
+  /portfolio     positions from chain
+  /proof         pricing test, settlement record, fair-value study
+  /api/quote     signed quote (price + terms), valid 30 s
+  /api/faucet    test USDC + devnet SOL, rate limited per wallet
+  /api/settle    signed settlement price for an expired grid time
+  cron           settles expired positions every 5 min (anyone may also settle)
+
+packages/options   pricing (pure functions, fully tested)
+packages/research  fair value, history loaders (existing)
+
+programs/options   Anchor program on devnet
+```
+
+### Pricing (packages/options)
+
+- Black-Scholes value of the spread: `V(K) - V(K+W)` for calls, `P(K) - P(K-W)` for puts, rates at zero.
+- Volatility: hourly realized volatility from CoinGecko history, EWMA (λ = 0.94), annualized, with a floor (20%) and a markup (+5 vol points) that is the pool's edge.
+- Fee: 1% of premium, minimum 0.05 test USDC.
+- Spot: live fair value. A quote is refused when fair value is missing, older than 60 s, or the two sources disagree by more than 1%.
+- Output: premium, max payout, breakeven, Greeks for display.
+
+### Quotes are signed off chain and enforced on chain
+
+The server signs every quote with the existing price signer key under a new domain tag `TOKAYOQ1`:
+
+| bytes | field |
+|---|---|
+| 0..8 | `TOKAYOQ1` |
+| 8..40 | pool account |
+| 40..56 | asset symbol |
+| 56 | side (0 call, 1 put) |
+| 57..65 | strike, USD × 10^8 |
+| 65..73 | cap width, USD × 10^8 |
+| 73..81 | expiry, unix s |
+| 81..89 | premium, test USDC base units |
+| 89..97 | quote valid until, unix s |
+| 97..129 | buyer wallet |
+
+The program checks the Ed25519 instruction exactly as `programs/arena/src/price.rs` does today. Settlement prices use the existing `TOKAYPX1` 72-byte message, with price time equal to the expiry.
+
+### Program (programs/options)
+
+Accounts:
+- `Pool`: authority, price signer, test USDC mint, vault, locked payout total, per-asset locked totals, limits.
+- `Position` (PDA from buyer + nonce): asset, side, strike, cap, expiry, premium, max payout, status, settled payout.
+
+Instructions:
+- `init_pool(price_signer, limits)`
+- `fund_pool(amount)`: only the authority adds pool capital (no outside LPs in this version).
+- `buy(quote)`: verify signed quote, not expired, signed for this buyer; check limits; move premium into the vault; lock max payout; create position.
+- `settle(position, signed price)`: permissionless; requires now ≥ expiry and price time == expiry; computes payout; pays buyer; unlocks the rest.
+- `expire_unsettled(position)`: if no settlement price was published within 24 h of expiry, refund the premium. The buyer is never stuck.
+
+Limits checked on chain:
+- locked payouts ≤ 50% of vault;
+- per asset ≤ 15% of vault;
+- per position max payout ≤ 2% of vault.
+
+### Faucet
+
+A test USDC mint on devnet with the server holding mint authority (new key in `/root/.tokay/`, set on Render, never in Git). 1,000 test USDC and 0.05 devnet SOL per wallet per 24 h. No cost.
+
+## The test that decides whether we ship the prices
+
+`scripts/backtest-options.ts`, output `proofs/options/pricing-replay.json`:
+
+- Replays May 20 – Dec 15, 2026 hourly for all 11 stocks: at each grid time, price every listed contract with only data available then, settle it on the actual TWAP later.
+- Reports pool profit and loss per contract, by asset, side, expiry and moneyness, with a bootstrap 95% interval.
+- Reports calibration: predicted chance of finishing in the money vs how often it did.
+- **Ship gate:** pool result ≥ 0 overall and in each expiry bucket, and calibration error under 5 points per bucket. If it fails, the markup is set from the training months only and checked on the months after. Numbers are never tuned on the period they are reported on.
+
+## What is removed
+
+The xStock screener as home, the desk, the Jupiter buy and bracket, the Hyperliquid perp shorts panel, the agent API page, the arena pages. Their code is deleted from the web app; Git history keeps it. The research package, fair value and the fair-value study stay.
+
+## Order of work, each step pushed only when its check passes
+
+1. `packages/options` pricing + unit tests (put-call parity on spreads, cap bounds, vol estimator on fixed data).
+2. Pricing replay + ship gate. Stop and report if it fails.
+3. `programs/options` + Rust tests for buy, settle, refund, every limit, forged and expired quotes, wrong buyer, wrong signer.
+4. Deploy to devnet, create test USDC mint, fund pool, script that buys and settles one contract end to end.
+5. API routes: quote, faucet, settle, cron.
+6. Web: ticket, payoff chart, portfolio, proof. Light theme, one product, mobile checked at 390 px.
+7. README rewritten around the product; run-from-README checked on a clean clone.
+
+## Rules that do not change
+
+- Devnet only. No real-money transactions are signed or sent.
+- No secrets in Git. Commits under QijomoFav35 only, checked before every push for attribution and secrets. No force pushes.
+- No figure on the site that was not produced by code in this repo.
