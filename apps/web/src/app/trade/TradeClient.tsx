@@ -13,6 +13,8 @@ import { LiveFeed } from "@/components/LiveFeed";
 import { PoolStrip } from "@/components/PoolStrip";
 import { PriceChart } from "@/components/PriceChart";
 import { Tick } from "@/components/Tick";
+import { MyPositions } from "@/components/MyPositions";
+import { quote as model } from "@tokay/options";
 
 type Side = "call" | "put";
 type Expiry = "1h" | "1d";
@@ -41,6 +43,8 @@ export function TradeClient() {
   const [side, setSide] = useState<Side>("call");
   const [expiry, setExpiry] = useState<Expiry>("1d");
   const [size, setSize] = useState(1);
+  const [bought, setBought] = useState(0);
+  const [copied, setCopied] = useState(false);
   const [view, setView] = useState<"payoff" | "price">("payoff");
   const [strike, setStrike] = useState<number | null>(null);
   const [chain, setChain] = useState<Chain | null>(null);
@@ -134,12 +138,39 @@ export function TradeClient() {
       const signedTx = await signTransaction(tx);
       const sig = await connection.sendRawTransaction(signedTx.serialize());
       await connection.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
+      setBought((n) => n + 1);
       setNotice({ kind: "ok", text: `Bought ${size} ${symbol.replace(/x$/, "")} ${side}${size > 1 ? "s" : ""}. It settles ${new Date(q.quote.expiry * 1000).toUTCString().replace(":00 GMT", " UTC")}.`, tx: sig });
       await loadBalance();
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       setNotice({ kind: "err", text: /insufficient|0x1\b/i.test(msg) ? "Not enough test USDC or devnet SOL. Get test USDC first." : /rejected|declined/i.test(msg) ? "You declined in your wallet. Nothing was sent." : msg.slice(0, 220) });
     } finally { setBusy(null); }
+  }
+
+  // Greeks from the model without markup: delta per $1 move, theta per hour if the price stands still.
+  const greeks = useMemo(() => {
+    if (!contract || !chain) return null;
+    const hrs = (contract.expiry - now) / 3600;
+    if (hrs <= 0.05) return null;
+    const raw = { volFloor: 0, volMarkup: 0, feeRate: 0, minFee: 0 };
+    const f = (s: number, h: number) => model({ side: contract.side, spot: s, strike: contract.strike, width: contract.width, hoursToExpiry: h, vol: contract.vol, size }, raw).premium;
+    const S = chain.spot.usd, dS = S * 0.001;
+    const delta = (f(S + dS, hrs) - f(S - dS, hrs)) / (2 * dS);
+    const theta = hrs > 1.05 ? f(S, hrs - 1) - f(S, hrs) : null;
+    return { delta, theta };
+  }, [contract, chain, now, size]);
+
+  // US regular session: 9:30 to 16:00 New York time, Monday to Friday (holidays not counted).
+  const session = useMemo(() => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date(now * 1000)).map((x) => [x.type, x.value]));
+    const mins = Number(p.hour) * 60 + Number(p.minute);
+    return !["Sat", "Sun"].includes(p.weekday) && mins >= 570 && mins < 960;
+  }, [now]);
+
+  function share() {
+    if (!contract) return;
+    const url = `${window.location.origin}/trade?symbol=${symbol}&side=${side}&strike=${contract.strike}&expiry=${expiry}`;
+    navigator.clipboard?.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => {});
   }
 
   const cantAfford = contract && balance !== null && balance < contract.totalCost;
@@ -184,6 +215,7 @@ export function TradeClient() {
           <div className="op-view" role="group" aria-label="Chart">
             {(["payoff", "price"] as const).map((v) => <button key={v} className={view === v ? "on" : ""} onClick={() => setView(v)} aria-pressed={view === v}>{v === "payoff" ? "Payoff" : "Price, 48 h"}</button>)}
           </div>
+          {!session && <div className="op-session">US stock market closed. The real share isn&apos;t trading; prices follow the stock perps, using volatility measured for this hour of the week.</div>}
           {chainError && <div className="op-alert">{chainError}</div>}
           {view === "price" ? (chain ? <PriceChart symbol={symbol} spot={chain.spot.usd} /> : <div className="op-chart op-skeleton" />) : contract && chain ? (
             <div className={reloading ? "op-dim" : ""}><PayoffChart side={side} strike={contract.strike} width={contract.width} cost={contract.totalCost} maxPayout={contract.maxPayout} spot={chain.spot.usd} size={size} /></div>
@@ -225,10 +257,12 @@ export function TradeClient() {
               <div><dt>Breakeven</dt><dd className="tabular-nums">{usd(contract.breakeven)}</dd></div>
               <div><dt title="The pricing model's chance that the contract pays anything at expiry, without the markup. A payout below the cost is still a loss.">Chance of any payout</dt><dd className="tabular-nums">{Math.round(contract.probItm * 100)}%</dd></div>
               <div><dt>Full payout {side === "call" ? "at or above" : "at or below"}</dt><dd className="tabular-nums">{usd(side === "call" ? contract.strike + contract.width : contract.strike - contract.width)}</dd></div>
+              {greeks && <div><dt title="How much the contract's value changes for each $1 move in the stock, and what it loses per hour if the price stands still (model without markup)">Delta · per hour</dt><dd className="tabular-nums">{greeks.delta.toFixed(2)}{greeks.theta !== null && <> · <span className="neg">{greeks.theta < 0 ? "−" : "+"}{usd(Math.abs(greeks.theta))}</span></>}</dd></div>}
               <div><dt>Settles</dt><dd>{new Date(contract.expiry * 1000).toUTCString().slice(5, 22)} UTC, in {untilText(contract.expiry, now)}</dd></div>
             </dl>
           ) : <div className="op-facts op-skeleton" style={{ height: 210 }} />}
 
+          {contract && <button className="op-link op-small op-share" onClick={share}>{copied ? "Link copied" : "Copy link to this contract"}</button>}
           {!connected ? (
             <>
               <button className="op-buy" onClick={() => setVisible(true)}>Connect wallet</button>
@@ -265,6 +299,7 @@ export function TradeClient() {
           </details>
         </section>
       </div>
+      <MyPositions refreshKey={bought} />
       <PoolStrip />
       <LiveFeed compact />
       <p className="op-muted op-small"><Link href="/agents">See all agents and their decisions</Link></p>

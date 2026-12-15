@@ -210,3 +210,6 @@
 .in-go-call { background: var(--long); }
 .in-go-put { background: var(--short); }
 @media (prefers-reduced-motion: no-preference) { .in-go { transition: filter 0.15s, transform 0.1s; } .in-go:hover { filter: brightness(1.08); } .in-go:active { transform: scale(0.99); } }
+.op-session { font-size: 12.5px; line-height: 1.45; background: #fdf4e3; color: #7a4a0c; border: 1px solid #f2dcae; border-radius: 10px; padding: 7px 10px; }
+.op-share { justify-self: end; }
+.op-scroll { overflow-x: auto; }
