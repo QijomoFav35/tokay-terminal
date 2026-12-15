@@ -105,7 +105,7 @@ async function explain(cards: Insight[]): Promise<Map<string, string>> {
   const tries: (() => Promise<string>)[] = [];
   if (process.env.GROQ_API_KEY) tries.push(async () => {
     const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${process.env.GROQ_API_KEY}` }, signal: AbortSignal.timeout(40_000),
-      body: JSON.stringify({ model: process.env.INSIGHTS_GROQ_MODEL ?? "openai/gpt-oss-120b", temperature: 0.2, max_completion_tokens: 1500, response_format: { type: "json_object" }, messages: [{ role: "system", content: system }, { role: "user", content: user }] }) });
+      body: JSON.stringify({ model: process.env.INSIGHTS_GROQ_MODEL ?? "openai/gpt-oss-120b", temperature: 0.2, max_completion_tokens: 4000, response_format: { type: "json_object" }, messages: [{ role: "system", content: system }, { role: "user", content: user }] }) });
     if (!r.ok) throw new Error(`groq ${r.status}`);
     return ((await r.json()) as { choices?: { message?: { content?: string } }[] }).choices?.[0]?.message?.content ?? "";
   });
@@ -118,7 +118,9 @@ async function explain(cards: Insight[]): Promise<Map<string, string>> {
   for (const t of tries) {
     notesStatus.tried++;
     try {
-      const j = JSON.parse(await t()) as { notes?: { stock?: string; text?: string }[] };
+      const raw = await t();
+      const j = JSON.parse(raw) as { notes?: { stock?: string; text?: string }[] };
+      if (!j.notes?.length) notesStatus.errors.push(`no notes: ${raw.slice(0, 200)}`);
       const out = new Map<string, string>();
       for (const n of j.notes ?? []) {
         const f = facts.find((x) => x.stock.toUpperCase() === (n.stock ?? "").toUpperCase());
