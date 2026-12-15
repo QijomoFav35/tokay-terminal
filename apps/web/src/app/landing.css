@@ -96,3 +96,5 @@
 @media (max-width: 900px) { .ld-cards { grid-template-columns: repeat(2, 1fr); } .ld-jgrid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) { .ld-cards, .ld-jgrid { grid-template-columns: 1fr; } .ld-agents { flex-direction: column; align-items: flex-start; } }
 @media (prefers-reduced-motion: no-preference) { .ld-jgrid a, .ld-chip { transition: border-color 0.15s; } .ld-chip:hover { border-color: #7c3aed; } }
+.ld a.ld-chip, .ld a.ld-jgrid-a { text-decoration: none; color: var(--ink); }
+.ld .ld-jgrid a, .ld .ld-jgrid a * { text-decoration: none; }
