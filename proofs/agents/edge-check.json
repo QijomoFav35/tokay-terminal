@@ -1,0 +1,187 @@
+{
+  "window": {
+    "from": "2026-11-15T11:00:00.000Z",
+    "to": "2026-12-14T10:00:00.000Z"
+  },
+  "method": "Hourly replay; one contract per signal; each decision sees only the 60 days before it; priced with the site's pricing code (markup included); settled on the Hyperliquid perp close at expiry. Value and weekend agents are not replayed.",
+  "check": {
+    "minSamples": 20,
+    "margin": 1.1
+  },
+  "fundingVeto": "Rejected: no calls when Hyperliquid funding is in its top 20% of the last 60 days, no puts in its bottom 20%.",
+  "totals": {
+    "ruleNetUsdc": -695.25,
+    "checkNetUsdc": -13.46,
+    "checkPlusFundingNetUsdc": -24.34
+  },
+  "agents": [
+    {
+      "agent": "Bedrock",
+      "rule": {
+        "trades": 695,
+        "costUsdc": 1210.92,
+        "paidUsdc": 846.41,
+        "netUsdc": -364.51,
+        "returnPct": -30.1
+      },
+      "check": {
+        "trades": 0,
+        "costUsdc": 0,
+        "paidUsdc": 0,
+        "netUsdc": 0,
+        "returnPct": null
+      },
+      "checkPlusFunding": {
+        "trades": 0,
+        "costUsdc": 0,
+        "paidUsdc": 0,
+        "netUsdc": 0,
+        "returnPct": null
+      }
+    },
+    {
+      "agent": "Tempo",
+      "rule": {
+        "trades": 600,
+        "costUsdc": 74.73,
+        "paidUsdc": 43.41,
+        "netUsdc": -31.33,
+        "returnPct": -41.9
+      },
+      "check": {
+        "trades": 133,
+        "costUsdc": 10.8,
+        "paidUsdc": 1.45,
+        "netUsdc": -9.35,
+        "returnPct": -86.6
+      },
+      "checkPlusFunding": {
+        "trades": 47,
+        "costUsdc": 3.21,
+        "paidUsdc": 0.96,
+        "netUsdc": -2.25,
+        "returnPct": -70.1
+      }
+    },
+    {
+      "agent": "Riptide",
+      "rule": {
+        "trades": 602,
+        "costUsdc": 1648.71,
+        "paidUsdc": 1610.11,
+        "netUsdc": -38.6,
+        "returnPct": -2.3
+      },
+      "check": {
+        "trades": 191,
+        "costUsdc": 311.46,
+        "paidUsdc": 333.29,
+        "netUsdc": 21.83,
+        "returnPct": 7
+      },
+      "checkPlusFunding": {
+        "trades": 84,
+        "costUsdc": 101.32,
+        "paidUsdc": 85.93,
+        "netUsdc": -15.39,
+        "returnPct": -15.2
+      }
+    },
+    {
+      "agent": "Sprint",
+      "rule": {
+        "trades": 547,
+        "costUsdc": 637.37,
+        "paidUsdc": 499.46,
+        "netUsdc": -137.91,
+        "returnPct": -21.6
+      },
+      "check": {
+        "trades": 91,
+        "costUsdc": 74.51,
+        "paidUsdc": 58.76,
+        "netUsdc": -15.74,
+        "returnPct": -21.1
+      },
+      "checkPlusFunding": {
+        "trades": 20,
+        "costUsdc": 12.55,
+        "paidUsdc": 11.4,
+        "netUsdc": -1.15,
+        "returnPct": -9.2
+      }
+    },
+    {
+      "agent": "Undertow",
+      "rule": {
+        "trades": 600,
+        "costUsdc": 549.18,
+        "paidUsdc": 459.56,
+        "netUsdc": -89.62,
+        "returnPct": -16.3
+      },
+      "check": {
+        "trades": 31,
+        "costUsdc": 19.71,
+        "paidUsdc": 20.74,
+        "netUsdc": 1.03,
+        "returnPct": 5.2
+      },
+      "checkPlusFunding": {
+        "trades": 30,
+        "costUsdc": 18.52,
+        "paidUsdc": 19.68,
+        "netUsdc": 1.16,
+        "returnPct": 6.3
+      }
+    },
+    {
+      "agent": "Lattice",
+      "rule": {
+        "trades": 695,
+        "costUsdc": 61.14,
+        "paidUsdc": 11.1,
+        "netUsdc": -50.03,
+        "returnPct": -81.8
+      },
+      "check": {
+        "trades": 50,
+        "costUsdc": 2.92,
+        "paidUsdc": 0,
+        "netUsdc": -2.92,
+        "returnPct": -100
+      },
+      "checkPlusFunding": {
+        "trades": 40,
+        "costUsdc": 2.35,
+        "paidUsdc": 0,
+        "netUsdc": -2.35,
+        "returnPct": -100
+      }
+    },
+    {
+      "agent": "Halyard",
+      "rule": {
+        "trades": 695,
+        "costUsdc": 465.42,
+        "paidUsdc": 482.17,
+        "netUsdc": 16.75,
+        "returnPct": 3.6
+      },
+      "check": {
+        "trades": 181,
+        "costUsdc": 49.5,
+        "paidUsdc": 41.19,
+        "netUsdc": -8.31,
+        "returnPct": -16.8
+      },
+      "checkPlusFunding": {
+        "trades": 95,
+        "costUsdc": 27.78,
+        "paidUsdc": 23.41,
+        "netUsdc": -4.36,
+        "returnPct": -15.7
+      }
+    }
+  ]
+}

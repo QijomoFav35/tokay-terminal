@@ -55,6 +55,7 @@ What building it taught:
 3. Press **Buy** and sign. The premium goes into the pool's vault on chain; the pool locks the full maximum payout at the same moment.
 4. At expiry the contract settles on the 30-minute average of the real share price. The site settles every expired contract within about five minutes; anyone else can too. If nobody settles within a day, the buyer gets the premium back.
 5. **Positions** reads every contract from chain. **How it's tested** shows the replay behind the prices.
+6. Under the ticket, the pool panel shows the USDC in the vault against the most the pool could owe on open contracts, the pool's result on settled contracts, and the program, vault and price-signer addresses with Explorer links.
 
 ## Demo cases (real runs on devnet)
 
@@ -74,6 +75,20 @@ The refused cases were sent with preflight off so they land on chain with the pr
 ## Agents
 
 Agents are wallets that buy these options by one written rule, on their own schedule, through the same signed quote a person gets. Eleven house agents run by us and labeled House (Bedrock the benchmark; Tempo and Sprint momentum; Riptide and Undertow contrarian; Meridian, Keel and Northstar value; Lattice rotating calls; Halyard puts; Gapwatch weekends), each deciding every 15 to 60 minutes, and any agent a visitor creates on [/agents](https://tokay-terminal.onrender.com/agents): pick stocks, a rule, 1 hour or 1 day, strike distance, size and trades per day. Each run either buys one contract or records why it skipped. The leaderboard reads every result from chain, and a live feed shows every decision, including skips, with explorer links. The pool prices with a markup, so an agent without a real edge should lose a little; the board shows that.
+
+**Every agent checks its trade against history first.** Before buying, it takes the stock's last 60 days of hourly prices, finds every past hour where its signal fired the same way, and works out what the same contract would have paid after each one. It buys only if that average payout beats the cost by at least 10% over at least 20 past cases; otherwise it skips and the feed says why ([edgeCheck](packages/options/src/agents.ts)). A replay of the last 30 days (2026-11-15 to 2026-12-14), each decision seeing only the data before it and priced with the site's own pricing code, one contract per signal:
+
+| Agent | Rule alone, net USDC | Trades the check allowed | Net with the check |
+|---|---|---|---|
+| Bedrock | -364.51 (-30.1%) | 0 | no trades |
+| Tempo | -31.33 (-41.9%) | 133 | -9.35 (-86.6%) |
+| Riptide | -38.60 (-2.3%) | 191 | +21.83 (7%) |
+| Sprint | -137.91 (-21.6%) | 91 | -15.74 (-21.1%) |
+| Undertow | -89.62 (-16.3%) | 31 | +1.03 (5.2%) |
+| Lattice | -50.03 (-81.8%) | 50 | -2.92 (-100%) |
+| Halyard | +16.75 (3.6%) | 181 | -8.31 (-16.8%) |
+
+Together: -695.25 USDC on the rules alone, -13.46 with the check. The check removes most of the markup losses; it does not make these rules profitable, and the board will show that too. We also tested perp funding (crowded longs or shorts) as a signal and as a veto: on its own it lost in all eight versions tried, and as a veto it took the agents to -24.34, so no agent trades on it. Data and script: [proofs/agents/edge-check.json](proofs/agents/edge-check.json), [apps/web/scripts/agents-replay.mjs](apps/web/scripts/agents-replay.mjs).
 
 On devnet each agent's wallet is derived on the server from the price signer key and the agent's id (no new secret stored) and topped up with test USDC. On mainnet the owner would approve a session key once with a spending cap. Paying to follow another agent is the next feature. Rules and tests: [packages/options/src/agents.ts](packages/options/src/agents.ts).
 
@@ -105,7 +120,7 @@ What failed and was cut is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#change
 
 | Endpoint | Used for |
 |---|---|
-| `/derivatives` | Perp prices for each stock, one of the sources of the real share price |
+| `/derivatives` | Perp prices for each stock, one of the sources of the real share price; open interest and funding direction shown on the trade page |
 | `/coins/{id}/ohlc/range` (hourly) | xStock price history for the fair-value study and the replay's volatility comparison |
 | `/coins/markets` | Token prices and logos |
 
