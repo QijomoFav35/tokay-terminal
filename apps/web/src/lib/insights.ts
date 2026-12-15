@@ -80,7 +80,7 @@ async function one(u: { symbol: string; name: string; underlying: string }): Pro
   return base;
 }
 
-const BANNED = /\b(will|guarantee|definitely|surge|skyrocket|moon|plummet|crash|should buy|should sell|recommend|pressure|upward|downward|bullish|bearish|likely|expect)/i;
+const BANNED = /\b(will|guarantee|definitely|surge|skyrocket|moon|plummet|crash|should buy|should sell|recommend|pressure|upward|downward|bullish|bearish|likely|expect|upside|downside|rally|drop|rise|fall)/i;
 
 /** Every number in a note must match a number in that stock's facts (to rounding, or in thousands). */
 function numbersCheck(text: string, facts: Record<string, unknown>): boolean {
@@ -100,7 +100,7 @@ async function explain(cards: Insight[]): Promise<Map<string, string>> {
     poolLiquidityUsd: Math.round(c.pool!.liquidityUsd), volume24hUsd: Math.round(c.pool!.volume24hUsd),
     tokenPremiumToSharePct: c.premiumPct === null ? null : Number(c.premiumPct.toFixed(2)),
   }));
-  const system = "You explain on-chain trading activity in tokenized stocks (xStocks on Solana) to traders. Use ONLY the numbers given. For each stock write 1 or 2 plain sentences, under 45 words, on what this activity could mean for the token or for demand, for example crowding, one-sided flow, thin liquidity, or the token trading above or below the share. Compare whale trades by dollar amount, not count. Only quote numbers exactly as given. Never forecast a price or a direction, never use the words pressure, upward, downward, bullish, bearish or likely, never say what to buy or sell, no hype words, no em dashes. tokenPremiumToSharePct is null when the pool is too thin for its price to mean anything; then say only that the pool is too thin for its price to mean much. Never write field names. Reply as JSON: {\"notes\":[{\"stock\":\"NVDA\",\"text\":\"...\"}]}.";
+  const system = "You explain on-chain trading activity in tokenized stocks (xStocks on Solana) to traders. Use ONLY the numbers given. For each stock write 1 or 2 plain sentences, under 45 words, on what this activity could mean for the token or for demand, for example crowding, one-sided flow, thin liquidity, or the token trading above or below the share. Compare whale trades by dollar amount, not count. Only quote numbers exactly as given. Never forecast a price or a direction, never use the words pressure, upward, downward, upside, downside, rise, fall, bullish, bearish or likely; a token below the share is at a discount, above it at a premium, written without a minus sign, never say what to buy or sell, no hype words, no em dashes. tokenPremiumToSharePct is null when the pool is too thin for its price to mean anything; then say only that the pool is too thin for its price to mean much. Never write field names. Reply as JSON: {\"notes\":[{\"stock\":\"NVDA\",\"text\":\"...\"}]}.";
   const user = JSON.stringify(facts);
   const tries: (() => Promise<string>)[] = [];
   if (process.env.GROQ_API_KEY) tries.push(async () => {
@@ -124,7 +124,7 @@ async function explain(cards: Insight[]): Promise<Map<string, string>> {
       const out = new Map<string, string>();
       for (const n of j.notes ?? []) {
         const f = facts.find((x) => x.stock.toUpperCase() === (n.stock ?? "").toUpperCase());
-        const text = (n.text ?? "").replace(/\s+—\s+/g, ", ").replace(/-(\d[\d.]*%) (below|above)/g, "$1 $2").trim();
+        const text = (n.text ?? "").replace(/\s+—\s+/g, ", ").replace(/-(\d[\d.]*%) (below|above|discount|premium)/g, "$1 $2").trim();
         if (f && text && text.length < 400 && !BANNED.test(text) && !/[a-z][A-Z]|null|undefined/.test(text) && numbersCheck(text, f)) out.set(f.stock.toUpperCase(), text);
         else notesStatus.rejected.push(`${n.stock}: ${(n.text ?? "").slice(0, 160)}${n.text && BANNED.test(n.text) ? " [word]" : " [number]"}`);
       }
