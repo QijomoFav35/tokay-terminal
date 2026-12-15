@@ -6,7 +6,7 @@
  *     carries no transaction. (User-signed buys are built separately, in swap.ts.)
  */
 import { fallbackFetch, PUBLIC_MAINNET_RPC, rpcUrls } from "@tokay/arena-client";
-import { CoinGeckoEvidence, MARKETS, eligibilityAt, directionOf, market, quoteKey, verifyMint, type Candle, type MintCheck, type Research, type RouteQuote } from "@tokay/research";
+import { CoinGeckoEvidence, MARKETS, eligibilityAt, fairValueFrom, type FairValue, directionOf, market, quoteKey, verifyMint, type Candle, type MintCheck, type Research, type RouteQuote } from "@tokay/research";
 import { getResearch } from "./research";
 import { loadArena } from "./arena";
 
@@ -193,14 +193,28 @@ async function allStats(): Promise<Record<string, MarketStats>> {
   });
 }
 
+/** Live fair value for a tokenized stock: the median price of the perps that track its share (CoinGecko /derivatives, 60 s cache). */
+async function liveFairValue(underlying: string | undefined): Promise<(FairValue & { fetchedAt: number }) | null> {
+  if (!underlying) return null;
+  const rows = await cached("derivatives", 60, async () => {
+    const r = await fetch(`${CG}/derivatives`, { headers: { "x-cg-pro-api-key": process.env.COINGECKO_PRO_API_KEY ?? "" }, cache: "no-store", signal: AbortSignal.timeout(10_000) });
+    if (!r.ok) throw new Error(`CoinGecko ${r.status}`);
+    return { at: Math.floor(Date.now() / 1000), rows: (await r.json()) as { market: string; symbol: string; price: string }[] };
+  });
+  const re = new RegExp(`(^|[^A-Z])${underlying}([^A-Z]|$)`);
+  const fv = fairValueFrom(rows.rows.filter((x) => re.test((x.symbol ?? "").toUpperCase())).map((x) => ({ venue: x.market, usd: Number(x.price) })).slice(0, 5));
+  return fv ? { ...fv, fetchedAt: rows.at } : null;
+}
+
 export async function deskView(symbol: string) {
   const m = market(symbol);
   if (!m) return null;
-  const [r, e, arena, stats] = await Promise.all([
+  const [r, e, arena, stats, fairValue] = await Promise.all([
     getResearch(m.symbol).catch(() => null) as Promise<Research | null>,
     ev().evidence(m).catch(() => null),
     loadArena().catch(() => null),
     allStats().then((x) => x[m.symbol] ?? null).catch(() => null),
+    m.kind === "stock" ? liveFairValue(m.underlying).catch(() => null) : Promise.resolve(null),
   ]);
   const now = Math.floor(Date.now() / 1000);
   const reference = e?.quote?.data ? { usd: e.quote.data.usd, time: e.quote.data.time } : null;
@@ -230,6 +244,7 @@ export async function deskView(symbol: string) {
     reference,
     change24hPct: e?.quote?.data.change24hPct ?? null,
     stats,
+    fairValue,
     research: r ? {
       as_of: r.as_of, as_of_unix: r.as_of_unix, decision: r.decision, direction: directionOf(r), setup: r.setup,
       rejected_targets: r.rejected_targets ?? [], findings: r.auditor.findings, verdict: r.auditor.verdict, reasons: r.reasons,

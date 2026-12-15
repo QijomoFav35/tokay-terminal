@@ -45,6 +45,10 @@ Every data source is shown with its endpoint and fetch time on the desk's *Sourc
 - **Jupiter Swap API v2 `/order`, quotes.** The desk's live quotes send no `taker`, so the response has no transaction (the code rejects one if present). Route fees and price impact are inside the quoted price; nothing is added on top.
 - **x402 on Solana devnet.** `POST /api/v1/check` sells the desk's full pre-trade check (research state, live route cost, Token-2022 mint audit, exact R gate, loss-budget sizing) to outside bots for $0.005 USDC, settled only when the check is delivered. `POST /api/v1/setups` sells a fresh research setup for $0.01 USDC. A pending receipt is stored before settlement, the receipt id derives from the buyer's payment signature (so a dropped connection is recoverable), and a retry never settles twice.
 
+## Fair value
+
+Market makers price an ETF against what it holds. Tokay does the same for a tokenized stock: its fair value is the median price of the perpetual futures that track the share, from CoinGecko `/derivatives` (60-second cache). The desk shows the token's premium or discount, and a buy whose all-in quoted price is more than 0.5% above fair value waits, because it overpays for the same exposure. This rule is live but not backtested: CoinGecko keeps no history of perp prices.
+
 ## Trading with your own wallet
 
 Tokay builds and checks every trade; the user's own wallet signs it. Tokay never holds a key or funds.

@@ -6,3 +6,4 @@ export * from "./rr.js";
 export * from "./trade-check.js";
 export * from "./walkforward.js";
 export * from "./strategy4h.js";
+export * from "./fair-value.js";

@@ -18,6 +18,7 @@ export async function serverCheck(r: CheckRequest): Promise<CheckOutput> {
   const now = Math.floor(Date.now() / 1000);
   const check = tradeCheck({
     view: { symbol: r.symbol, direction, shared: view.shared, setup: view.research?.setup ?? null, reference: view.reference, researchAsOf: view.research?.as_of_unix ?? null },
+      fairValue: view.fairValue ?? null,
     sizeUsd: r.sizeUsd, budgetUsd: r.budgetUsd, quote, quoteError, mint: "error" in mint ? null : mint, now,
   });
   return {

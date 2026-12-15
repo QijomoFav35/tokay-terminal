@@ -61,6 +61,10 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
   const [tab, setTab] = useState(0);
   const [tf, setTf] = useState<Timeframe>("h1");
   const [lineMode, setLineMode] = useState(false);
+  // Simple view for people new to trading; Pro shows every number. Remembered in this browser.
+  const [mode, setMode] = useState<"simple" | "pro">("simple");
+  useEffect(() => { try { const v = localStorage.getItem("tokay.deskMode"); if (v === "pro" || v === "simple") setMode(v); } catch { /* storage unavailable */ } }, []);
+  const chooseMode = (v: "simple" | "pro") => { setMode(v); try { localStorage.setItem("tokay.deskMode", v); } catch { /* storage unavailable */ } };
   const [fill, setFill] = useState<Fill | null>(null);
   const [studies, setStudies] = useState<Studies>({ ma: true, bb: false, rsi: true });
   const toggleStudy = (k: keyof Studies) => setStudies((x) => ({ ...x, [k]: !x[k] }));
@@ -147,6 +151,7 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
     if (!view) return null;
     return tradeCheck({
       view: { symbol, direction, shared: view.shared, setup: view.research?.setup ?? null, reference: view.reference, researchAsOf: view.research?.as_of_unix ?? null },
+      fairValue: view.fairValue ?? null,
       sizeUsd: size,
       budgetUsd: budget,
       quote,
@@ -168,12 +173,19 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
   const n = check?.numbers ?? null;
 
   return (
-    <div className="tk-desk">
-      <div className="flow" aria-label="How the desk works">
-        <span><b>1</b>CoinGecko evidence</span>
-        <span><b>2</b>Your size and loss budget</span>
-        <span><b>3</b>Verdict and the reason</span>
-        <span><b>4</b>Verify the original Solana record</span>
+    <div className={`tk-desk ${mode}`}>
+      <div className="modebar">
+        <div className="seg" role="group" aria-label="Desk view">
+          <button className={mode === "simple" ? "on" : ""} aria-pressed={mode === "simple"} onClick={() => chooseMode("simple")}>Simple</button>
+          <button className={mode === "pro" ? "on" : ""} aria-pressed={mode === "pro"} onClick={() => chooseMode("pro")}>Pro</button>
+        </div>
+        <div className="flow" aria-label="How the desk works">
+          <span><b>1</b>CoinGecko evidence</span>
+          <span><b>2</b>Your size and loss budget</span>
+          <span><b>3</b>Verdict and the reason</span>
+          <span><b>4</b>Verify the original Solana record</span>
+        </div>
+        {mode === "simple" && <p className="hint">Pick a market, enter what you want to spend and the most you can afford to lose. The verdict says whether the trade fits.</p>}
       </div>
 
       <div className="grid">
@@ -265,12 +277,12 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
                   <button key={t} className={tf === t ? "on" : ""} aria-pressed={tf === t} onClick={() => setTf(t)}>{{ h1: "1H", h4: "4H", d1: "1D", w1: "1W" }[t]}</button>
                 ))}
               </div>
-              <div className="flex" role="group" aria-label="Indicators">
+              <div className="flex pro-only" role="group" aria-label="Indicators">
                 <button className={studies.ma ? "on" : ""} aria-pressed={studies.ma} onClick={() => toggleStudy("ma")} title="Moving averages, 20 and 50 periods">MA</button>
                 <button className={studies.bb ? "on" : ""} aria-pressed={studies.bb} onClick={() => toggleStudy("bb")} title="Bollinger Bands, 20 periods, 2 standard deviations">BB</button>
                 <button className={studies.rsi ? "on" : ""} aria-pressed={studies.rsi} onClick={() => toggleStudy("rsi")} title="Relative Strength Index, 14 periods">RSI</button>
               </div>
-              <div className="flex">
+              <div className="flex pro-only">
                 <button className={lineMode ? "" : "on"} aria-pressed={!lineMode} onClick={() => setLineMode(false)}>Candles</button>
                 <button className={lineMode ? "on" : ""} aria-pressed={lineMode} onClick={() => setLineMode(true)}>Line</button>
                 <button onClick={() => setExpanded((x) => !x)} aria-pressed={expanded}>{expanded ? "Close" : "Expand"}</button>
@@ -278,7 +290,7 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
             </div>
             <div className="chart">
               {view ? (
-                <PriceChart candles={view.candles[tf]} tf={tf} line={lineMode} setup={setup} direction={direction} reference={view.reference?.usd ?? null} studies={studies} />
+                <PriceChart candles={view.candles[tf]} tf={tf} line={lineMode} setup={setup} direction={direction} reference={view.reference?.usd ?? null} studies={mode === "simple" ? { ma: false, bb: false, rsi: false } : studies} />
               ) : (
                 <div className="pad mut">{viewErr ? `Could not load ${symbol}: ${viewErr}` : "Loading CoinGecko history…"}</div>
               )}
@@ -324,12 +336,21 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
           </div>
           <hr />
           <div className="detail"><span>Reference (CoinGecko)</span><b>{view?.reference ? usd(view.reference.usd, view.reference.usd >= 1 ? 2 : 4) : "—"}</b></div>
+          {view?.fairValue && view.reference && (() => {
+            const prem = (view.reference.usd / view.fairValue.usd - 1) * 100;
+            return (
+              <div className="detail" title={`Median price of the perps that track the share: ${view.fairValue.venues.join(", ")} (CoinGecko /derivatives)`}>
+                <span>Fair value (perps)</span>
+                <b>{usd(view.fairValue.usd, 2)} <small className={Math.abs(prem) > 0.5 ? (prem > 0 ? "neg" : "pos") : "mut"}>{prem >= 0 ? "+" : ""}{prem.toFixed(2)}%</small></b>
+              </div>
+            );
+          })()}
           <div className="detail"><span>Entry band (research)</span><b>{setup ? `${px(setup.entry_low)}–${px(setup.entry_high)}` : "—"}</b></div>
           <div className="detail"><span>Stop (research)</span><b className="neg">{setup ? px(setup.stop_loss) : "—"}</b></div>
           <div className="detail"><span>{setup?.targets[0]?.label ?? "Target"} (research)</span><b className="pos">{setup?.targets[0] ? px(setup.targets[0].price) : "—"}</b></div>
-          <div className="detail"><span>Buy price, all costs<i>quote</i></span><b>{n ? usd(n.buyPrice, n.buyPrice >= 1 ? 4 : 6) : "—"}</b></div>
-          <div className="detail"><span>Quantity<i>quote</i></span><b>{n ? n.quantity.toFixed(6) : "—"}</b></div>
-          <div className="detail">
+          <div className="detail pro-only"><span>Buy price, all costs<i>quote</i></span><b>{n ? usd(n.buyPrice, n.buyPrice >= 1 ? 4 : 6) : "—"}</b></div>
+          <div className="detail pro-only"><span>Quantity<i>quote</i></span><b>{n ? n.quantity.toFixed(6) : "—"}</b></div>
+          <div className="detail pro-only">
             <span>Quote age</span>
             <b className={quote && now - quote.fetchedAt > 30 ? "neg" : ""}>
               {quote ? `${Math.max(0, now - quote.fetchedAt)}s · limit 30s` : quoting ? "quoting…" : "no quote"}

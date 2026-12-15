@@ -80,6 +80,8 @@ export interface CheckInput {
   /** Research age limit (s). */
   maxResearchAgeSecs?: number;
   maxBasisGapPct?: number;
+  /** Fair value from the perps that track the asset; a buy well above it waits. */
+  fairValue?: FairValue | null;
 }
 
 export interface CheckNumbers {
@@ -113,6 +115,8 @@ export function ratioAtLeast(gain: number, loss: number, min: number): boolean {
 }
 
 const trunc2 = (x: number) => Math.trunc(x * 100) / 100;
+
+import { MAX_PREMIUM_PCT, premiumPct, type FairValue } from "./fair-value.js";
 
 export function tradeCheck(i: CheckInput): CheckResult {
   const minRR = i.minRR ?? 1.5;
@@ -155,6 +159,12 @@ export function tradeCheck(i: CheckInput): CheckResult {
   }
 
   // 4. Mint, decimals and price basis must be verified before any quote is read.
+  // Fair value on the CoinGecko price first; the all-in quoted buy price replaces it once a quote exists.
+  const fairCheck = (price: number, basis: string) => {
+    if (!i.fairValue || v.direction !== "long") return;
+    const prem = premiumPct(price, i.fairValue);
+    if (prem > MAX_PREMIUM_PCT) blockers.push({ state: "wait", code: "above_fair_value", reason: `${basis} for ${v.symbol} is ${prem.toFixed(2)}% above its fair value of $${i.fairValue.usd.toFixed(2)} (median perp price on ${i.fairValue.venues.join(", ")}). Buying now overpays for the same exposure.`, fix: "Wait for the gap to close." });
+  };
   if (!i.mint) blockers.push({ state: "unavailable", code: "mint", reason: "The token mint could not be verified, so a quote cannot be converted." });
   else if (!i.mint.ok) for (const r of i.mint.reasons) blockers.push({ state: "unavailable", code: "mint", reason: r });
 
@@ -163,7 +173,10 @@ export function tradeCheck(i: CheckInput): CheckResult {
   if (!q) blockers.push({ state: "unavailable", code: "no_quote", reason: i.quoteError ? `No route quote: ${i.quoteError}` : "No route quote yet.", fix: "Requote." });
   else if (q.key !== requestKey) blockers.push({ state: "unavailable", code: "quote_mismatch", reason: "The quote was for a different market, size or direction.", fix: "Requote at this size." });
   else if (i.now - q.fetchedAt > maxAge) blockers.push({ state: "unavailable", code: "quote_stale", reason: `The quote is ${i.now - q.fetchedAt}s old (limit ${maxAge}s).`, fix: "Requote." });
-  if (!q || q.key !== requestKey || i.now - q.fetchedAt > maxAge || !i.mint?.ok || v.direction !== "long" || !v.reference) return done(null);
+  if (!q || q.key !== requestKey || i.now - q.fetchedAt > maxAge || !i.mint?.ok || v.direction !== "long" || !v.reference) {
+    if (v.reference) fairCheck(v.reference.usd, "The CoinGecko price");
+    return done(null);
+  }
 
   const qty = q.buy.tokenOutUi;
   if (!(qty > 0)) {
@@ -171,6 +184,7 @@ export function tradeCheck(i: CheckInput): CheckResult {
     return done(null);
   }
   const buyPrice = q.buy.usdcIn / qty;
+  fairCheck(buyPrice, "The all-in buy price");
   const ref = v.reference.usd;
   const entryCostPct = (buyPrice / ref - 1) * 100;
   if (!q.sell || !(q.sell.tokenInUi > 0) || Math.abs(q.sell.tokenInUi - qty) / qty > 0.001) {
