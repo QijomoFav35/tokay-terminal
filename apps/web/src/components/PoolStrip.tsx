@@ -9,7 +9,7 @@ const usd = (v: number) => `$${v.toLocaleString("en-US", { minimumFractionDigits
 const ADDRS = [
   { label: "Options program", key: DEVNET.programId },
   { label: "Pool vault", key: DEVNET.vault },
-  { label: "Price and settlement signer", key: DEVNET.priceSigner },
+  { label: "Price signer", key: DEVNET.priceSigner },
 ];
 
 function Addr({ label, k }: { label: string; k: string }) {

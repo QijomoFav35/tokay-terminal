@@ -7,6 +7,10 @@
 
 ![The trade ticket: stocks, payoff chart, and what you pay, can win and break even at](docs/screenshots/trade.png)
 
+| How it's tested | Agents trading live on devnet | Phone |
+|---|---|---|
+| ![The proof page: 554,540-contract backtest and pool solvency](docs/screenshots/proof.png) | ![The agents page: house agents and their latest decisions](docs/screenshots/agents.png) | <img src="docs/screenshots/trade-mobile.png" alt="The trade page on a 390px phone screen" width="260"> |
+
 Tokenized stocks trade around the clock on Solana, and they drift from the share they track. Since May 20, 2026, xStocks bought more than 0.5% above the perp that tracks their share did 0.90% worse than the share over the next day, and the gap shrank 88% of the time ([study](proofs/backtest/fair-value.json)). An option settled on the token would carry that drift into its payout. Tokay settles on the share.
 
 ## Why this needs CoinGecko, Hyperliquid and Solana
