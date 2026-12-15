@@ -43,6 +43,7 @@ export function TradeClient() {
   const [chain, setChain] = useState<Chain | null>(null);
   const [chainError, setChainError] = useState<string | null>(null);
   const [reloading, setReloading] = useState(false);
+  const [perps, setPerps] = useState<{ symbol: string; venues: { venue: string; openInterestUsd: number; funding: number }[] } | null>(null);
   const [spotMint, setSpotMint] = useState<{ symbol: string; mint: string } | null>(null);
   const [balance, setBalance] = useState<number | null>(null);
   const [busy, setBusy] = useState<null | "faucet" | "buy">(null);
@@ -74,6 +75,7 @@ export function TradeClient() {
 
   useEffect(() => {
     let live = true;
+    fetch(`/api/options/perps?symbol=${symbol}`).then((r) => r.json()).then((j) => { if (live && j.venues) setPerps({ symbol, venues: j.venues }); }).catch(() => {});
     fetch(`/api/options/spot?symbol=${symbol}`).then((r) => r.json()).then((j) => { if (live) setSpotMint(j.mint ? { symbol, mint: j.mint } : null); }).catch(() => {});
     return () => { live = false; };
   }, [symbol]);
@@ -156,6 +158,12 @@ export function TradeClient() {
                 Real-share price {chain ? <b className="tabular-nums">{usd(chain.spot.usd)}</b> : "…"} from {chain?.spot.sources.map((s) => s.venue).join(" and ") ?? "…"}
               </div>
               <div className="op-muted op-small">Volatility and venue prices: <a className="underline" href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko API</a></div>
+              {perps?.symbol === symbol && perps.venues.length > 0 && (
+                <div className="op-muted op-small">
+                  Perps on CoinGecko: ${(perps.venues.reduce((a, v) => a + v.openInterestUsd, 0) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 1 })}M open interest across {perps.venues.map((v) => v.venue).join(", ")}
+                  {" · "}{perps.venues.map((v) => `${v.venue}: ${v.funding > 0 ? "longs pay" : v.funding < 0 ? "shorts pay" : "flat"}`).join(", ")}
+                </div>
+              )}
             </div>
             <div className="op-seg" role="group" aria-label="Expiry">
               {(["1h", "1d"] as Expiry[]).map((e) => (
