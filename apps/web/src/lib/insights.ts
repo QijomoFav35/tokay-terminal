@@ -89,7 +89,10 @@ function numbersCheck(text: string, facts: Record<string, unknown>): boolean {
   return found.every((n) => n === 0 || known.some((k) => Math.abs(k) > 0 && Math.abs(n - Math.abs(k)) / Math.abs(k) <= 0.02 || Math.abs(n - Math.abs(k)) < 0.011));
 }
 
+export const notesStatus: { tried: number; errors: string[]; rejected: string[] } = { tried: 0, errors: [], rejected: [] };
+
 async function explain(cards: Insight[]): Promise<Map<string, string>> {
+  notesStatus.tried = 0; notesStatus.errors = []; notesStatus.rejected = [];
   const facts = cards.filter((c) => c.pool).map((c) => ({
     stock: c.underlying, token: c.symbol,
     whaleBuys24h: c.whales.buys, whaleBuyUsd: Math.round(c.whales.buyUsd), whaleSells24h: c.whales.sells, whaleSellUsd: Math.round(c.whales.sellUsd),
@@ -113,15 +116,17 @@ async function explain(cards: Insight[]): Promise<Map<string, string>> {
     return ((await r.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] }).candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
   });
   for (const t of tries) {
+    notesStatus.tried++;
     try {
       const j = JSON.parse(await t()) as { notes?: { stock?: string; text?: string }[] };
       const out = new Map<string, string>();
       for (const n of j.notes ?? []) {
         const f = facts.find((x) => x.stock.toUpperCase() === (n.stock ?? "").toUpperCase());
         if (f && n.text && n.text.length < 400 && !BANNED.test(n.text) && numbersCheck(n.text, f)) out.set(f.stock.toUpperCase(), n.text.replace(/\s+—\s+/g, ", ").trim());
+        else notesStatus.rejected.push(`${n.stock}: ${(n.text ?? "").slice(0, 160)}${n.text && BANNED.test(n.text) ? " [word]" : " [number]"}`);
       }
       if (out.size) return out;
-    } catch (e) { console.error("[insights] model", e instanceof Error ? e.message : e); }
+    } catch (e) { notesStatus.errors.push((e instanceof Error ? e.message : String(e)).slice(0, 160)); console.error("[insights] model", e instanceof Error ? e.message : e); }
   }
   return new Map();
 }
@@ -146,6 +151,6 @@ export function insights() {
     for (const c of cards) { const n = notes.get(c.underlying.toUpperCase()); c.meaning = n ?? ruleText(c); c.writtenBy = n ? "model" : "rule"; }
     const activity = (c: Insight) => c.whales.buyUsd + c.whales.sellUsd + (c.pool?.volume24hUsd ?? 0) / 10;
     cards.sort((a, b) => activity(b) - activity(a));
-    return { at: Math.floor(Date.now() / 1000), whaleUsd: WHALE_USD, cards };
+    return { at: Math.floor(Date.now() / 1000), whaleUsd: WHALE_USD, notes: { ...notesStatus }, cards };
   });
 }
