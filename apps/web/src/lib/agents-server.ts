@@ -21,8 +21,10 @@ const REFILL_BELOW_USDC = 50;
 const START_USDC = 1_000;
 const SOL_FLOOR = 10_000_000, SOL_TOPUP = 20_000_000;
 
-interface RunState { hour: number; day: number; trades: number; last?: { at: number; outcome: "bought" | "skipped" | "failed"; detail: string; tx?: string } }
-interface Store { agents: AgentDef[]; runs: Record<string, RunState>; creates: Record<string, { day: number; n: number }> }
+interface RunState { slot?: number; hour?: number; day: number; trades: number; last?: { at: number; outcome: "bought" | "skipped" | "failed"; detail: string; tx?: string } }
+interface LogLine { at: number; agent: string; name: string; house: boolean; outcome: "bought" | "skipped" | "failed"; detail: string; tx?: string }
+interface Store { agents: AgentDef[]; runs: Record<string, RunState>; creates: Record<string, { day: number; n: number }>; log?: LogLine[] }
+const LOG_KEEP = 300;
 
 const file = () => join(process.env.DATA_DIR ?? join(process.cwd(), "data"), "options-agents.json");
 function load(): Store {
@@ -82,9 +84,11 @@ async function bestValue(rules: AgentRules, data: Series[]) {
   return best;
 }
 
+const slotOf = (def: AgentDef, now: number) => Math.floor(now / ((def.everyMinutes ?? 60) * 60));
+
 async function runAgent(def: AgentDef, st: RunState, now: number): Promise<RunState> {
-  const hour = Math.floor(now / 3600), day = Math.floor(now / 86_400);
-  const next: RunState = { ...st, hour, day, trades: st.day === day ? st.trades : 0 };
+  const day = Math.floor(now / 86_400);
+  const next: RunState = { ...st, slot: slotOf(def, now), day, trades: st.day === day ? st.trades : 0 };
   if (next.trades >= def.rules.perDay) return { ...next, last: { at: now, outcome: "skipped", detail: `Reached its ${def.rules.perDay} trades for today.` } };
   try {
     const data = await series(def.rules.symbols);
@@ -118,20 +122,28 @@ async function runAgent(def: AgentDef, st: RunState, now: number): Promise<RunSt
   }
 }
 
-/** Runs every agent that has not yet run in the current hour. */
-export async function runAgentsDue(now = Math.floor(Date.now() / 1000)) {
+/** Runs every agent whose slot (its own cadence: 15, 20, 30 or 60 minutes) has not run yet. */
+export async function runAgentsDue() {
   if (!priceSigner()) return { ran: 0 };
-  const s = load();
   let ran = 0;
-  for (const def of allAgents(s)) {
-    const st = s.runs[def.id] ?? { hour: 0, day: 0, trades: 0 };
-    if (st.hour === Math.floor(now / 3600)) continue;
-    s.runs[def.id] = await runAgent(def, st, now);
-    save(s); // after each agent, so a restart mid-pass never repeats a trade
+  for (const def of allAgents(load())) {
+    const now = Math.floor(Date.now() / 1000);
+    const s = load();
+    const st = s.runs[def.id] ?? { day: 0, trades: 0 };
+    const slot = slotOf(def, now);
+    if ((st.slot ?? (st.hour !== undefined && (def.everyMinutes ?? 60) === 60 ? st.hour : -1)) === slot) continue;
+    const res = await runAgent(def, st, now);
+    const fresh = load(); // reread: a visitor may have created an agent meanwhile
+    fresh.runs[def.id] = res;
+    if (res.last) fresh.log = [{ at: res.last.at, agent: def.id, name: def.name, house: def.house, outcome: res.last.outcome, detail: res.last.detail, tx: res.last.tx }, ...(fresh.log ?? [])].slice(0, LOG_KEEP);
+    save(fresh); // after each agent, so a restart mid-pass never repeats a trade
     ran++;
   }
   return { ran };
 }
+
+/** Latest decisions by every agent, bought, skipped or failed. */
+export const decisionLog = (n = 40) => (load().log ?? []).slice(0, n);
 
 export function startAgents() {
   const g = globalThis as unknown as { __tokayAgents?: boolean };
@@ -139,13 +151,12 @@ export function startAgents() {
   g.__tokayAgents = true;
   let running = false;
   const tick = () => {
-    // Run a few minutes into each hour, after the 1-hour contracts of the previous hour settle.
-    if (running || new Date().getUTCMinutes() < 3) return;
+    if (running) return;
     running = true;
     runAgentsDue().then((r) => { if (r.ran) console.log(`[agents] ran ${r.ran}`); }).catch((e) => console.error("[agents] pass failed", e)).finally(() => { running = false; });
   };
   setTimeout(tick, 30_000);
-  setInterval(tick, 5 * 60_000);
+  setInterval(tick, 60_000);
 }
 
 export function createAgent(input: { name?: string; rules?: Partial<AgentRules> }, visitor: string) {

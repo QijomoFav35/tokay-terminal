@@ -9,6 +9,7 @@ import { ata, buyIx, createAtaIx, ed25519Ix } from "@tokay/options/chain";
 import { PayoffChart } from "@/components/PayoffChart";
 import { TokenIcon } from "@/components/TokenIcon";
 import { explorer } from "@/components/DevnetWallet";
+import { LiveFeed } from "@/components/LiveFeed";
 
 type Side = "call" | "put";
 type Expiry = "1h" | "1d";
@@ -221,6 +222,8 @@ export function TradeClient() {
           </p>
         </section>
       </div>
+      <LiveFeed compact />
+      <p className="op-muted op-small"><Link href="/agents">See all agents and their decisions</Link></p>
     </div>
   );
 }

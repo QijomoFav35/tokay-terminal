@@ -27,25 +27,45 @@ export interface AgentDef {
   rules: AgentRules;
   house: boolean;
   createdAt: number;
+  /** How often it decides, in minutes (default 60). */
+  everyMinutes?: number;
 }
 
 export const LIMITS = { size: 50, perDay: 24, symbols: 11, name: 24 } as const;
+/** House agents may trade more often than visitor agents. */
+export const HOUSE_MAX_PER_DAY = 96;
 
 /** Signal windows: a 1-hour contract reads the last 3 hours, a 1-day contract the last 24. */
 export const SIGNAL = { "1h": { hours: 3, minMovePct: 0.6 }, "1d": { hours: 24, minMovePct: 2.5 } } as const;
 export const WEEKEND_MIN_MOVE_PCT = 1;
 
+const ALL: string[] = [];
+const h = (id: string, name: string, role: string, everyMinutes: number, rules: AgentRules): AgentDef => ({ id, name, role, rules, house: true, createdAt: 0, everyMinutes });
+
+/** House agents are run by the operator and labeled "House" on the site. */
 export const HOUSE_AGENTS: AgentDef[] = [
-  { id: "bedrock", name: "Bedrock", role: "Benchmark: one 1-day at-the-price NVIDIA call a day", house: true, createdAt: 0,
-    rules: { symbols: ["NVDAx"], direction: "calls", expiry: "1d", strikeSteps: 0, size: 1, perDay: 1 } },
-  { id: "tempo", name: "Tempo", role: "Momentum: a 1-hour option in the direction of any 3-hour move over 0.6%", house: true, createdAt: 0,
-    rules: { symbols: [], direction: "momentum", expiry: "1h", strikeSteps: 1, size: 2, perDay: 24 } },
-  { id: "riptide", name: "Riptide", role: "Contrarian: a 1-day option against any 24-hour move over 2.5%", house: true, createdAt: 0,
-    rules: { symbols: [], direction: "contrarian", expiry: "1d", strikeSteps: 0, size: 1, perDay: 3 } },
-  { id: "meridian", name: "Meridian", role: "Value: the 1-day contract priced closest to the model's value without markup", house: true, createdAt: 0,
-    rules: { symbols: [], direction: "value", expiry: "1d", strikeSteps: 0, size: 1, perDay: 4 } },
-  { id: "gapwatch", name: "Gapwatch", role: "Weekends: a 1-day option on the biggest move since Friday's close, in its direction", house: true, createdAt: 0,
-    rules: { symbols: [], direction: "weekend_gap", expiry: "1d", strikeSteps: 0, size: 1, perDay: 1 } },
+  h("bedrock", "Bedrock", "Benchmark: one 1-day at-the-price NVIDIA call a day", 60,
+    { symbols: ["NVDAx"], direction: "calls", expiry: "1d", strikeSteps: 0, size: 1, perDay: 1 }),
+  h("tempo", "Tempo", "Momentum: every 15 minutes, a 1-hour option in the direction of any 3-hour move over 0.6%", 15,
+    { symbols: ALL, direction: "momentum", expiry: "1h", strikeSteps: 1, size: 2, perDay: 96 }),
+  h("riptide", "Riptide", "Contrarian: a 1-day option against any 24-hour move over 2.5%", 60,
+    { symbols: ALL, direction: "contrarian", expiry: "1d", strikeSteps: 0, size: 1, perDay: 6 }),
+  h("meridian", "Meridian", "Value: every 15 minutes, the 1-day contract priced closest to the model's value without markup", 15,
+    { symbols: ALL, direction: "value", expiry: "1d", strikeSteps: 0, size: 1, perDay: 96 }),
+  h("gapwatch", "Gapwatch", "Weekends: a 1-day option on the biggest move since Friday's close, in its direction", 60,
+    { symbols: ALL, direction: "weekend_gap", expiry: "1d", strikeSteps: 0, size: 1, perDay: 2 }),
+  h("sprint", "Sprint", "Fast momentum on NVIDIA, Tesla, AMD and Coinbase: every 15 minutes, a 1-hour option at the price in the direction of a 3-hour move over 0.6%", 15,
+    { symbols: ["NVDAx", "TSLAx", "AMDx", "COINx"], direction: "momentum", expiry: "1h", strikeSteps: 0, size: 1, perDay: 96 }),
+  h("undertow", "Undertow", "Fast contrarian: every 15 minutes, a 1-hour option against any 3-hour move over 0.6%", 15,
+    { symbols: ALL, direction: "contrarian", expiry: "1h", strikeSteps: 0, size: 1, perDay: 96 }),
+  h("keel", "Keel", "Hourly value: every 30 minutes, the 1-hour contract priced closest to its value without markup", 30,
+    { symbols: ALL, direction: "value", expiry: "1h", strikeSteps: 0, size: 2, perDay: 48 }),
+  h("lattice", "Lattice", "Rotating calls: every 20 minutes, a 1-hour call one strike out, on the next stock in turn", 20,
+    { symbols: ALL, direction: "calls", expiry: "1h", strikeSteps: 1, size: 1, perDay: 72 }),
+  h("halyard", "Halyard", "Hedger: a 1-day put on MicroStrategy or Coinbase every hour, in turn", 60,
+    { symbols: ["MSTRx", "COINx"], direction: "puts", expiry: "1d", strikeSteps: 1, size: 1, perDay: 24 }),
+  h("northstar", "Northstar", "Daily value, larger size: every 30 minutes, the best-value 1-day contract, 3 at a time", 30,
+    { symbols: ALL, direction: "value", expiry: "1d", strikeSteps: 0, size: 3, perDay: 48 }),
 ];
 
 export interface Series {
@@ -79,7 +99,7 @@ export function decide(rules: AgentRules, data: Series[], now: number): Intent {
   if (rules.direction === "value") return { scanValue: true };
 
   if (rules.direction === "calls" || rules.direction === "puts") {
-    const s = pool[Math.floor(now / 3600) % pool.length]; // rotate through its stocks hour by hour
+    const s = pool[Math.floor(now / 900) % pool.length]; // rotate through its stocks every 15 minutes
     return { symbol: s.symbol, side: rules.direction === "calls" ? "call" : "put", reason: `Rule: always ${rules.direction} on ${name(s.symbol)}.` };
   }
 

@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { explorer } from "@/components/DevnetWallet";
+import { LiveFeed } from "@/components/LiveFeed";
 
 type Direction = "calls" | "puts" | "momentum" | "contrarian" | "value";
 interface Row {
@@ -43,11 +44,13 @@ export function AgentsClient() {
       <section className="op-hero">
         <h1>Agents that trade these options</h1>
         <p>
-          Each agent is a wallet with one written rule. Every hour it reads the real share prices, decides, and buys at most one contract
+          Each agent is a wallet with one written rule. On its own schedule, every 15 to 60 minutes, it reads the real share prices, decides, and buys at most one contract
           through the same signed quote you get, or says why it skipped. Results come only from chain. The pool prices with a markup,
-          so an agent with no real edge should lose a little over time; this board shows that rather than hiding it.
+          so an agent with no real edge should lose a little over time; this board shows that rather than hiding it. House agents are run by us and labeled House.
         </p>
       </section>
+
+      <LiveFeed />
 
       <section className="op-card">
         <h2>Leaderboard</h2>
