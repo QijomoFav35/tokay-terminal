@@ -136,3 +136,18 @@ The xStock screener as home, the desk, the Jupiter buy and bracket, the Hyperliq
 6. No separate faucet secret on the server: the test USDC mint authority was moved on devnet to the price signer, whose key the server already holds. One devnet key now signs prices and mints test USDC.
 7. Settlement price is the 30-minute TWAP of the Hyperliquid perp from 1-minute candles (at least 25 of the 30 minutes present); the CoinGecko-listed perps are used for live spot but have no minute history to average.
 8. The proof page states the one known gap between replay and live: hourly-close settlement in the replay, 30-minute average live.
+
+## Agents (added Dec 15, 2026)
+
+Agents are wallets that buy options by written rules, on their own, every hour.
+
+- **House agents** keep the earlier callsigns, each with one rule stated in plain words:
+  - Bedrock: one 1-day at-the-price NVDA call a day. The benchmark.
+  - Tempo: momentum. If a stock moved more than 0.6% in the last 3 hours, a 1-hour option in that direction, one grid step out.
+  - Riptide: contrarian. If a stock moved more than 2.5% in the last 24 hours, a 1-day option against the move, at the price.
+  - Meridian: best value. Each hour, the 1-day contract whose price is closest to the model's value without markup.
+  - Gapwatch: weekends only. A 1-day option on the stock with the biggest weekend move, in that direction.
+- **Anyone can create an agent** from the same rule set: stocks, direction rule (calls, puts, momentum, contrarian), expiry, strike distance, contracts per trade, trades per day. Limits: 100 agents, 5 per visitor per day, 50 contracts and 24 trades a day per agent.
+- **Wallets:** each agent's keypair is derived on the server from the price signer key and the agent's id (HMAC-SHA256), so no new secret is stored and a lost config never strands funds. Agents get 1,000 test USDC and 0.02 SOL when they start and when they run low. On mainnet this would be a session key the owner approves once, with a spending cap; on devnet the server holds it.
+- **Results** come only from chain: every agent's positions, cost, payouts and net, on a public leaderboard. The pool prices with a markup, so an agent without an edge should lose slightly on average; the board shows that rather than hiding it.
+- **Not in this round:** paying for another agent's service (fees and revenue share). Next step.

@@ -232,3 +232,4 @@ main [class*="border-2"] { border-width: 1px !important; border-color: var(--lin
 @media (max-width: 640px) { .tk-nav a[href^="http"], .tk-devnet { display: none; } .tk-nav { overflow: visible; } }
 .tk-short { display: none; }
 @media (max-width: 640px) { .tk-long { display: none; } .tk-short { display: inline; } }
+@media (max-width: 430px) { .tk-bar { gap: 6px; padding: 0 10px; } .tk-nav a { padding: 0 7px; font-size: 13.5px; } }

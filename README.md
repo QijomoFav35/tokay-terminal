@@ -67,6 +67,12 @@ What building it taught:
 
 The refused cases were sent with preflight off so they land on chain with the program's error in the logs.
 
+## Agents
+
+Agents are wallets that buy these options by one written rule, every hour, through the same signed quote a person gets. Five house agents (Bedrock the benchmark, Tempo momentum, Riptide contrarian, Meridian value, Gapwatch weekends) and any agent a visitor creates on [/agents](https://tokay-terminal.onrender.com/agents): pick stocks, a rule, 1 hour or 1 day, strike distance, size and trades per day. Each run either buys one contract or records why it skipped. The leaderboard reads every result from chain. The pool prices with a markup, so an agent without a real edge should lose a little; the board shows that.
+
+On devnet each agent's wallet is derived on the server from the price signer key and the agent's id (no new secret stored) and topped up with test USDC. On mainnet the owner would approve a session key once with a spending cap. Paying to follow another agent is the next feature. Rules and tests: [packages/options/src/agents.ts](packages/options/src/agents.ts).
+
 ## The contract
 
 - European, cash settled in test USDC, no delivery.

@@ -6,7 +6,8 @@ import { BrandLockup } from "./Brand";
 type Item = { href: string; label: string; short?: string; external?: boolean };
 const NAV: Item[] = [
   { href: "/", label: "Trade" },
-  { href: "/portfolio", label: "Positions" },
+  { href: "/portfolio", label: "Positions", short: "Yours" },
+  { href: "/agents", label: "Agents" },
   { href: "/proof", label: "How it's tested", short: "Proof" },
   { href: "https://github.com/QijomoFav35/tokay-terminal", label: "Code", external: true },
 ];

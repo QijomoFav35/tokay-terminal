@@ -20,6 +20,11 @@
       "types": "./dist/devnet.d.ts",
       "import": "./dist/devnet.js",
       "default": "./dist/devnet.js"
+    },
+    "./agents": {
+      "types": "./dist/agents.d.ts",
+      "import": "./dist/agents.js",
+      "default": "./dist/agents.js"
     }
   },
   "scripts": {

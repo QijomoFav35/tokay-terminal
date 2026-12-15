@@ -1,7 +1,9 @@
-/** Starts automatic settlement of expired options when the Node.js server boots (not during build). */
+/** Starts automatic settlement and the option-trading agents when the Node.js server boots (not during build). */
 export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs" && process.env.DISABLE_SCHEDULER !== "1") {
     const { startSettler } = await import("./lib/options-server");
     startSettler();
+    const { startAgents } = await import("./lib/agents-server");
+    startAgents();
   }
 }

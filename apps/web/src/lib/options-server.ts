@@ -86,7 +86,7 @@ export async function spot(symbol: string): Promise<Spot | null> {
 }
 
 /** Hourly perp closes for the last 61 days, keyed by close time. */
-async function hourly(symbol: string): Promise<{ t: number; p: number }[]> {
+export async function hourly(symbol: string): Promise<{ t: number; p: number }[]> {
   return cached(`hourly:${symbol}`, 600, async () => {
     const end = Date.now();
     const c = await hl<{ T: number; c: string }[]>({ type: "candleSnapshot", req: { coin: HL_MAP[symbol].coin, interval: "1h", startTime: end - 61 * 86_400_000, endTime: end } });

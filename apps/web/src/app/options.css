@@ -115,3 +115,14 @@
 @media (prefers-reduced-motion: no-preference) {
   .op-seg button, .op-strikes button, .op-mkt { transition: background-color 0.15s, color 0.15s; }
 }
+.op-agent-cell { min-width: 260px; white-space: normal !important; }
+.op-wrap-text { white-space: normal !important; max-width: 380px; line-height: 1.45; }
+.op-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; padding: 0 18px 16px; }
+.op-form label, .op-form fieldset { display: grid; gap: 6px; font-weight: 600; font-size: 13.5px; border: 0; padding: 0; margin: 0; }
+.op-form input, .op-form select { height: 40px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; font: inherit; font-weight: 500; background: #fff; }
+.op-form fieldset, .op-form .op-buy, .op-form .op-notice, .op-form .op-fine { grid-column: 1 / -1; }
+.op-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.op-chips button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 600; cursor: pointer; }
+.op-chips button.on { border-color: var(--acc); background: #e8f3ef; color: var(--acc); }
+.op-form label, .op-form fieldset { min-width: 0; }
+.op-form input, .op-form select { width: 100%; min-width: 0; text-overflow: ellipsis; }
