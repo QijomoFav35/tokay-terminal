@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { Keypair, PublicKey, SystemProgram, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { Buffer } from "buffer";
 import { capWidth, paramsFor, quote, strikeGrid } from "@tokay/options";
-import { HOUSE_AGENTS, LIMITS, decide, describeRules, pickStrike, validateRules, type AgentDef, type AgentRules, type Series } from "@tokay/options/agents";
+import { HOUSE_AGENTS, LIMITS, decide, describeRules, edgeCheck, pickStrike, validateRules, type AgentDef, type AgentRules, type Series } from "@tokay/options/agents";
 import { ata, buyIx, createAtaIx, ed25519Ix, mintToIx, toUsdcUnits } from "@tokay/options/chain";
 import { DEVNET } from "@tokay/options/devnet";
 import { UNDERLYINGS, UserError, connection, hourly, positions, price, priceSigner, signedQuote, spot } from "./options-server";
@@ -109,11 +109,15 @@ async function runAgent(def: AgentDef, st: RunState, now: number): Promise<RunSt
       return { strike, q: await signedQuote({ symbol: intent.symbol, side: intent.side, strike, expiry: def.rules.expiry, size: def.rules.size, buyer: kp.publicKey.toBase58() }) };
     };
     const { strike, q } = await quoteNow().catch((e) => { if (e instanceof UserError && /grid/.test(e.message)) return quoteNow(); throw e; });
+    const ser = data.find((d) => d.symbol === intent.symbol);
+    if (!ser) return { ...next, last: { at: now, outcome: "skipped", detail: "No price history for that stock." } };
+    const edge = edgeCheck({ rules: def.rules, series: ser, side: intent.side, strike, width: q.quote.width, hoursToExpiry: (q.quote.expiry - now) / 3600, costPerContract: q.quote.totalCost / def.rules.size });
+    if (!edge.ok) return { ...next, last: { at: now, outcome: "skipped", detail: edge.reason } };
     const mint = new PublicKey(DEVNET.testUsdcMint);
     const signed = { message: Buffer.from(q.signed.message, "base64"), signature: Buffer.from(q.signed.signature, "base64"), signer: Buffer.from(q.signed.signer, "base64") };
     const tx = new Transaction().add(ed25519Ix(signed), buyIx({ buyer: kp.publicKey, buyerToken: ata(kp.publicKey, mint), quoteId: BigInt(q.quoteId) }));
     const sig = await sendAndConfirmTransaction(connection(), tx, [kp], { commitment: "confirmed" });
-    const detail = `${intent.reason} Bought ${def.rules.size} ${intent.symbol.replace(/x$/, "")} ${strike} ${intent.side}${def.rules.size > 1 ? "s" : ""}, ${def.rules.expiry}, for $${q.quote.totalCost.toFixed(2)}.`;
+    const detail = `${intent.reason} ${edge.reason} Bought ${def.rules.size} ${intent.symbol.replace(/x$/, "")} ${strike} ${intent.side}${def.rules.size > 1 ? "s" : ""}, ${def.rules.expiry}, for $${q.quote.totalCost.toFixed(2)}.`;
     return { ...next, trades: next.trades + 1, last: { at: now, outcome: "bought", detail, tx: sig } };
   } catch (e) {
     const msg = e instanceof UserError ? e.message : "Could not trade this hour.";

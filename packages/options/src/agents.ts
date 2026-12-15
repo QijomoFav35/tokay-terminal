@@ -1,6 +1,8 @@
 /**
  * Option-trading agents: written rules, no hidden model. Each run looks at recent
  * real-share prices and either picks one contract to buy or says why it skipped.
+ * Every pick must pass edgeCheck: in the stock's own history, the same contract
+ * after the same signal must have paid back more than it costs.
  * Pure functions; the server supplies prices and does the buying.
  */
 import type { Side } from "./index.js";
@@ -40,7 +42,7 @@ export const SIGNAL = { "1h": { hours: 3, minMovePct: 0.6 }, "1d": { hours: 24, 
 export const WEEKEND_MIN_MOVE_PCT = 1;
 
 const ALL: string[] = [];
-const h = (id: string, name: string, role: string, everyMinutes: number, rules: AgentRules): AgentDef => ({ id, name, role, rules, house: true, createdAt: 0, everyMinutes });
+const h = (id: string, name: string, role: string, everyMinutes: number, rules: AgentRules): AgentDef => ({ id, name, role: `${role}. Buys only when that contract paid back more than its cost in the stock's last 60 days`, rules, house: true, createdAt: 0, everyMinutes });
 
 /** House agents are run by the operator and labeled "House" on the site. */
 export const HOUSE_AGENTS: AgentDef[] = [
@@ -160,5 +162,58 @@ export function describeRules(r: AgentRules): string {
     value: `buys the ${exp} contract priced closest to the model's value without markup`,
     weekend_gap: `on weekends, buys a ${exp} option on the biggest move since Friday's close`,
   }[r.direction];
-  return `On ${where}, ${what}, ${strike}, ${r.size} contract${r.size > 1 ? "s" : ""} a trade, at most ${r.perDay} a day.`;
+  return `On ${where}, ${what}, ${strike}, ${r.size} contract${r.size > 1 ? "s" : ""} a trade, at most ${r.perDay} a day, and only when that contract paid back more than its cost in the stock's last 60 days.`;
+}
+
+// ---------------------------------------------------------------- edge check
+
+export interface EdgeInput {
+  rules: AgentRules;
+  series: Series;
+  side: Side;
+  strike: number;
+  width: number;
+  hoursToExpiry: number;
+  /** What one contract costs the agent, fee included. */
+  costPerContract: number;
+}
+export interface Edge { ok: boolean; samples: number; avgPayout: number; cost: number; reason: string }
+
+/** Fewest similar past hours the check needs before it trusts the average. */
+export const EDGE_MIN_SAMPLES = 20;
+/** The average past payout must beat the cost by this much, so noise alone does not pass. */
+export const EDGE_MARGIN = 1.1;
+
+/**
+ * Would this contract have paid back more than it costs in the past?
+ * Finds every past hour in the stock's own 60-day hourly history where the agent's
+ * signal fired the same way it fires now (for rules with no signal, every hour),
+ * applies the move that followed over the contract's life to today's price, and
+ * averages what the contract would have paid. The agent buys only if that average
+ * beats the cost by EDGE_MARGIN over at least EDGE_MIN_SAMPLES cases.
+ */
+export function edgeCheck(e: EdgeInput): Edge {
+  const p = e.series.closes.map((c) => c.p);
+  const H = Math.max(1, Math.round(e.hoursToExpiry));
+  const sig = e.rules.direction === "momentum" || e.rules.direction === "contrarian" ? SIGNAL[e.rules.expiry] : null;
+  const want = e.side === "call" ? 1 : -1;
+  // Momentum buys calls after rises; contrarian buys calls after falls.
+  const signFor = sig ? (e.rules.direction === "momentum" ? want : -want) : 0;
+  let n = 0, sum = 0;
+  for (let i = sig ? sig.hours : 0; i + H < p.length; i++) {
+    if (sig) {
+      const m = (p[i] / p[i - sig.hours] - 1) * 100;
+      if (Math.abs(m) < sig.minMovePct || Math.sign(m) !== signFor) continue;
+    }
+    const st = e.series.spot * (p[i + H] / p[i]);
+    sum += Math.min(e.width, Math.max(0, e.side === "call" ? st - e.strike : e.strike - st));
+    n++;
+  }
+  const avg = n ? sum / n : 0;
+  const nm = name(e.series.symbol);
+  const what = `${nm} ${e.strike} ${e.side}`;
+  if (n < EDGE_MIN_SAMPLES) return { ok: false, samples: n, avgPayout: avg, cost: e.costPerContract, reason: `Skipped the ${what}: only ${n} similar past hours, too few to trust.` };
+  const ok = avg >= e.costPerContract * EDGE_MARGIN;
+  const line = `In ${n} similar past hours the ${what} would have paid $${avg.toFixed(2)} on average against a $${e.costPerContract.toFixed(2)} cost.`;
+  return { ok, samples: n, avgPayout: avg, cost: e.costPerContract, reason: ok ? line : `Skipped: ${line}` };
 }
