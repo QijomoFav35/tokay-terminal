@@ -48,8 +48,6 @@ const h = (id: string, name: string, role: string, everyMinutes: number, rules: 
 export const HOUSE_AGENTS: AgentDef[] = [
   h("bedrock", "Bedrock", "Benchmark: one 1-day at-the-price NVIDIA call a day", 60,
     { symbols: ["NVDAx"], direction: "calls", expiry: "1d", strikeSteps: 0, size: 1, perDay: 1 }),
-  h("tempo", "Tempo", "Momentum: every 15 minutes, a 1-hour option in the direction of any 3-hour move over 0.6%", 15,
-    { symbols: ALL, direction: "momentum", expiry: "1h", strikeSteps: 1, size: 2, perDay: 96 }),
   h("riptide", "Riptide", "Contrarian: a 1-day option against any 24-hour move over 2.5%", 60,
     { symbols: ALL, direction: "contrarian", expiry: "1d", strikeSteps: 0, size: 1, perDay: 6 }),
   h("meridian", "Meridian", "Value: every 15 minutes, the 1-day contract priced closest to the model's value without markup", 15,
@@ -62,8 +60,6 @@ export const HOUSE_AGENTS: AgentDef[] = [
     { symbols: ALL, direction: "contrarian", expiry: "1h", strikeSteps: 0, size: 1, perDay: 96 }),
   h("keel", "Keel", "Hourly value: every 30 minutes, the 1-hour contract priced closest to its value without markup", 30,
     { symbols: ALL, direction: "value", expiry: "1h", strikeSteps: 0, size: 2, perDay: 48 }),
-  h("lattice", "Lattice", "Rotating calls: every 20 minutes, a 1-hour call one strike out, on the next stock in turn", 20,
-    { symbols: ALL, direction: "calls", expiry: "1h", strikeSteps: 1, size: 1, perDay: 72 }),
   h("halyard", "Halyard", "Hedger: a 1-day put on MicroStrategy or Coinbase every hour, in turn", 60,
     { symbols: ["MSTRx", "COINx"], direction: "puts", expiry: "1d", strikeSteps: 1, size: 1, perDay: 24 }),
   h("northstar", "Northstar", "Daily value, larger size: every 30 minutes, the best-value 1-day contract, 3 at a time", 30,

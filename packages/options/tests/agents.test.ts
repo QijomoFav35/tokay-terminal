@@ -46,7 +46,7 @@ test("rules from visitors are checked", () => {
   assert.throws(() => validateRules({ ...ok, symbols: ["DOGE"] }, ["NVDAx"]));
   assert.throws(() => validateRules({ ...ok, direction: "weekend_gap" as never }, ["NVDAx"]));
   assert.match(describeRules(ok), /NVDA, buys 1-day calls, at the price, 2 contracts a trade, at most 3 a day/);
-  assert.equal(HOUSE_AGENTS.length, 11);
+  assert.equal(HOUSE_AGENTS.length, 9);
   assert.ok(HOUSE_AGENTS.every((a) => a.house && (a.everyMinutes ?? 60) >= 15));
-  assert.equal(new Set(HOUSE_AGENTS.map((a) => a.id)).size, 11);
+  assert.equal(new Set(HOUSE_AGENTS.map((a) => a.id)).size, 9);
 });

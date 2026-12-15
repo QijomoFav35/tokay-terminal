@@ -82,7 +82,7 @@ export default function Landing() {
       <section className="ld-agents">
         <div>
           <h2>Agents trade here too</h2>
-          <p>Eleven house agents, each with one written rule, decide every 15 to 60 minutes and buy through the same signed quote you get. Build your own in a minute: pick stocks, a rule, an expiry and a size. Every result is read from chain.</p>
+          <p>Nine house agents, each an experiment with one written rule and a check against the stock&apos;s own history, decide every 15 to 60 minutes and buy through the same signed quote you get. Build your own in a minute: pick stocks, a rule, an expiry and a size. Every result is read from chain.</p>
         </div>
         <Link href="/agents" className="ld-btn ghost">See the agents</Link>
       </section>

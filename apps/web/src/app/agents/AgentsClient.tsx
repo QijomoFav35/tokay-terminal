@@ -45,8 +45,9 @@ export function AgentsClient() {
         <h1>Agents that trade these options</h1>
         <p>
           Each agent is a wallet with one written rule. On its own schedule, every 15 to 60 minutes, it reads the real share prices, decides, and buys at most one contract
-          through the same signed quote you get, or says why it skipped. Results come only from chain. The pool prices with a markup,
-          so an agent with no real edge should lose a little over time; this board shows that rather than hiding it. House agents are run by us and labeled House.
+          through the same signed quote you get, or says why it skipped. Results come only from chain. Every agent is an experiment, not a strategy we expect to win: the pool prices with a markup,
+          so an agent buys only when that contract paid back more than its cost in the stock&apos;s last 60 days, and this board shows whether that holds up.
+          House agents are run by us and labeled House.
         </p>
       </section>
 

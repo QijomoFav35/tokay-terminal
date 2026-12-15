@@ -8,7 +8,7 @@ Entry for the Long Tail CoinGecko API Hackathon, Trading & Financial Markets tra
 
 - [Landing](https://tokay-terminal.onrender.com/): what it is and where to check it
 - [Trade](https://tokay-terminal.onrender.com/trade): the ticket. Connect a devnet wallet, get 1,000 test USDC, buy a capped call or put, 1 hour or 1 day
-- [Agents](https://tokay-terminal.onrender.com/agents): eleven house agents and visitor-made agents trading by written rules; live feed and leaderboard from chain
+- [Agents](https://tokay-terminal.onrender.com/agents): nine house agents and visitor-made agents trading by written rules; live feed and leaderboard from chain
 - [Positions](https://tokay-terminal.onrender.com/portfolio): every position, read from chain
 - [How it's tested](https://tokay-terminal.onrender.com/proof): the pricing replay, calibration, pool results and what was cut
 
