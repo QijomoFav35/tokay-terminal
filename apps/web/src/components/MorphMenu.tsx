@@ -33,13 +33,14 @@ export function MorphMenu({ label, align, className = "", active = false, childr
     return () => { document.removeEventListener("mousedown", off); document.removeEventListener("keydown", esc); };
   }, [open]);
   const t = reduce ? { duration: 0 } : spring;
+  const closedW = align === "left" ? 98 : 104;
   return (
     <div ref={box} className={`mm mm-${align} ${className}`}>
-      <motion.div layout transition={t} className={`mm-shell ${open ? "open" : ""} ${active && !open ? "on" : ""}`} style={{ borderRadius: 19 }}>
-        <motion.button layout="position" transition={t} className="mm-pill" aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((o) => !o)}>
+      <motion.div className={`mm-shell ${open ? "open" : ""} ${active && !open ? "on" : ""}`} initial={false} animate={{ width: open ? 232 : closedW, height: open ? "auto" : 38 }} transition={t}>
+        <button className="mm-pill" aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((o) => !o)}>
           <BurgerIcon open={open} />
           {label}
-        </motion.button>
+        </button>
         <AnimatePresence initial={false}>
           {open && (
             <motion.div key="items" className="mm-items" role="menu" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: reduce ? 0 : 0.08 } }} exit={{ opacity: 0, transition: { duration: 0.08 } }} onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>
