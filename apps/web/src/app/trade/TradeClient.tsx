@@ -53,6 +53,16 @@ export function TradeClient() {
   const [notice, setNotice] = useState<{ kind: "ok" | "err"; text: string; tx?: string } | null>(null);
   const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
 
+  // Deep links from /insights: /trade?symbol=NVDAx&side=call&strike=124&expiry=1d
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const s = q.get("symbol"), sd = q.get("side"), k = Number(q.get("strike")), e = q.get("expiry");
+    if (s && /^[A-Z]{2,6}x$/.test(s)) setSymbol(s);
+    if (sd === "call" || sd === "put") setSide(sd);
+    if (e === "1h" || e === "1d") setExpiry(e);
+    if (k > 0) setStrike(k);
+  }, []);
+
   useEffect(() => { const t = setInterval(() => setNow(Math.floor(Date.now() / 1000)), 15_000); return () => clearInterval(t); }, []);
 
   useEffect(() => {

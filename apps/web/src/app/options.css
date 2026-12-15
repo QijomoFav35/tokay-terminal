@@ -186,3 +186,27 @@
 .op-pricechart path { fill: none; stroke: var(--ink); stroke-width: 1.8; }
 .op-pricechart text { font-size: 11px; fill: var(--muted); }
 @media (max-width: 760px) { .op-quick button, .op-view button { min-height: 38px; } }
+.in-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.in-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; display: grid; gap: 10px; align-content: start; border-top: 4px solid #c9d1ce; }
+.in-up { border-top-color: var(--long); background: linear-gradient(180deg, #eef8f3 0, #fff 90px); }
+.in-down { border-top-color: var(--short); background: linear-gradient(180deg, #fcf0f1 0, #fff 90px); }
+.in-flat { border-top-color: var(--sel); background: linear-gradient(180deg, #f5f1fe 0, #fff 90px); }
+.in-card header { display: flex; align-items: center; gap: 10px; }
+.in-card header div { display: grid; line-height: 1.2; flex: 1; min-width: 0; }
+.in-card header small { color: var(--muted); font-size: 12px; }
+.in-lean { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+.in-lean-up { background: #dff3e9; color: var(--long); }
+.in-lean-down { background: #f9e1e4; color: var(--short); }
+.in-lean-flat { background: var(--sel-bg); color: var(--sel); }
+.in-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin: 0; }
+.in-stats div { display: grid; }
+.in-stats dt { font-size: 11.5px; color: var(--muted); }
+.in-stats dd { margin: 0; font-weight: 650; font-size: 14px; font-variant-numeric: tabular-nums; }
+.in-meaning { margin: 0; font-size: 14px; line-height: 1.5; }
+.in-card p { margin: 0; }
+.in-card footer { margin-top: 4px; }
+.in-both { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.in-go { display: flex; justify-content: center; align-items: center; min-height: 42px; border-radius: 11px; font-weight: 700; font-size: 14px; text-decoration: none; color: #fff; background: var(--cta); text-align: center; padding: 0 10px; }
+.in-go-call { background: var(--long); }
+.in-go-put { background: var(--short); }
+@media (prefers-reduced-motion: no-preference) { .in-go { transition: filter 0.15s, transform 0.1s; } .in-go:hover { filter: brightness(1.08); } .in-go:active { transform: scale(0.99); } }

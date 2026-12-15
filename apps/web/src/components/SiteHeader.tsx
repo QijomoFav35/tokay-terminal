@@ -7,6 +7,7 @@ import { HeaderWallet } from "./HeaderWallet";
 type Item = { href: string; label: string; short?: string; external?: boolean };
 const NAV: Item[] = [
   { href: "/trade", label: "Trade" },
+  { href: "/insights", label: "Insights" },
   { href: "/agents", label: "Agents" },
   { href: "/portfolio", label: "Positions", short: "Yours" },
   { href: "/proof", label: "Proof" },
