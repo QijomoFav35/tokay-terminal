@@ -113,7 +113,7 @@ export async function mintCheck(symbol: string): Promise<MintCheck | { error: st
 
 // ---------------------------------------------------------------- quotes
 
-interface JupOrder { inAmount: string; outAmount: string; feeBps?: number; router?: string; transaction: string | null; error?: string; errorMessage?: string }
+interface JupOrder { inputMint: string; outputMint: string; inAmount: string; outAmount: string; feeBps?: number; router?: string; transaction: string | null; error?: string; errorMessage?: string }
 
 async function jupOrder(inputMint: string, outputMint: string, amountRaw: bigint): Promise<JupOrder> {
   // No taker: Jupiter returns a quote and transaction: null. We assert that.
@@ -123,11 +123,18 @@ async function jupOrder(inputMint: string, outputMint: string, amountRaw: bigint
   const o = await json<JupOrder>(url, { headers });
   if (o.transaction !== null && o.transaction !== undefined) throw new Error("unexpected transaction in a quote-only request; discarded");
   if (o.error || o.errorMessage) throw new Error(o.errorMessage ?? o.error);
+  if (o.inputMint !== inputMint || o.outputMint !== outputMint || BigInt(o.inAmount) !== amountRaw || BigInt(o.outAmount) <= 0n)
+    throw new Error("Route does not match the requested pair or quantity.");
   return o;
 }
 
+export async function exitForOrder(mint: string, raw: string) {
+  const sell = await jupOrder(mint, USDC.mint, BigInt(raw));
+  return Number(BigInt(sell.outAmount)) / 10 ** USDC.decimals;
+}
+
 /** A buy quote for sizeUsd of USDC, then a sell quote for exactly the quantity it buys. */
-export async function routeQuote(symbol: string, sizeUsd: number): Promise<RouteQuote> {
+export async function routeQuote(symbol: string, sizeUsd: number, fresh = false): Promise<RouteQuote> {
   const m = market(symbol);
   if (!m) throw new Error("unknown market");
   if (!(sizeUsd > 0) || sizeUsd > 1_000_000) throw new Error("size must be between $0 and $1,000,000");
@@ -135,7 +142,8 @@ export async function routeQuote(symbol: string, sizeUsd: number): Promise<Route
   if ("error" in mc) throw new Error(mc.error);
   if (!mc.ok) throw new Error(mc.reasons.join(" "));
   const size = Math.round(sizeUsd * 100) / 100;
-  return cached(`quote:${m.symbol}:${size}`, 8, async () => {
+  const load = async () => {
+    const started = Math.floor(Date.now() / 1000);
     const usdcRaw = BigInt(Math.round(size * 10 ** USDC.decimals));
     const buy = await jupOrder(USDC.mint, mc.mint, usdcRaw);
     const outRaw = BigInt(buy.outAmount);
@@ -143,12 +151,13 @@ export async function routeQuote(symbol: string, sizeUsd: number): Promise<Route
     const sell = outRaw > 0n ? await jupOrder(mc.mint, USDC.mint, outRaw) : null;
     return {
       key: quoteKey(m.symbol, size, "long"),
-      fetchedAt: Math.floor(Date.now() / 1000),
+      fetchedAt: started,
       source: "Jupiter Swap API v2 /order (quote only: no taker, no transaction)",
       buy: { usdcIn: Number(BigInt(buy.inAmount)) / 10 ** USDC.decimals, tokenOutUi: toUi(outRaw), feeBps: buy.feeBps ?? null, router: buy.router ?? null },
       sell: sell ? { tokenInUi: toUi(BigInt(sell.inAmount)), usdcOut: Number(BigInt(sell.outAmount)) / 10 ** USDC.decimals, feeBps: sell.feeBps ?? null, router: sell.router ?? null } : null,
     };
-  });
+  };
+  return fresh ? load() : cached(`quote:${m.symbol}:${size}`, 8, load);
 }
 
 // ---------------------------------------------------------------- the desk view

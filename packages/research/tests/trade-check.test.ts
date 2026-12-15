@@ -59,7 +59,7 @@ test("a short setup is never offered as a spot buy", () => {
 
 test("price leaving the band arrives as a Wait from shared research, still listed beside other blockers", () => {
   const r = tradeCheck({
-    view: view({ shared: { state: "wait", blockers: [{ state: "wait", reason: "Price 102 is outside the entry band 99–101." }] } }),
+    view: view({ shared: { state: "wait", blockers: [{ state: "wait", reason: "Price 102 is outside the entry band 99â€“101." }] } }),
     sizeUsd: 10_000, budgetUsd: 100, quote: quote(10_000), mint, now: NOW,
   });
   assert.equal(r.state, "skip"); // budget failure outranks wait
@@ -152,4 +152,51 @@ test("an uncertain basis blocks the assessment and shows no personal numbers", (
   const r = run(500, 100, { quote: q, mint: { ...mint, multiplier: 1.0028 } });
   assert.equal(r.state, "unavailable");
   assert.equal(r.numbers, null);
+});
+
+import { entryLimits, sampleSizes, compareSizes, finalAssessment } from "../src/trade-check.js";
+const base = (size=500, budget=100): CheckInput => ({
+  view: view(), sizeUsd: size, budgetUsd: budget, quote: quote(size), mint, now: NOW,
+});
+
+test("fixed quantity ceiling binds to the tightest check", () => {
+  const limit = (budget: number, high: number, fair?: number) => entryLimits(10, 100, 0, 98, 104, budget, 1.5, high, fair);
+  assert.equal(limit(20, 101).entryCeiling, 100);
+  assert.equal(limit(20, 101).remainingBps, 0);
+  assert.equal(limit(100, 101).entryCeiling, 100.4);
+  assert.equal(limit(100, 100.1).binding, "Entry band");
+  assert.equal(limit(100, 101, 99).binding, "Fair value");
+  assert.ok(limit(19, 101).remainingBps < 0);
+  assert.ok(entryLimits(10, 100, .01, 98, 104, 100, 1.5, 101).entryCeiling < 100);
+});
+
+test("only a quoted smaller size can trigger resize", () => {
+  const i = base(4000);
+  const qs = sampleSizes(4000).map(s => quote(s));
+  const rejected = sampleSizes(10000).map(s => quote(s));
+  assert.equal(compareSizes(base(10000), rejected).largest, null);
+  const c = compareSizes(i, qs);
+  assert.equal(c.largest, 1000);
+  assert.equal(c.resize, true);
+  assert.equal(compareSizes(i, qs.slice(1)).resize, false);
+  assert.equal(compareSizes(i, [quote(1000, {key:"OTHER|1000.00|long"}),...qs.slice(1)]).resize, false);
+  assert.equal(compareSizes(i, [quote(1000, {fetchedAt:NOW+1}),...qs.slice(1)]).resize, false);
+  assert.equal(compareSizes(i, qs.slice(0,-1)).resize, false);
+  assert.equal(compareSizes({...i,now:NOW+26}, qs).largest, null);
+  assert.equal(compareSizes({...i,view:view({shared:{state:"wait",blockers:[]}})}, qs).resize, false);
+  assert.deepEqual(sampleSizes(1), [1]);
+  assert.deepEqual(sampleSizes(1.001), []);
+  assert.deepEqual(sampleSizes(500), [125,250,375,500]);
+});
+
+test("final order assessment rejects minimum-output drift and stale evidence", () => {
+  const i = base(500, 11);
+  assert.ok(finalAssessment(i, 5, 500, NOW));
+  assert.equal(finalAssessment(i, 4.98, 498, NOW), null);
+  assert.equal(finalAssessment(i, 5, 495, NOW), null);
+  assert.equal(finalAssessment(i, 5, 500, NOW+26), null);
+  assert.equal(finalAssessment(i, 5, 500, NOW-10), null);
+  assert.equal(finalAssessment(i, 0, 500, NOW), null);
+  assert.equal(finalAssessment(i, 5, NaN, NOW), null);
+  assert.equal(finalAssessment({...i, view:view({direction:"short"})},5,500,NOW),null);
 });

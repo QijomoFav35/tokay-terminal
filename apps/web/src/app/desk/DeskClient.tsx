@@ -5,6 +5,7 @@ import { quoteKey, tradeCheck, type CheckResult, type MintCheck, type RouteQuote
 import type { DeskView } from "@/lib/desk";
 import { PriceChart, type Studies, type Timeframe } from "./PriceChart";
 import { TokenIcon } from "@/components/TokenIcon";
+import { SizeCurve } from "./SizeCurve";
 import { ExecutePanel, type Fill } from "./ExecutePanel";
 import { BracketPanel } from "./BracketPanel";
 import { PerpPanel } from "./PerpPanel";
@@ -119,19 +120,21 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
   // Route quote for this exact symbol and size. Earlier requests are aborted, and
   // any response whose key differs from the current request is ignored.
   useEffect(() => {
+    setQuote(null);
+    setQuoting(false);
     if (!view || direction !== "long" || !wantKey || !(size > 0) || "error" in view.mint) return;
     const ctrl = new AbortController();
     const t = setTimeout(() => {
       setQuoting(true);
       setQuoteErr(null);
-      fetch(`/api/v1/desk/${symbol}/quote?size=${Math.round(size * 100) / 100}`, { signal: ctrl.signal, cache: "no-store" })
+      fetch(`/api/v1/desk/${symbol}/quote?size=${Math.round(size * 100) / 100}&refresh=${requoteTick ? 1 : 0}`, { signal: ctrl.signal, cache: "no-store" })
         .then(async (r) => {
           const d = await r.json();
           if (!r.ok) throw new Error(d.error ?? `HTTP ${r.status}`);
           return d as RouteQuote;
         })
         .then((q) => {
-          if (q.key === wantKey) setQuote(q);
+          if (!ctrl.signal.aborted && q.key === wantKey) setQuote(q);
         })
         .catch((e) => {
           if (!ctrl.signal.aborted) setQuoteErr(e instanceof Error ? e.message : String(e));
@@ -356,7 +359,13 @@ export function DeskClient({ rows, initialSymbol, initialSize, initialBudget }: 
           <div className="detail"><span>Net reward / risk</span><b>{n ? `${n.target.netRR.toFixed(2)}×` : "—"}</b></div>
 
           {check && <Verdict check={check} size={size} budget={budget} quoting={quoting} />}
-          {direction === "long" && <ExecutePanel symbol={symbol} size={size} budget={budget} check={check} onFilled={setFill} />}
+          {view && direction === "long" && check && view.research?.setup && view.research.setup.expires_unix > now && (
+            <SizeCurve key={[symbol, size, budget, requoteTick].join(":")} input={{
+              view: { symbol, direction, shared: view.shared, setup: view.research?.setup ?? null, reference: view.reference, researchAsOf: view.research?.as_of_unix ?? null },
+              fairValue: view.fairValue, sizeUsd: size, budgetUsd: budget, quote, mint, now
+            }} check={check} onSelect={(v) => { setSizeText(String(v)); setRequoteTick((x) => x + 1); }} />
+          )}
+          {direction === "long" && <ExecutePanel key={[symbol, size, budget, requoteTick].join(":")} symbol={symbol} size={size} budget={budget} check={check} onFilled={setFill} />}
           {fill && fill.symbol === symbol && <BracketPanel fill={fill} />}
           {direction === "short" && <PerpPanel key={symbol} symbol={symbol} size={size} budget={budget} />}
           {check && !n && (

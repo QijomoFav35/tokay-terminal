@@ -85,6 +85,7 @@ export interface CheckInput {
 }
 
 export interface CheckNumbers {
+  limits?: { entryCeiling: number; remainingBps: number; binding: string };
   quantity: number;
   buyPrice: number; // USDC per token, all entry costs included (actual quote)
   entryCostPct: number; // vs CoinGecko reference
@@ -114,6 +115,7 @@ export function ratioAtLeast(gain: number, loss: number, min: number): boolean {
   return g * 10_000n >= l * BigInt(Math.round(min * 10_000));
 }
 
+const refValid = (value: number) => Number.isFinite(value) && value > 0;
 const trunc2 = (x: number) => Math.trunc(x * 100) / 100;
 
 import { MAX_PREMIUM_PCT, premiumPct, type FairValue } from "./fair-value.js";
@@ -178,6 +180,12 @@ export function tradeCheck(i: CheckInput): CheckResult {
     return done(null);
   }
 
+  if (q.buy.usdcIn !== i.sizeUsd || !Number.isFinite(q.buy.tokenOutUi) || !refValid(v.reference.usd)
+      || !Number.isFinite(q.fetchedAt) || q.fetchedAt > i.now || !v.setup.targets.length
+      || (q.sell && (!refValid(q.sell.usdcOut) || !refValid(q.sell.tokenInUi)))) {
+    blockers.push({ state: "unavailable", code: "route_data", reason: "Route amount, time or market evidence does not match this request." });
+    return done(null);
+  }
   const qty = q.buy.tokenOutUi;
   if (!(qty > 0)) {
     blockers.push({ state: "invalid", code: "zero_quantity", reason: `At $${i.sizeUsd} the route returns no tokens.`, fix: "Increase the order size." });
@@ -217,8 +225,9 @@ export function tradeCheck(i: CheckInput): CheckResult {
       fix: `Quoted costs here are ${((buyPrice / ref - 1) * 100).toFixed(2)}% in and ${(exitCost * 100).toFixed(2)}% out. Requote at a smaller size to see if lower costs lift ${target.label} to ${minRR}R; if they do not, this target does not pay enough for spot costs. A further target never qualifies a nearer one.`,
     });
 
+  const limits = entryLimits(qty, buyPrice, exitCost, s.stop_loss, target.price, i.budgetUsd, minRR, s.entry_high, i.fairValue?.usd);
   return done({
-    quantity: qty, buyPrice, entryCostPct, exitCostPct: exitCost * 100, lossAtStop, target, allTargets,
+    limits, quantity: qty, buyPrice, entryCostPct, exitCostPct: exitCost * 100, lossAtStop, target, allTargets,
     maxSizeWithinBudget: maxSize,
   });
 }
@@ -330,4 +339,60 @@ export function positionMath(a: {
     fitsBudget: lossAtStop > 0 && withinBudget(lossAtStop, a.budgetUsd),
     meetsMinRR: lossAtStop > 0 && ratioAtLeast(target.gain, lossAtStop, a.minRR),
   };
+}
+
+// Ceiling at fixed quantity. This is a sensitivity calculation, never a new route.
+export function entryLimits(q: number, paid: number, exit: number, stop: number,
+  target: number, budget: number, floor: number, high: number, fair?: number) {
+  const net = 1 - exit;
+  const bounds = [
+    { binding: "Loss budget", price: stop * net + budget / q },
+    { binding: "Reward / risk", price: net * (target + floor * stop) / (1 + floor) },
+    { binding: "Entry band", price: high },
+  ];
+  if (fair != null) bounds.push({ binding: "Fair value", price: fair * (1 + MAX_PREMIUM_PCT / 100) });
+  const { binding, price } = bounds.reduce((a, b) => a.price <= b.price ? a : b);
+  return { binding, entryCeiling: price, remainingBps: (price / paid - 1) * 10000 };
+}
+
+// Recheck both the expected and minimum order quantities with separate sell evidence.
+export function finalAssessment(input: CheckInput, qty: number, proceeds: number, now: number) {
+  const { view, quote, sizeUsd, budgetUsd } = input;
+  const s = view.setup;
+  if (!s || !quote || !view.reference || view.direction !== "long" || view.shared.state !== "ready"
+    || ![qty, proceeds, sizeUsd, budgetUsd, view.reference.usd, now, quote.fetchedAt, view.reference.time, view.researchAsOf]
+      .every(x => x != null && Number.isFinite(x) && x > 0)
+    || quote.fetchedAt > now || view.reference.time > now || view.researchAsOf! > now
+    || quote.buy.usdcIn !== sizeUsd || quote.key !== quoteKey(view.symbol, sizeUsd, "long")) return null;
+  const price = sizeUsd / qty;
+  if (price < s.entry_low || price > s.entry_high || !(s.stop_loss < price)
+    || !s.targets.length || s.targets.some(t => !(t.price > price))) return null;
+  const result = tradeCheck({ ...input, now, quote: { ...quote,
+    buy: { ...quote.buy, tokenOutUi: qty },
+    sell: { tokenInUi: qty, usdcOut: proceeds, router: null, feeBps: null },
+  } });
+  return result.state === "fits_budget" ? result.numbers : null;
+}
+
+export function sampleSizes(size: number) {
+  const cents = Math.round(size * 100);
+  if (!Number.isFinite(size) || size < 1 || size > 100000 || cents / 100 !== size) return [];
+  return [...new Set([1, 2, 3, 4].map(n => Math.floor(cents * n / 4) / 100).filter(n => n >= 1))];
+}
+
+export function compareSizes(input: CheckInput, quotes: RouteQuote[]) {
+  const rows = sampleSizes(input.sizeUsd).map(size => {
+    const quote = quotes.find(q => q.key === quoteKey(input.view.symbol, size, "long") && q.buy.usdcIn === size
+      && q.fetchedAt <= input.now && q.fetchedAt > input.now - 30);
+    const result = tradeCheck({ ...input, sizeUsd: size, quote: quote ?? null });
+    const price = result.numbers?.buyPrice;
+    const s = input.view.setup;
+    const fits = !!(quote && result.state === "fits_budget" && price && s && price >= s.entry_low && price <= s.entry_high);
+    return { size, result, fits, quotedAt: quote?.fetchedAt };
+  });
+  const request = rows[rows.length - 1];
+  const largest = rows.filter(r => r.fits).pop()?.size ?? null;
+  const resize = !!(largest && largest < input.sizeUsd && request?.quotedAt && request.result.numbers
+    && request.result.state === "skip" && request.result.blockers.every(b => ["budget", "reward_risk"].includes(b.code)));
+  return { rows, largest, resize };
 }

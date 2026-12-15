@@ -234,3 +234,10 @@ body:has(.tk-desk) { background: #f4f6f5; }
 .tk-desk.simple .flow, .tk-desk.simple .stats, .tk-desk.simple .evidence, .tk-desk.simple .quote, .tk-desk.simple .pro-only, .tk-desk.simple .levels-legend + .studies-legend { display: none !important; }
 .tk-desk.simple .watch .filters, .tk-desk.simple .watch .search { display: none; }
 @media (max-width: 730px) { .tk-desk .modebar { margin-bottom: 4px; } .tk-desk .seg button { min-height: 40px; } }
+
+.tk-desk .size-curve { margin: 14px 0; padding: 12px 0; border-block: 1px solid #dce7e2; }
+.tk-desk .size-curve table { width: 100%; margin-top: 12px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.tk-desk .size-curve caption { text-align: left; padding-bottom: 8px; font-weight: 600; }
+.tk-desk .size-curve :is(td, th) { padding: 6px 2px; text-align: right; overflow-wrap: anywhere; }
+.tk-desk .size-curve th:first-child { text-align: left; }
+.tk-desk .size-bar { display: block; height: 3px; background: #008464; border-radius: 2px; margin-top: 3px; }

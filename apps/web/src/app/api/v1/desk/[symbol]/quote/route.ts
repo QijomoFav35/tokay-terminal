@@ -11,7 +11,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ symbol: 
   const { symbol } = await params;
   const size = Number(new URL(req.url).searchParams.get("size"));
   try {
-    return Response.json(await routeQuote(symbol, size));
+    return Response.json(await routeQuote(symbol, size, new URL(req.url).searchParams.get("refresh") === "1"));
   } catch (e) {
     return Response.json({ error: e instanceof Error ? e.message : String(e) }, { status: 502 });
   }

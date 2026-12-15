@@ -11,6 +11,8 @@ import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import type { CheckResult } from "@tokay/research/trade-check";
 
 interface Order {
+  review: { loss: number; netRR: number };
+  wallet: string;
   requestId: string;
   transaction: string;
   expiresAt: number;
@@ -46,17 +48,18 @@ export function ExecutePanel({ symbol, size, budget, check, onFilled }: { symbol
       const r = await fetch(`/api/v1/desk/${symbol}/order`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ size_usd: size, loss_budget_usd: budget, taker: publicKey.toBase58() }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error ?? `Order failed (${r.status})`);
-      setOrder(j);
+      setOrder({ ...j, wallet: publicKey.toBase58() });
     } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { setBusy(""); }
   };
 
   const sign = async () => {
-    if (!order || !signTransaction) return;
-    if (Date.now() / 1000 > order.expiresAt) { setOrder(null); setErr("That order expired. Review a new one."); return; }
+    if (!order || !signTransaction || !clears || order.wallet !== publicKey.toBase58()) return;
+    if (Date.now() / 1000 >= order.expiresAt) { setOrder(null); setErr("That order expired. Review a new one."); return; }
     setBusy("sign"); setErr(null);
     try {
       const tx = VersionedTransaction.deserialize(fromB64(order.transaction));
       const signed = await signTransaction(tx);
+      if (Date.now() / 1000 >= order.expiresAt) throw new Error("Review expired while signing. Refresh the order.");
       const r = await fetch("/api/v1/desk/execute", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ requestId: order.requestId, signedTransaction: toB64(signed.serialize()) }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error ?? `Execute failed (${r.status})`);
@@ -82,8 +85,8 @@ export function ExecutePanel({ symbol, size, budget, check, onFilled }: { symbol
           <div className="detail"><span>Receive</span><b>{qty(order.summary.tokenOutUi)} {symbol}</b></div>
           {order.summary.minTokenOutUi !== null && <div className="detail"><span>At least</span><b>{qty(order.summary.minTokenOutUi)} {symbol}</b></div>}
           <div className="detail"><span>Mint</span><b className="mono">{order.summary.mint.slice(0, 6)}…{order.summary.mint.slice(-4)}</b></div>
-          <p className="note">Checked by Tokay: right mint, exact USDC, your wallet as signer, price within 2% of the check. Routed and landed by Jupiter.</p>
-          <button className="primary" disabled={busy !== ""} onClick={sign}>{busy === "sign" ? "Waiting for your wallet…" : "Sign in wallet"}</button>
+          <p className="note">At minimum output, modeled loss is ${order.review.loss.toFixed(2)} and reward/risk is {order.review.netRR.toFixed(2)}R. Gaps and costs can increase losses.</p>
+          <button className="primary" disabled={!clears || busy !== "" || order.wallet !== publicKey.toBase58() || Date.now() / 1000 >= order.expiresAt} onClick={sign}>{busy === "sign" ? "Waiting for your wallet…" : "Sign in wallet"}</button>
           <button className="secondary" disabled={busy !== ""} onClick={() => setOrder(null)}>Cancel</button>
         </div>
       )}
