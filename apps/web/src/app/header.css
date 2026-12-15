@@ -1,7 +1,7 @@
 /* Site header: a dark bar in Solana's colours with a thin purple-to-green line under it. */
 .hd { position: sticky; top: 0; z-index: 50; background: #0b0d12; font-family: var(--font-body), sans-serif;
   background-image: radial-gradient(ellipse 40% 140% at 8% 0%, rgba(153, 69, 255, 0.22), transparent 70%), radial-gradient(ellipse 30% 140% at 96% 0%, rgba(20, 241, 149, 0.12), transparent 70%); }
-.hd::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, #9945FF, #14F195); opacity: 0.8; }
+.hd::after { content: ""; position: absolute; z-index: 1; pointer-events: none; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, #9945FF, #14F195); opacity: 0.8; }
 .hd-bar { position: relative; height: 64px; display: flex; align-items: center; gap: 28px; padding: 0 max(20px, (100% - 1440px) / 2); }
 .hd-brand { flex: none; text-decoration: none; display: flex; align-items: center; }
 .hd .tk-brand { color: #fff; }
@@ -10,7 +10,7 @@
 .hd-nav a:hover, .hd-more > button:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
 .hd-nav a.on, .hd-more > button.on { color: #fff; background: rgba(255, 255, 255, 0.1); }
 .hd-more { position: relative; }
-.hd-pop { position: absolute; top: calc(100% + 8px); left: 0; min-width: 190px; background: #fff; border-radius: 14px; padding: 6px; box-shadow: 0 18px 44px rgba(13, 15, 20, 0.28); border: 1px solid #e3e8e4; display: grid; }
+.hd-pop { position: absolute; z-index: 3; top: calc(100% + 19px); left: 0; min-width: 190px; background: #fff; border-radius: 14px; padding: 6px; box-shadow: 0 18px 44px rgba(13, 15, 20, 0.28); border: 1px solid #e3e8e4; display: grid; }
 .hd-pop a { color: #13201d !important; height: 40px; border-radius: 9px; }
 .hd-pop a:hover { background: #f1f4f3 !important; }
 .hd-pop a.on { background: #f3eefe !important; color: #7c3aed !important; }
