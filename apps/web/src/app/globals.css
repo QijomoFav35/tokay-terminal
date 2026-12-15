@@ -3,7 +3,7 @@
 :root {
   color-scheme: light;
   /* One palette for every page: cool neutral paper, deep green ink, emerald accent. */
-  --paper: #f5f7f6;
+  --paper: #e9edf0;
   --card: #ffffff;
   --ink: #13201d;
   --muted: #5d6b67;

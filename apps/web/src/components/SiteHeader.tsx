@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
 import { BrandLockup } from "./Brand";
 import { HeaderWallet } from "./HeaderWallet";
+import { MorphMenu } from "./MorphMenu";
 
 type Item = { href: string; label: string; external?: boolean };
 /** Shown in the bar on desktop. */
@@ -23,50 +23,25 @@ const MORE: Item[] = [
 
 const active = (href: string, path: string) => !href.startsWith("http") && path.startsWith(href);
 
-/** Dark bar in Solana colours: brand left, main links, then the More menu and the wallet on the right. */
+/** Dark bar in Solana colours: brand left, main links and a More menu, the wallet on the right; one menu on phones. */
 export function SiteHeader() {
   const path = usePathname() ?? "/";
-  const [open, setOpen] = useState<null | "more" | "menu">(null);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => setOpen(null), [path]);
-  useEffect(() => {
-    if (!open) return;
-    const off = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(null); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(null); };
-    document.addEventListener("mousedown", off);
-    document.addEventListener("keydown", esc);
-    return () => { document.removeEventListener("mousedown", off); document.removeEventListener("keydown", esc); };
-  }, [open]);
-  const link = (i: Item, cls = "") => i.external
-    ? <a key={i.href} href={i.href} className={cls} target="_blank" rel="noreferrer">{i.label}</a>
-    : <Link key={i.href} href={i.href} className={`${cls} ${active(i.href, path) ? "on" : ""}`} aria-current={active(i.href, path) ? "page" : undefined}>{i.label}</Link>;
-  const moreOn = MORE.some((i) => active(i.href, path));
+  const link = (i: Item) => i.external
+    ? <a key={i.href} href={i.href} target="_blank" rel="noreferrer">{i.label}</a>
+    : <Link key={i.href} href={i.href} className={active(i.href, path) ? "on" : ""} aria-current={active(i.href, path) ? "page" : undefined}>{i.label}</Link>;
   return (
     <header className="hd">
-      <div className="hd-bar" ref={box}>
+      <div className="hd-bar">
         <Link href="/" className="hd-brand" aria-label="Tokay home"><BrandLockup /></Link>
         <nav className="hd-nav" aria-label="Main">
-          {MAIN.map((i) => link(i))}
-          <div className="hd-more">
-            <button className={moreOn ? "on" : ""} aria-expanded={open === "more"} aria-haspopup="menu" onClick={() => setOpen(open === "more" ? null : "more")}>
-              More <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
-            </button>
-            {open === "more" && <div className="hd-pop" role="menu">{MORE.map((i) => link(i))}</div>}
-          </div>
+          {MAIN.map(link)}
+          <MorphMenu label="More" align="left" active={MORE.some((i) => active(i.href, path))}>{() => MORE.map(link)}</MorphMenu>
         </nav>
         <div className="hd-right">
           <span className="hd-devnet" title="Solana devnet, test USDC only">Devnet</span>
           <HeaderWallet />
-          <button className="hd-burger" aria-label="Menu" aria-expanded={open === "menu"} onClick={() => setOpen(open === "menu" ? null : "menu")}>
-            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>{open === "menu" ? <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.8" /> : <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="1.8" />}</svg>
-          </button>
+          <MorphMenu key={path} label="Menu" align="right" className="hd-mobile">{() => <>{[...MAIN, ...MORE].map(link)}<p className="mm-note">Solana devnet · test USDC</p></>}</MorphMenu>
         </div>
-        {open === "menu" && (
-          <nav className="hd-drawer" aria-label="Menu">
-            {[...MAIN, ...MORE].map((i) => link(i))}
-            <p>Solana devnet · test USDC with no value</p>
-          </nav>
-        )}
       </div>
     </header>
   );
