@@ -45,6 +45,7 @@ export function TradeClient() {
   const [size, setSize] = useState(1);
   const [bought, setBought] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [help, setHelp] = useState(false);
   const [view, setView] = useState<"payoff" | "price">("payoff");
   const [strike, setStrike] = useState<number | null>(null);
   const [chain, setChain] = useState<Chain | null>(null);
@@ -166,6 +167,31 @@ export function TradeClient() {
     const mins = Number(p.hour) * 60 + Number(p.minute);
     return !["Sat", "Sun"].includes(p.weekday) && mins >= 570 && mins < 960;
   }, [now]);
+
+  // Keyboard: C/P side, H/D expiry, ←/→ strike, 1-4 size, Enter buy (your wallet still asks), ? help.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (e.metaKey || e.ctrlKey || e.altKey || (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable))) return;
+      const k = e.key.toLowerCase();
+      const strikes = chain?.strikes ?? [];
+      const i = strike === null ? -1 : strikes.indexOf(strike);
+      if (k === "c") setSide("call");
+      else if (k === "p") setSide("put");
+      else if (k === "h") setExpiry("1h");
+      else if (k === "d") setExpiry("1d");
+      else if (k === "arrowleft" && i > 0) setStrike(strikes[i - 1]);
+      else if (k === "arrowright" && i >= 0 && i < strikes.length - 1) setStrike(strikes[i + 1]);
+      else if (["1", "2", "3", "4"].includes(k)) setSize([1, 5, 10, 25][Number(k) - 1]);
+      else if (k === "enter" && connected && contract && busy === null && !(t && t.tagName === "BUTTON")) buy();
+      else if (k === "?" || (k === "/" && e.shiftKey)) setHelp((h) => !h);
+      else if (k === "escape") setHelp(false);
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   function share() {
     if (!contract) return;
@@ -299,6 +325,18 @@ export function TradeClient() {
           </details>
         </section>
       </div>
+      {help && (
+        <div className="op-help" role="dialog" aria-label="Keyboard shortcuts" onClick={() => setHelp(false)}>
+          <div onClick={(e) => e.stopPropagation()}>
+            <b>Keyboard shortcuts</b>
+            <dl>
+              <dt>C / P</dt><dd>Call or put</dd><dt>H / D</dt><dd>1 hour or 1 day</dd><dt>← / →</dt><dd>Strike down or up</dd>
+              <dt>1 2 3 4</dt><dd>1, 5, 10 or 25 contracts</dd><dt>Enter</dt><dd>Buy (your wallet still asks to approve)</dd><dt>?</dt><dd>Show or hide this</dd>
+            </dl>
+          </div>
+        </div>
+      )}
+      <p className="op-small op-muted op-keys"><button className="op-link" onClick={() => setHelp(true)}>Keyboard shortcuts</button> · press ?</p>
       <MyPositions refreshKey={bought} />
       <PoolStrip />
       <LiveFeed compact />

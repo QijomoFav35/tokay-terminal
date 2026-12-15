@@ -10,6 +10,7 @@ import { CG, cached, mintCheck } from "./desk";
 import { UNDERLYINGS, price, spot } from "./options-server";
 import { pickStrike } from "@tokay/options/agents";
 import { strikeGrid } from "@tokay/options";
+import { cleanNote, leanOf, noteOk } from "./insight-rules";
 
 const H = { "x-cg-pro-api-key": process.env.COINGECKO_PRO_API_KEY ?? "" };
 /** A trade at or above this size counts as a whale trade. */
@@ -33,16 +34,6 @@ export interface Insight {
   lean: "call" | "put" | null; leanWhy: string;
   contract: { side: "call" | "put"; strike: number; chance: number; cost: number } | null;
   meaning: string; writtenBy: "model" | "rule";
-}
-
-function leanOf(i: Pick<Insight, "whales" | "flow">): { lean: "call" | "put" | null; why: string } {
-  const w = i.whales, wTot = w.buyUsd + w.sellUsd;
-  const wNet = wTot ? (w.buyUsd - w.sellUsd) / wTot : 0;
-  const tx = i.flow.buys24h + i.flow.sells24h;
-  const tNet = tx ? (i.flow.buys24h - i.flow.sells24h) / tx : 0;
-  if (w.buys + w.sells >= 2 && Math.abs(wNet) >= 0.3) return { lean: wNet > 0 ? "call" : "put", why: `Whale ${wNet > 0 ? "buying" : "selling"} was ${Math.round(Math.abs(wNet) * 100)}% one-sided in the last 24 hours.` };
-  if (tx >= 100 && Math.abs(tNet) >= 0.15) return { lean: tNet > 0 ? "call" : "put", why: `${Math.round(((tNet > 0 ? i.flow.buys24h : i.flow.sells24h) / tx) * 100)}% of the last 24 hours' trades were ${tNet > 0 ? "buys" : "sells"}.` };
-  return { lean: null, why: "Flow was close to even in the last 24 hours." };
 }
 
 async function one(u: { symbol: string; name: string; underlying: string }): Promise<Insight> {
@@ -80,15 +71,6 @@ async function one(u: { symbol: string; name: string; underlying: string }): Pro
   return base;
 }
 
-const BANNED = /\b(will|guarantee|definitely|surge|skyrocket|moon|plummet|crash|should buy|should sell|recommend|pressure|upward|downward|bullish|bearish|likely|expect|upside|downside|rally|drop|rise|fall)/i;
-
-/** Every number in a note must match a number in that stock's facts (to rounding, or in thousands). */
-function numbersCheck(text: string, facts: Record<string, unknown>): boolean {
-  const known = Object.values(facts).filter((v): v is number => typeof v === "number");
-  const found = [...text.matchAll(/\$?(\d[\d,]*\.?\d*)\s*(k|K|M)?/g)].map((m) => Number(m[1].replace(/,/g, "")) * (m[2] === "M" ? 1e6 : m[2] ? 1e3 : 1));
-  return found.every((n) => n === 0 || known.some((k) => Math.abs(k) > 0 && Math.abs(n - Math.abs(k)) / Math.abs(k) <= 0.02 || Math.abs(n - Math.abs(k)) < 0.011));
-}
-
 export const notesStatus: { tried: number; errors: string[]; rejected: string[] } = { tried: 0, errors: [], rejected: [] };
 
 async function explain(cards: Insight[]): Promise<Map<string, string>> {
@@ -124,9 +106,9 @@ async function explain(cards: Insight[]): Promise<Map<string, string>> {
       const out = new Map<string, string>();
       for (const n of j.notes ?? []) {
         const f = facts.find((x) => x.stock.toUpperCase() === (n.stock ?? "").toUpperCase());
-        const text = (n.text ?? "").replace(/\s+—\s+/g, ", ").replace(/-(\d[\d.]*%) (below|above|discount|premium)/g, "$1 $2").replace(/(?<![\d.,])\d{4,}(?![\d.,]*\d)/g, (m) => Number(m).toLocaleString("en-US")).trim();
-        if (f && text && text.length < 400 && !BANNED.test(text) && !/[a-z][A-Z]|null|undefined/.test(text) && numbersCheck(text, f)) out.set(f.stock.toUpperCase(), text);
-        else notesStatus.rejected.push(`${n.stock}: ${(n.text ?? "").slice(0, 160)}${n.text && BANNED.test(n.text) ? " [word]" : " [number]"}`);
+        const text = cleanNote(n.text ?? "");
+        if (f && noteOk(text, f)) out.set(f.stock.toUpperCase(), text);
+        else notesStatus.rejected.push(`${n.stock}: ${text.slice(0, 160)}`);
       }
       if (out.size) return out;
     } catch (e) { notesStatus.errors.push((e instanceof Error ? e.message : String(e)).slice(0, 160)); console.error("[insights] model", e instanceof Error ? e.message : e); }

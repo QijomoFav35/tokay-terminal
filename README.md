@@ -53,9 +53,22 @@ What building it taught:
 1. Open [/trade](https://tokay-terminal.onrender.com/trade) and connect a wallet set to devnet. Press **Get 1,000 test USDC**.
 2. Pick a stock, call or put, a strike and 1 hour or 1 day. The ticket shows what you pay (also the most you can lose), the most you can win, breakeven, the model's chance of any payout, and a payoff chart.
 3. Press **Buy** and sign. The premium goes into the pool's vault on chain; the pool locks the full maximum payout at the same moment.
-4. At expiry the contract settles on the 30-minute average of the real share price. The site settles every expired contract within about five minutes; anyone else can too. If nobody settles within a day, the buyer gets the premium back.
-5. **Positions** reads every contract from chain. **How it's tested** shows the replay behind the prices.
+4. At expiry the contract settles on the 30-minute average of the Hyperliquid stock perp, signed two minutes after expiry once the minute data is final. The site settles every expired contract within about five minutes; anyone else can too. If nobody settles within a day, the buyer gets the premium back.
+5. **Positions** reads every contract from chain. **Proof** shows the replay behind the prices.
 6. Under the ticket, the pool panel shows the USDC in the vault against the most the pool could owe on open contracts, the pool's result on settled contracts, and the program, vault and price-signer addresses with Explorer links.
+
+### What else is on the site
+
+| Where | What |
+|---|---|
+| Trade desk | Payoff or 48-hour price chart; your open and settled contracts under the desk; delta and hourly time decay on the ticket; quick sizes; a link to any exact contract; a notice when the US market is closed; keyboard shortcuts (C/P, H/D, ←/→, 1–4, Enter, ?); an alert when one of your contracts settles |
+| Header | Wallet button on every page with your test USDC balance |
+| [/insights](https://tokay-terminal.onrender.com/insights) | On-chain flow for each stock (see below) |
+| `/share/<contract>` | A result card for any contract, read from chain, with X and Telegram buttons; links to it preview as the card |
+| [/docs](https://tokay-terminal.onrender.com/docs) | Contract terms, pricing, settlement, risk limits, agents, the HTTP API and every on-chain address |
+| [/status](https://tokay-terminal.onrender.com/status) | Live checks of Solana, the pool vault, the signer's fee balance, the Hyperliquid feed, the CoinGecko API, settlement, agents and insights |
+| Wallets | Test USDC shows as **Tokay Test USDC (tUSDC)** with the Tokay logo (Metaplex token metadata, created by the mint authority at boot) |
+| Phone | Installs as an app from the browser (web app manifest), two-row header on small screens |
 
 ## Demo cases (real runs on devnet)
 
@@ -120,6 +133,8 @@ On devnet each agent's wallet is derived on the server from the price signer key
 
 What failed and was cut is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#change-log): 1-week contracts (lost money after September) and a single all-hours volatility (odds off by 7 points). Full output: [proofs/options/pricing-replay.json](proofs/options/pricing-replay.json).
 
+Unit tests: `npm test` runs the pricing, the agents' rules and history check, the on-chain client, and the rules that decide which written insight notes are shown and which way a card leans.
+
 ## How the CoinGecko API is used
 
 | Endpoint | Used for |
@@ -149,6 +164,9 @@ The options program ([programs/options](programs/options/src/lib.rs)), devnet `8
 | Sit on an old quote while the price moves | Quotes expire 30 seconds after signing |
 | Settle with a made-up or badly timed price | Settlement needs the price signer's signature, for this pool, this stock, timed exactly at expiry |
 | Send a payout to their own wallet | Payouts go only to a token account owned by the position's buyer |
+| Pick the better of two settlement prices | A price is signed only two minutes after expiry, once the minute data is final, and the first one is stored and reused |
+| Drain the faucet's SOL with throwaway wallets | 3 claims a day per network, 1,000 claims and 50 SOL drops a day, no SOL given below a 2 SOL floor, one drop per wallet at a time |
+| Frame the site to trick a wallet signature | `frame-ancestors 'none'` and `X-Frame-Options: DENY` on every page |
 | Drain the pool with one big bet | Each contract's full payout is locked at sale; limits of 2% per contract, 15% per stock, 50% overall |
 | Leave buyers stuck if the server stops | Anyone can settle; with no price after 24 hours, `refund_unsettled` returns the premium |
 
@@ -185,8 +203,8 @@ Your own pool: deploy `programs/options` with a new program id, then `npx tsx sc
 
 | Path | What |
 |---|---|
-| `apps/web` | The site (landing, trade, agents, positions, proof), its API (`/api/options/*`) and a plain-text guide for AI agents at the standard address |
-| `packages/options` | Pricing (pure, tested) and the on-chain client |
+| `apps/web` | The site (landing, trade, insights, agents, positions, proof, docs, status, share cards), its API (`/api/options/*`, `/api/status`) and a plain-text guide for AI agents at the standard address |
+| `packages/options` | Pricing and the agents' rules and history check (pure, tested) and the on-chain client |
 | `programs/options` | The Anchor program |
 | `scripts/backtest-options.ts` | The pricing replay |
 | `docs/ARCHITECTURE.md` | The plan this build follows, with its change log |

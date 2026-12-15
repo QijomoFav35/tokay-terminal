@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { explorer } from "./DevnetWallet";
@@ -12,18 +12,37 @@ export function MyPositions({ refreshKey }: { refreshKey: number }) {
   const { publicKey } = useWallet();
   const [rows, setRows] = useState<Pos[] | null>(null);
   const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
+  const [toasts, setToasts] = useState<{ id: string; text: string; win: boolean }[]>([]);
+  const seen = useRef<Map<string, string> | null>(null);
+  // Alert once when one of this wallet's open contracts settles or is refunded.
+  useEffect(() => {
+    if (!rows) return;
+    const prev = seen.current;
+    seen.current = new Map(rows.map((p) => [p.address, p.status]));
+    if (!prev) return;
+    const fresh = rows.filter((p) => p.status !== "open" && prev.get(p.address) === "open");
+    if (!fresh.length) return;
+    setToasts((t) => [...t, ...fresh.map((p) => ({ id: p.address, win: p.payoutUsdc > p.costUsdc, text: p.status === "refunded" ? `${p.asset.replace(/x$/, "")} ${p.strikeUsd} ${p.side} refunded: ${usd(p.costUsdc)} back` : `${p.asset.replace(/x$/, "")} ${p.strikeUsd} ${p.side} settled: paid ${usd(p.payoutUsdc)} on ${usd(p.costUsdc)}` }))]);
+    for (const p of fresh) setTimeout(() => setToasts((t) => t.filter((x) => x.id !== p.address)), 12_000);
+  }, [rows]);
   useEffect(() => {
     if (!publicKey) { setRows(null); return; }
     const load = () => fetch(`/api/options/positions?wallet=${publicKey.toBase58()}`).then((r) => r.json()).then((j) => j.positions && setRows(j.positions)).catch(() => {});
     load();
-    const t = setInterval(() => { load(); setNow(Math.floor(Date.now() / 1000)); }, 30_000);
+    const t = setInterval(() => { load(); setNow(Math.floor(Date.now() / 1000)); }, 20_000);
     return () => clearInterval(t);
   }, [publicKey, refreshKey]);
+  const toastEl = toasts.length > 0 && (
+    <div className="op-toasts" role="status" aria-live="polite">
+      {toasts.map((t) => <div key={t.id} className={`op-toast ${t.win ? "win" : ""}`}><span>{t.text}</span> <Link className="underline" href={`/share/${t.id}`}>Share</Link><button aria-label="Dismiss" onClick={() => setToasts((x) => x.filter((y) => y.id !== t.id))}>×</button></div>)}
+    </div>
+  );
   if (!publicKey || !rows) return null;
   const open = rows.filter((p) => p.status === "open"), done = rows.filter((p) => p.status !== "open").slice(0, 5);
   const left = (t: number) => { const s = Math.max(0, t - now), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? `${h}h ${m}m` : `${m}m`; };
   return (
     <section className="op-card" aria-label="Your positions">
+      {toastEl}
       <h2>Your positions <span className="op-muted op-small">{open.length} open</span></h2>
       {rows.length === 0 ? <p className="op-muted op-pad-x">No contracts yet. Your first one will show here.</p> : (
         <div className="op-scroll">
