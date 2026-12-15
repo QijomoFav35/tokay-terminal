@@ -31,15 +31,15 @@ export default function Landing() {
     <div className="ld">
       <section className="ld-hero">
         <div className="ld-hero-copy">
-          <p className="ld-kicker">Calls and puts on US stocks, any hour</p>
-          <h1>Options on the real share price.</h1>
+          <p className="ld-kicker">Calls and puts on NVIDIA, Tesla, Apple and eight more</p>
+          <h1>US stock options, 24/7 on Solana.</h1>
           <p className="ld-lede">
-            Buy a call or a put on NVIDIA, Tesla, Apple and eight more, any hour of any day. You see the most you can lose before you sign,
-            and every contract settles on the price of the stock itself, never on the token that tracks it.
+            The most you can lose is what you pay, and nothing can liquidate you. Every contract settles on the price of the stock itself, never on the token that tracks it.
           </p>
+          {a && <p className="ld-strip">{a.contracts.toLocaleString("en-US")} contracts replayed before launch · 11 stocks · any hour, any day · Solana devnet</p>}
           <div className="ld-cta">
             <Link href="/trade" className="ld-btn">Start trading</Link>
-            <Link href="/proof" className="ld-btn ghost">How the prices were tested</Link>
+            <Link href="/proof" className="ld-btn ghost">See the proof</Link>
           </div>
           <p className="ld-note">Free test USDC on the trade page. Any Solana wallet set to devnet.</p>
         </div>

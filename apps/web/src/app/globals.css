@@ -12,6 +12,10 @@
   --short: #c03a45;
   --stamp: #c25a1c;
   --acc: #007e60;
+  --cta: #0d0f14;
+  --cta-hover: #262a33;
+  --sel: #7c3aed;
+  --sel-bg: #f3eefe;
   --radius: 16px;
   --shadow: 0 1px 2px #0f2e2412, 0 8px 24px #0f2e240d;
 }
@@ -97,8 +101,11 @@ body {
 .tk-nav a { display: inline-flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 10px; white-space: nowrap; font-size: 14.5px; font-weight: 550; color: #5b6865; text-decoration: none; }
 .tk-nav a:hover { color: #162421; background: #f1f4f3; }
 .tk-nav a.active { color: #162421; background: #eef2f0; }
-.tk-trade { flex: none; display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 12px; background: #007e60; color: #fff; font-weight: 700; font-size: 14.5px; text-decoration: none; }
-.tk-trade:hover, .tk-trade.active { background: #00684f; }
+.tk-trade { flex: none; display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 12px; background: var(--cta); color: #fff; font-weight: 700; font-size: 14.5px; text-decoration: none; border: 0; cursor: pointer; }
+.tk-wallet { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid #e3e8e6; background: #fff; font-weight: 650; font-size: 14px; color: #162421; cursor: pointer; }
+.tk-wallet-key { color: #5b6865; font-family: var(--font-mono), monospace; font-size: 12.5px; }
+@media (max-width: 640px) { .tk-wallet-key, .tk-devnet { display: none; } }
+.tk-trade:hover { background: var(--cta-hover); }
 .tk-header a:focus-visible { outline: 2px solid #007e60; outline-offset: 2px; }
 @media (max-width: 640px) { .tk-bar { gap: 10px; padding: 0 16px; } .tk-nav a { padding: 0 9px; font-size: 14px; } .tk-brand { font-size: 22px; } }
 .tk-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 16px 0; color: #697573; font-size: 11px; font-family: var(--font-body), Inter, Arial, sans-serif; }

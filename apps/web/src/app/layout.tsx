@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/SiteHeader";
+import { DevnetWallet } from "@/components/DevnetWallet";
 import { Geist, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -17,8 +18,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${body.variable} ${display.variable} ${mono.variable}`}>
       <body className="min-h-screen">
-        <SiteHeader />
+        <DevnetWallet>
+          <SiteHeader />
         <main className="mx-auto max-w-6xl px-5 py-8">{children}</main>
+        </DevnetWallet>
         <footer className="mx-auto max-w-6xl px-5">
           <div className="tk-footer">
             <span className="flex">

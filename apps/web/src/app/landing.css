@@ -10,8 +10,8 @@
 .ld-hero h1 { font-size: clamp(40px, 6vw, 68px); font-weight: 780; letter-spacing: -0.045em; line-height: 0.98; margin: 0 0 18px; }
 .ld-lede { font-size: 18px; color: var(--muted); max-width: 52ch; margin: 0 0 26px; }
 .ld-cta { display: flex; gap: 10px; flex-wrap: wrap; }
-.ld-btn { display: inline-flex; align-items: center; height: 48px; padding: 0 22px; border-radius: 12px; background: var(--acc); color: #fff; font-weight: 700; font-size: 15.5px; text-decoration: none; }
-.ld-btn:hover { background: #00684f; }
+.ld-btn { display: inline-flex; align-items: center; height: 48px; padding: 0 22px; border-radius: 12px; background: var(--cta); color: #fff; font-weight: 700; font-size: 15.5px; text-decoration: none; }
+.ld-btn:hover { background: var(--cta-hover); }
 .ld-btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
 .ld-btn.ghost:hover { background: #f1f4f3; }
 .ld-btn:focus-visible, .ld-shot:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
@@ -59,3 +59,4 @@
 .op-live-head { padding-left: 0; }
 .op-live-head > span { padding-left: 18px; }
 @media (max-width: 640px) { .op-live-head > span { margin: -6px 0 10px; } }
+.ld-strip { font-size: 13.5px; font-weight: 600; color: var(--ink); margin: -4px 0 18px; font-variant-numeric: tabular-nums; }

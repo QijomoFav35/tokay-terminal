@@ -11,6 +11,7 @@ import { TokenIcon } from "@/components/TokenIcon";
 import { explorer } from "@/components/DevnetWallet";
 import { LiveFeed } from "@/components/LiveFeed";
 import { PoolStrip } from "@/components/PoolStrip";
+import { PriceChart } from "@/components/PriceChart";
 
 type Side = "call" | "put";
 type Expiry = "1h" | "1d";
@@ -39,6 +40,7 @@ export function TradeClient() {
   const [side, setSide] = useState<Side>("call");
   const [expiry, setExpiry] = useState<Expiry>("1d");
   const [size, setSize] = useState(1);
+  const [view, setView] = useState<"payoff" | "price">("payoff");
   const [strike, setStrike] = useState<number | null>(null);
   const [chain, setChain] = useState<Chain | null>(null);
   const [chainError, setChainError] = useState<string | null>(null);
@@ -133,11 +135,7 @@ export function TradeClient() {
 
   return (
     <div className="op-wrap">
-      <section className="op-hero">
-        <h1>Trade</h1>
-        <p>Pick a stock, call or put, strike and expiry. What you pay is the most you can lose. Settles on the real share price. Devnet, test USDC.</p>
-      </section>
-
+      <h1 className="sr-only">Trade</h1>
       <div className="op-grid">
         <aside className="op-markets" aria-label="Stocks">
           {markets.length === 0 && <div className="op-muted op-pad">Loading prices…</div>}
@@ -172,8 +170,11 @@ export function TradeClient() {
             </div>
           </div>
 
+          <div className="op-view" role="group" aria-label="Chart">
+            {(["payoff", "price"] as const).map((v) => <button key={v} className={view === v ? "on" : ""} onClick={() => setView(v)} aria-pressed={view === v}>{v === "payoff" ? "Payoff" : "Price, 48 h"}</button>)}
+          </div>
           {chainError && <div className="op-alert">{chainError}</div>}
-          {contract && chain ? (
+          {view === "price" ? (chain ? <PriceChart symbol={symbol} spot={chain.spot.usd} /> : <div className="op-chart op-skeleton" />) : contract && chain ? (
             <div className={reloading ? "op-dim" : ""}><PayoffChart side={side} strike={contract.strike} width={contract.width} cost={contract.totalCost} maxPayout={contract.maxPayout} spot={chain.spot.usd} size={size} /></div>
           ) : !chainError && <div className="op-chart op-skeleton" />}
 
@@ -190,8 +191,8 @@ export function TradeClient() {
 
         <section className="op-ticket" aria-label="Order">
           <div className="op-seg op-seg-wide" role="group" aria-label="Call or put">
-            <button className={side === "call" ? "on call" : ""} onClick={() => setSide("call")} aria-pressed={side === "call"}>Call: pays if it rises</button>
-            <button className={side === "put" ? "on put" : ""} onClick={() => setSide("put")} aria-pressed={side === "put"}>Put: pays if it falls</button>
+            <button className={side === "call" ? "on call" : ""} onClick={() => setSide("call")} aria-pressed={side === "call"} title="Pays if the price rises">Call ↑</button>
+            <button className={side === "put" ? "on put" : ""} onClick={() => setSide("put")} aria-pressed={side === "put"} title="Pays if the price falls">Put ↓</button>
           </div>
 
           <label className="op-size">
@@ -202,21 +203,24 @@ export function TradeClient() {
               <button onClick={() => setSize((s) => Math.min(50, s + 1))} aria-label="One more">+</button>
             </span>
           </label>
+          <div className="op-quick" role="group" aria-label="Quick size">
+            {[1, 5, 10, 25].map((n) => <button key={n} className={size === n ? "on" : ""} onClick={() => setSize(n)} aria-pressed={size === n}>{n}</button>)}
+          </div>
 
           {contract ? (
             <dl className={`op-facts ${reloading ? "op-dim" : ""}`}>
-              <div className="op-fact-lead"><dt>You pay, and the most you can lose</dt><dd className="tabular-nums">{usd(contract.totalCost)}</dd></div>
-              <div><dt>Most you can win</dt><dd className="tabular-nums pos">{usd(contract.maxPayout - contract.totalCost)}</dd></div>
-              <div><dt>Breakeven at expiry</dt><dd className="tabular-nums">{usd(contract.breakeven)}</dd></div>
-              <div><dt>Model chance it pays anything</dt><dd className="tabular-nums">{Math.round(contract.probItm * 100)}%</dd></div>
-              <div><dt>Full payout if it settles {side === "call" ? "at or above" : "at or below"}</dt><dd className="tabular-nums">{usd(side === "call" ? contract.strike + contract.width : contract.strike - contract.width)}</dd></div>
+              <div className="op-fact-lead"><dt>Cost<span className="op-sub">also your max loss</span></dt><dd className="tabular-nums">{usd(contract.totalCost)}</dd></div>
+              <div><dt>Max profit<span className="op-sub">pays up to {(contract.maxPayout / contract.totalCost).toFixed(1)}× the cost</span></dt><dd className="tabular-nums pos">{usd(contract.maxPayout - contract.totalCost)}</dd></div>
+              <div><dt>Breakeven</dt><dd className="tabular-nums">{usd(contract.breakeven)}</dd></div>
+              <div><dt title="The pricing model's chance that the contract pays anything at expiry, without the markup. A payout below the cost is still a loss.">Chance of any payout</dt><dd className="tabular-nums">{Math.round(contract.probItm * 100)}%</dd></div>
+              <div><dt>Full payout {side === "call" ? "at or above" : "at or below"}</dt><dd className="tabular-nums">{usd(side === "call" ? contract.strike + contract.width : contract.strike - contract.width)}</dd></div>
               <div><dt>Settles</dt><dd>{new Date(contract.expiry * 1000).toUTCString().slice(5, 22)} UTC, in {untilText(contract.expiry, now)}</dd></div>
             </dl>
           ) : <div className="op-facts op-skeleton" style={{ height: 210 }} />}
 
           {!connected ? (
             <>
-              <button className="op-buy" onClick={() => setVisible(true)}>Connect a devnet wallet</button>
+              <button className="op-buy" onClick={() => setVisible(true)}>Connect wallet</button>
               <div className="op-wallet op-small op-muted">Connect to claim 1,000 free test USDC, then buy.</div>
             </>
           ) : cantAfford || balance === 0 ? (
@@ -241,10 +245,13 @@ export function TradeClient() {
           {spotMint?.symbol === symbol && (
             <p className="op-small op-muted">Want the token itself? <a className="underline" href={`https://jup.ag/swap/USDC-${spotMint.mint}`} target="_blank" rel="noreferrer">Buy {symbol} on Jupiter</a> (mainnet, real money).</p>
           )}
+          <details className="op-notes">
+          <summary>Pricing and risk notes</summary>
           <p className="op-fine">
             The price uses this stock&apos;s volatility for each hour until expiry, plus a markup that keeps the pool solvent; the chance shown leaves the markup out.{" "}
             <Link href="/proof">How we tested it</Link>. Set your wallet to devnet. Test tokens have no value.
           </p>
+          </details>
         </section>
       </div>
       <PoolStrip />

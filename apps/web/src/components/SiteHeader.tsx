@@ -2,13 +2,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BrandLockup } from "./Brand";
+import { HeaderWallet } from "./HeaderWallet";
 
 type Item = { href: string; label: string; short?: string; external?: boolean };
 const NAV: Item[] = [
   { href: "/trade", label: "Trade" },
   { href: "/agents", label: "Agents" },
   { href: "/portfolio", label: "Positions", short: "Yours" },
-  { href: "/proof", label: "How it's tested", short: "Proof" },
+  { href: "/proof", label: "Proof" },
   { href: "https://github.com/QijomoFav35/tokay-terminal", label: "Code", external: true },
 ];
 
@@ -36,7 +37,7 @@ export function SiteHeader() {
         <Link href="/" className="tk-brand-link" aria-label="Tokay home"><BrandLockup /></Link>
         <nav aria-label="Main" className="tk-nav">{NAV.map(link)}</nav>
         <span className="tk-devnet" title="Solana devnet, test USDC only">Devnet</span>
-        {!path.startsWith("/trade") && <Link href="/trade" className="tk-trade">Start trading</Link>}
+        <HeaderWallet />
       </div>
     </header>
   );
